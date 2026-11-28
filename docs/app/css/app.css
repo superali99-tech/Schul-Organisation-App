@@ -1759,3 +1759,20 @@ body::before { animation: none; will-change: auto; inset: -10vmax; }
 .fab::before { animation: fabRing 4s linear infinite; }
 body.no-ring-motion .nav-ring, body.no-ring-motion .fab::before { animation: none; }
 @media (prefers-reduced-motion: reduce) { .nav-ring, .fab::before { animation: none; } }
+
+/* =====================================================================
+   Version 2.7.3: Farbringe an Knöpfen und Dialogen
+   ===================================================================== */
+.btn, .tb-btn { position: relative; }
+.btn::before, .tb-btn::before, .sheet::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; z-index: 1;
+  background: conic-gradient(from var(--fx-a), var(--accent), #ec4899, #f59e0b, var(--accent2), #22d3ee, var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .55; }
+/* Hauptknöpfe (Speichern, Los geht's …): kräftiger, drehender Ring */
+.btn-primary::before { padding: 2px; opacity: 1; animation: fabRing 4s linear infinite; }
+.btn-ghost::before { opacity: .35; }
+.btn-white::before { opacity: .8; }
+/* Dialoge: Farbring außen */
+.sheet { position: relative; }
+.sheet::before { padding: 2px; opacity: .9; }
+body.no-ring-motion .btn-primary::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .btn-primary::before { animation: none; } }

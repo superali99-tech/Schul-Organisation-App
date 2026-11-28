@@ -5,6 +5,11 @@ const UPDATE_URLS = ['https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '2.7.3', items: [
+    'Farbringe überall: „Speichern“ und alle Hauptknöpfe mit drehendem Farbring, alle anderen Knöpfe mit feinem Farbrand',
+    'Dialoge (z. B. „Neue Klasse“) mit Farbring außen',
+    'Der Schalter „Farbringe bewegen“ in den Einstellungen gilt auch für die Knöpfe',
+  ] },
   { v: '2.7.2', items: [
     'Der Farbring an der aktiven Taste unten dreht sich jetzt wie beim Plus-Knopf – flüssig, ohne Ruckeln',
     'Neu in den Einstellungen: „Farbringe bewegen“ – ausgeschaltet bleiben die Ringe sichtbar, stehen aber still',

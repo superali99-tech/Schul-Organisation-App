@@ -1,43 +1,43 @@
 {
-  "versionCode": 26,
-  "versionName": "2.7.2",
+  "versionCode": 27,
+  "versionName": "2.7.3",
   "date": "2026-11-28",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
-    "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
-    "Einstellung „Farbringe bewegen“ zum Anhalten"
+    "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
+    "Dialoge mit Farbring außen",
+    "„Farbringe bewegen“ in den Einstellungen gilt überall"
   ],
   "desktop": {
-    "version": "2.7.2",
+    "version": "2.7.3",
     "date": "2026-11-28",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
-      "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
-      "Einstellung „Farbringe bewegen“ zum Anhalten"
+      "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
+      "Dialoge mit Farbring außen",
+      "„Farbringe bewegen“ in den Einstellungen gilt überall"
     ]
   },
   "mac": {
-    "version": "2.7.2",
+    "version": "2.7.3",
     "date": "2026-11-28",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
-      "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
-      "Einstellung „Farbringe bewegen“ zum Anhalten"
+      "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
+      "Dialoge mit Farbring außen",
+      "„Farbringe bewegen“ in den Einstellungen gilt überall"
     ]
   },
   "linux": {
-    "version": "2.7.2",
+    "version": "2.7.3",
     "date": "2026-11-28",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
-      "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
-      "Einstellung „Farbringe bewegen“ zum Anhalten"
+      "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
+      "Dialoge mit Farbring außen",
+      "„Farbringe bewegen“ in den Einstellungen gilt überall"
     ]
   }
 }
