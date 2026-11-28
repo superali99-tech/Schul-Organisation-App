@@ -9,35 +9,35 @@
     "Plus-Knopf mit leuchtendem Ring"
   ],
   "desktop": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "date": "2026-11-28",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Design 4.0: bewegter Polarlicht-Hintergrund, Begrüßung mit Lichtring, „Als Nächstes“ mit großem Countdown",
-      "Kopfleiste als schwebende Glaskapsel beim Scrollen, Navigation mit Glanz",
-      "Schnellaktionen als Raster, Karten mit Farbverlauf an der Kante"
+      "Glänzende, farbige Symbole wie bei App-Icons",
+      "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
+      "Plus-Knopf mit leuchtendem Ring"
     ]
   },
   "mac": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "date": "2026-11-28",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Design 4.0: bewegter Polarlicht-Hintergrund, Begrüßung mit Lichtring, „Als Nächstes“ mit großem Countdown",
-      "Kopfleiste als schwebende Glaskapsel beim Scrollen, Navigation mit Glanz",
-      "Schnellaktionen als Raster, Karten mit Farbverlauf an der Kante"
+      "Glänzende, farbige Symbole wie bei App-Icons",
+      "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
+      "Plus-Knopf mit leuchtendem Ring"
     ]
   },
   "linux": {
-    "version": "2.6.0",
+    "version": "2.7.0",
     "date": "2026-11-28",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Design 4.0: bewegter Polarlicht-Hintergrund, Begrüßung mit Lichtring, „Als Nächstes“ mit großem Countdown",
-      "Kopfleiste als schwebende Glaskapsel beim Scrollen, Navigation mit Glanz",
-      "Schnellaktionen als Raster, Karten mit Farbverlauf an der Kante"
+      "Glänzende, farbige Symbole wie bei App-Icons",
+      "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
+      "Plus-Knopf mit leuchtendem Ring"
     ]
   }
 }
