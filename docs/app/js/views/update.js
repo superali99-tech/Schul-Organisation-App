@@ -5,6 +5,12 @@ const UPDATE_URLS = ['https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '2.7.0', items: [
+    'Glänzende, farbige Symbole wie bei App-Icons – Schnellaktionen, Kacheln, Einstellungen und Kennzahlen',
+    'Große Titel und Zahlen mit Farbverlauf',
+    'Seiten erscheinen weich aus der Unschärfe',
+    'Plus-Knopf mit leuchtendem, umlaufendem Ring',
+  ] },
   { v: '2.6.0', items: [
     'Kopfleiste oben: wird beim Scrollen zur schwebenden Glaskapsel – passend zur Leiste unten',
     'Navigationsleiste unten: Glanz auf der aktiven Taste und sanfter Leuchtschein',

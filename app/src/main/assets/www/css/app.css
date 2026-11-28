@@ -1685,3 +1685,38 @@ body.plain-bg::before { display: none; }
 @media (min-width: 900px) { #bottomnav::after { display: none; } }
 #bottomnav { isolation: isolate; }
 #bottomnav button:not(.on) .nav-ic svg { stroke-width: 2.1; }
+
+/* =====================================================================
+   Version 2.7: glänzende Symbole, Farbverläufe, sanftes Einblenden
+   ===================================================================== */
+/* Glänzende, kräftige Symbole (wie App-Icons) */
+.quick2 .q-ic, [data-theme="dark"] .quick2 .q-ic { color: #fff; border: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, 0) 52%), linear-gradient(145deg, color-mix(in srgb, var(--qc) 78%, #fff), var(--qc) 55%, color-mix(in srgb, var(--qc) 80%, #000));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 4px rgba(0, 0, 0, .12), 0 10px 20px -10px var(--qc); }
+.quick2 .q-ic .i { width: 25px; height: 25px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .18)); }
+.tile-ic, .bs-ic, .li-ic.set-ic, .duo-ic {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 52%), linear-gradient(145deg, color-mix(in srgb, var(--tc, var(--bc, var(--lc, var(--dc, var(--accent))))) 75%, #fff), var(--tc, var(--bc, var(--lc, var(--dc, var(--accent))))) 60%, color-mix(in srgb, var(--tc, var(--bc, var(--lc, var(--dc, var(--accent))))) 82%, #000)); }
+
+/* Farbverlauf in großen Titeln und Kennzahlen */
+#topbar.root .tb-title h1 { background: linear-gradient(100deg, var(--text) 35%, color-mix(in srgb, var(--accent) 75%, var(--text))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bento-stats b { background: linear-gradient(180deg, var(--text) 30%, color-mix(in srgb, var(--bc) 85%, var(--text))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.stat-v { background: linear-gradient(180deg, var(--text) 35%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* Seiten erscheinen aus der Unschärfe */
+@keyframes enterTab { from { opacity: 0; transform: translateY(12px) scale(.985); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes enterFwd { from { opacity: 0; transform: translateX(26px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes enterBack { from { opacity: 0; transform: translateX(-26px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* Plus-Knopf mit leuchtendem Ring */
+.fab { isolation: isolate; overflow: visible; }
+.fab::before { content: ""; position: absolute; inset: -3px; border-radius: 25px; z-index: -1; padding: 2px;
+  background: conic-gradient(from var(--fx-a), var(--accent), #ec4899, #f59e0b, var(--accent2), var(--accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: fabRing 4s linear infinite; opacity: .9; }
+@keyframes fabRing { to { --fx-a: 360deg; } }
+
+/* Listen: weiche, runde Hervorhebung beim Antippen */
+.card .li[data-nav]:active, .card .li[data-act]:active { background: color-mix(in srgb, var(--accent) 9%, transparent); border-radius: 16px; }
+.badge { border-radius: 999px; font-weight: 700; letter-spacing: -.005em; }
+
+@media (prefers-reduced-motion: reduce) { .fab::before { animation: none; } }
