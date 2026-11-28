@@ -1,42 +1,43 @@
 {
-  "versionCode": 25,
-  "versionName": "2.7.1",
+  "versionCode": 26,
+  "versionName": "2.7.2",
   "date": "2026-11-28",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
     "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
-    "Aktive Taste unten mit Farbring wie der Plus-Knopf"
+    "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
+    "Einstellung „Farbringe bewegen“ zum Anhalten"
   ],
   "desktop": {
-    "version": "2.7.0",
+    "version": "2.7.2",
     "date": "2026-11-28",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Glänzende, farbige Symbole wie bei App-Icons",
-      "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
-      "Plus-Knopf mit leuchtendem Ring"
+      "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
+      "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
+      "Einstellung „Farbringe bewegen“ zum Anhalten"
     ]
   },
   "mac": {
-    "version": "2.7.0",
+    "version": "2.7.2",
     "date": "2026-11-28",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Glänzende, farbige Symbole wie bei App-Icons",
-      "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
-      "Plus-Knopf mit leuchtendem Ring"
+      "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
+      "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
+      "Einstellung „Farbringe bewegen“ zum Anhalten"
     ]
   },
   "linux": {
-    "version": "2.7.0",
+    "version": "2.7.2",
     "date": "2026-11-28",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Glänzende, farbige Symbole wie bei App-Icons",
-      "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
-      "Plus-Knopf mit leuchtendem Ring"
+      "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
+      "Drehender Farbring an der aktiven Taste und am Plus-Knopf",
+      "Einstellung „Farbringe bewegen“ zum Anhalten"
     ]
   }
 }

@@ -5,6 +5,10 @@ const UPDATE_URLS = ['https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '2.7.2', items: [
+    'Der Farbring an der aktiven Taste unten dreht sich jetzt wie beim Plus-Knopf – flüssig, ohne Ruckeln',
+    'Neu in den Einstellungen: „Farbringe bewegen“ – ausgeschaltet bleiben die Ringe sichtbar, stehen aber still',
+  ] },
   { v: '2.7.1', items: [
     'Flüssiger: Hintergrund und Lichtring laufen nicht mehr dauerhaft – die App ruckelt nicht mehr, besonders auf Tablets',
     'Die aktive Taste in der Leiste unten hat jetzt denselben Farbring wie der Plus-Knopf',

@@ -1749,3 +1749,13 @@ body::before { animation: none; will-change: auto; inset: -10vmax; }
   #bottomnav .nav-pill { border-radius: 22px; }
   #bottomnav .nav-pill::before { border-radius: 20px; }
 }
+
+/* Version 2.7.2: Farbring an der aktiven Taste dreht sich (Grafikkarte, kein Neuzeichnen) */
+#bottomnav .nav-pill { background: none; overflow: hidden; }
+.nav-ring { position: absolute; left: 50%; top: 50%; width: 280px; height: 280px; margin: -140px 0 0 -140px; z-index: 0; pointer-events: none;
+  background: conic-gradient(from 0deg, var(--accent), #ec4899, #f59e0b, var(--accent2), #22d3ee, var(--accent)); animation: heroSpin 3.6s linear infinite; will-change: transform; }
+#bottomnav .nav-pill::before { z-index: 1; }
+#bottomnav .nav-pill::after { z-index: 2; }
+.fab::before { animation: fabRing 4s linear infinite; }
+body.no-ring-motion .nav-ring, body.no-ring-motion .fab::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nav-ring, .fab::before { animation: none; } }

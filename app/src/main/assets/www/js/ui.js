@@ -615,7 +615,7 @@ function navPill() {
   const nav = $('#bottomnav');
   if (!nav) return;
   let pill = nav.querySelector('.nav-pill');
-  if (!pill) { pill = document.createElement('span'); pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true'); nav.prepend(pill); }
+  if (!pill) { pill = document.createElement('span'); pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<i class="nav-ring"></i>'; nav.prepend(pill); }
   const on = nav.querySelector('button.on');
   if (!on || !nav.offsetWidth) { pill.style.opacity = '0'; return; }
   const first = pill.dataset.ready !== '1';
@@ -652,6 +652,7 @@ function applyTheme() {
   root.style.setProperty('--accent-line', rgba(acc, dark ? 0.3 : 0.32));
   root.style.setProperty('--accent2', th ? th.b : shiftHue(acc, 32, 0.04));
   document.body.classList.toggle('plain-bg', st.bg === 'plain');
+  document.body.classList.toggle('no-ring-motion', st.ringMotion === false);
   root.style.fontSize = (16 * (st.fontScale || 1)) + 'px';
   const bar = dark ? '#0b0d13' : '#f3f4fa';
   Native.call('setBarColors', bar, bar, !dark);

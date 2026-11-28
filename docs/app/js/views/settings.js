@@ -20,6 +20,7 @@ App.def('/settings', () => {
     ${setItem('presentation', 'Videoanrufe im Chat', (S.settings.callBase || 'https://meet.jit.si/').replace(/^https?:\/\//, ''), 'data-act="set-callbase"')}
     ${setItem('crown', 'Schulleitermodus', Leader.active() ? 'Angemeldet als ' + Leader.name() + ' · Zugangsdaten ändern' : 'Lehrermodus · Anmeldung für die Schulleitung', 'data-nav="/settings/leader"', Leader.active() ? '<span class="badge lead">Aktiv</span>' : '')}
     ${setItem('palette', 'Darstellung', `${themeL} · Schrift ${Math.round((st.fontScale || 1) * 100)} %`, 'data-act="set-look"')}
+    ${setItem('sparkles', 'Farbringe bewegen', 'Ring um die aktive Taste und den Plus-Knopf dreht sich', '', `<input type="checkbox" class="switch" data-change="ring-motion" ${st.ringMotion !== false ? 'checked' : ''}>`)}
     ${setItem('sun', 'Fest-Animationen', st.festive !== false ? 'An · Sonne, Blätter, Schnee … beim Eintragen von Ferien' : 'Aus', 'data-act="set-festive"')}
     ${window.SCHULPLAN_DESKTOP ? setItem('layout-grid', 'Desktop-Widget', 'Nächste Stunde, heutige Stunden und Aufgaben immer auf dem Desktop', '', `<input type="checkbox" class="switch" data-change="desk-widget" ${Native.call('widgetEnabled') ? 'checked' : ''}>`) : ''}
     ${!Native.has && 'setAppBadge' in navigator ? setItem('bell', 'Zahl am App-Symbol', 'Fällige Aufgaben und Hausaufgaben am Symbol der installierten Web-App', '', `<input type="checkbox" class="switch" data-change="app-badge" ${st.appBadge !== false ? 'checked' : ''}>`) : ''}
@@ -498,6 +499,7 @@ App.def('/about', () => {
 });
 
 A['desk-widget'] = (el) => { Native.call('toggleWidget', el.checked); UI.toast(el.checked ? 'Desktop-Widget eingeblendet' : 'Desktop-Widget ausgeblendet'); };
+A['ring-motion'] = (el) => { S.settings.ringMotion = !!el.checked; save(); applyTheme(); UI.toast(el.checked ? 'Farbringe bewegen sich' : 'Farbringe stehen still'); };
 A['app-badge'] = (el) => {
   S.settings.appBadge = el.checked;
   save();
