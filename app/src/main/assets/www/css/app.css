@@ -1776,3 +1776,11 @@ body.no-ring-motion .nav-ring, body.no-ring-motion .fab::before { animation: non
 .sheet::before { padding: 2px; opacity: .9; }
 body.no-ring-motion .btn-primary::before { animation: none; }
 @media (prefers-reduced-motion: reduce) { .btn-primary::before { animation: none; } }
+
+/* Version 2.7.4: alle Farbringe bewegen sich (große Flächen mit weniger Bildern pro Sekunde → flüssig) */
+.btn::before, .tb-btn::before { animation: fabRing 5s steps(100) infinite; }
+.btn-primary::before { animation: fabRing 4s linear infinite; }
+.sheet::before { animation: fabRing 7s steps(105) infinite; }
+.today-hero::before { background: conic-gradient(from var(--fx-a), var(--accent), #ec4899, #f59e0b, var(--accent2), #22d3ee, var(--accent)); animation: fabRing 8s steps(120) infinite; }
+body.no-ring-motion .btn::before, body.no-ring-motion .tb-btn::before, body.no-ring-motion .sheet::before, body.no-ring-motion .today-hero::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .btn::before, .tb-btn::before, .sheet::before, .today-hero::before { animation: none; } }

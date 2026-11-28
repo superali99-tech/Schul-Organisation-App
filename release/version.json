@@ -1,43 +1,39 @@
 {
-  "versionCode": 27,
-  "versionName": "2.7.3",
+  "versionCode": 28,
+  "versionName": "2.7.4",
   "date": "2026-11-28",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
-    "Dialoge mit Farbring außen",
-    "„Farbringe bewegen“ in den Einstellungen gilt überall"
+    "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
+    "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
   ],
   "desktop": {
-    "version": "2.7.3",
+    "version": "2.7.4",
     "date": "2026-11-28",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
-      "Dialoge mit Farbring außen",
-      "„Farbringe bewegen“ in den Einstellungen gilt überall"
+      "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
+      "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
     ]
   },
   "mac": {
-    "version": "2.7.3",
+    "version": "2.7.4",
     "date": "2026-11-28",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
-      "Dialoge mit Farbring außen",
-      "„Farbringe bewegen“ in den Einstellungen gilt überall"
+      "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
+      "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
     ]
   },
   "linux": {
-    "version": "2.7.3",
+    "version": "2.7.4",
     "date": "2026-11-28",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Farbringe an allen Knöpfen – drehend bei „Speichern“ und Hauptknöpfen",
-      "Dialoge mit Farbring außen",
-      "„Farbringe bewegen“ in den Einstellungen gilt überall"
+      "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
+      "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
     ]
   }
 }

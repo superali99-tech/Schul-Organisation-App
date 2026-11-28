@@ -5,6 +5,11 @@ const UPDATE_URLS = ['https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '2.7.4', items: [
+    'Alle Farbringe bewegen sich: an allen Knöpfen, an Dialogen und am Begrüßungskopf',
+    'Große Ringe werden sparsam neu gezeichnet – bleibt flüssig',
+    '„Farbringe bewegen“ in den Einstellungen hält alle Ringe an',
+  ] },
   { v: '2.7.3', items: [
     'Farbringe überall: „Speichern“ und alle Hauptknöpfe mit drehendem Farbring, alle anderen Knöpfe mit feinem Farbrand',
     'Dialoge (z. B. „Neue Klasse“) mit Farbring außen',
