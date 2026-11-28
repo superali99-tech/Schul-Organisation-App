@@ -1720,3 +1720,32 @@ body.plain-bg::before { display: none; }
 .badge { border-radius: 999px; font-weight: 700; letter-spacing: -.005em; }
 
 @media (prefers-reduced-motion: reduce) { .fab::before { animation: none; } }
+
+/* =====================================================================
+   Version 2.7.1: flüssiger (keine Daueranimationen unter Glas) + Farbring an der aktiven Taste
+   ===================================================================== */
+/* Hintergrund bleibt stehen – sonst muss das Glas der Leisten jedes Bild neu berechnet werden */
+body::before { animation: none; will-change: auto; inset: -10vmax; }
+/* Lichtring der Begrüßung: gleicher Look, aber fest statt riesig und drehend */
+.today-hero::before { inset: 0; left: 0; top: 0; width: auto; height: auto; margin: 0; border-radius: 30px; animation: none; will-change: auto;
+  background: conic-gradient(from 210deg, var(--accent), #ec4899, #f59e0b, var(--accent2), #22d3ee, var(--accent)); }
+/* Seitenwechsel ohne Unschärfe-Filter (der kostet auf großen Bildschirmen viel) */
+@keyframes enterTab { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+@keyframes enterFwd { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes enterBack { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+/* Glas etwas leichter */
+#bottomnav, [data-theme="dark"] #bottomnav { backdrop-filter: saturate(1.6) blur(18px); -webkit-backdrop-filter: saturate(1.6) blur(18px); }
+#topbar::before { backdrop-filter: saturate(1.5) blur(16px); -webkit-backdrop-filter: saturate(1.5) blur(16px); }
+.chat-input, .as-input { backdrop-filter: saturate(1.5) blur(16px); -webkit-backdrop-filter: saturate(1.5) blur(16px); }
+/* Plus-Knopf: Ring dreht beim Erscheinen kurz und bleibt dann stehen */
+.fab::before { animation: fabRing 4s linear 0s 2; }
+
+/* Farbring an der aktiven Taste – wie beim Plus-Knopf */
+#bottomnav .nav-pill { border-radius: 999px; background: conic-gradient(from 210deg, var(--accent), #ec4899, #f59e0b, var(--accent2), #22d3ee, var(--accent));
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+#bottomnav .nav-pill::before { inset: 2px; border-radius: 999px; }
+#bottomnav .nav-pill::after { inset: 3px 3px 50% 3px; }
+@media (min-width: 900px) {
+  #bottomnav .nav-pill { border-radius: 22px; }
+  #bottomnav .nav-pill::before { border-radius: 20px; }
+}

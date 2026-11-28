@@ -1,12 +1,11 @@
 {
-  "versionCode": 24,
-  "versionName": "2.7.0",
+  "versionCode": 25,
+  "versionName": "2.7.1",
   "date": "2026-11-28",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Glänzende, farbige Symbole wie bei App-Icons",
-    "Titel und Zahlen mit Farbverlauf, Seiten erscheinen weich aus der Unschärfe",
-    "Plus-Knopf mit leuchtendem Ring"
+    "Flüssiger: kein Ruckeln mehr, besonders auf Tablets",
+    "Aktive Taste unten mit Farbring wie der Plus-Knopf"
   ],
   "desktop": {
     "version": "2.7.0",
