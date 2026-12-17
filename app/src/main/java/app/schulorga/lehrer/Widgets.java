@@ -134,6 +134,16 @@ final class Widgets {
         }
     }
 
+    /** Texte und Ziele kommen aus den Ressourcen – Schulplan Kids hat eigene. */
+    private static String str(Context c, int id) {
+        return c.getString(id);
+    }
+
+    private static String lessonRoute(Context c, String day, int p) {
+        String pre = str(c, R.string.w_r_lesson);
+        return pre.isEmpty() ? str(c, R.string.w_r_today) : pre + day + "/" + p;
+    }
+
     private static PendingIntent open(Context c, String route, int code) {
         Intent i = new Intent(c, MainActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -189,10 +199,10 @@ final class Widgets {
         String empty = null;
 
         if (!d.has("days")) {
-            v.setTextViewText(R.id.w_title, type == TASKS ? "Aufgaben" : type == AGENDA ? "Termine" : "Stundenplan");
+            v.setTextViewText(R.id.w_title, type == TASKS ? str(c, R.string.w_tasks) : type == AGENDA ? str(c, R.string.w_agenda) : "Stundenplan");
             v.setTextViewText(R.id.w_badge, "");
             v.setViewVisibility(R.id.w_badge, View.GONE);
-            empty = "Öffne Schulplan einmal, damit das Widget Daten bekommt.";
+            empty = "Öffne " + str(c, R.string.app_name) + " einmal, damit das Widget Daten bekommt.";
         } else if (type == TODAY) {
             JSONObject days = d.optJSONObject("days");
             String day = days == null ? null : nextSchoolDay(days, td, true);
@@ -226,10 +236,10 @@ final class Widgets {
                     added++;
                 }
             }
-            v.setOnClickPendingIntent(R.id.w_root, open(c, "/timetable", TODAY));
+            v.setOnClickPendingIntent(R.id.w_root, open(c, str(c, R.string.w_r_today), TODAY));
         } else if (type == TASKS) {
             v.setImageViewResource(R.id.w_icon, R.drawable.w_ic_tasks);
-            v.setTextViewText(R.id.w_title, "Aufgaben");
+            v.setTextViewText(R.id.w_title, str(c, R.string.w_tasks));
             int count = d.optInt("taskCount");
             v.setTextViewText(R.id.w_badge, count + " offen");
             v.setViewVisibility(R.id.w_badge, View.VISIBLE);
@@ -245,11 +255,11 @@ final class Widgets {
                 v.addView(R.id.w_rows, row(c, prio == 2 ? "!!" : prio == 1 ? "!" : "○", t.optString("t"), sub, bar, false));
                 added++;
             }
-            if (added == 0) empty = "Alles erledigt! 🎉";
-            v.setOnClickPendingIntent(R.id.w_root, open(c, "/tasks", TASKS));
+            if (added == 0) empty = str(c, R.string.w_tasks_empty);
+            v.setOnClickPendingIntent(R.id.w_root, open(c, str(c, R.string.w_r_tasks), TASKS));
         } else {
             v.setImageViewResource(R.id.w_icon, R.drawable.w_ic_agenda);
-            v.setTextViewText(R.id.w_title, "Termine & Prüfungen");
+            v.setTextViewText(R.id.w_title, str(c, R.string.w_agenda));
             v.setViewVisibility(R.id.w_badge, View.GONE);
             JSONArray a = d.optJSONArray("agenda");
             for (int i = 0; a != null && i < a.length() && added < max; i++) {
@@ -260,13 +270,13 @@ final class Widgets {
                 v.addView(R.id.w_rows, row(c, time, e.optString("t"), e.optString("s"), color(e.optString("c"), accent), false));
                 added++;
             }
-            if (added == 0) empty = "Keine Termine in den nächsten Wochen.";
-            v.setOnClickPendingIntent(R.id.w_root, open(c, "/calendar", AGENDA));
+            if (added == 0) empty = str(c, R.string.w_agenda_empty);
+            v.setOnClickPendingIntent(R.id.w_root, open(c, str(c, R.string.w_r_agenda), AGENDA));
         }
         if (empty != null) {
             v.setTextViewText(R.id.w_empty, empty);
             v.setViewVisibility(R.id.w_empty, View.VISIBLE);
-            if (!d.has("days")) v.setOnClickPendingIntent(R.id.w_root, open(c, "/today", type));
+            if (!d.has("days")) v.setOnClickPendingIntent(R.id.w_root, open(c, str(c, R.string.w_r_home), type));
         } else {
             v.setViewVisibility(R.id.w_empty, View.GONE);
         }
@@ -279,8 +289,8 @@ final class Widgets {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_next);
         String td = today();
         JSONObject days = d.optJSONObject("days");
-        String label = "SCHULPLAN", title = "Keine Stunde", meta = "In den nächsten Tagen frei 🎉";
-        String route = "/today";
+        String label = str(c, R.string.w_brand), title = "Keine Stunde", meta = "In den nächsten Tagen frei 🎉";
+        String route = str(c, R.string.w_r_home);
         if (days == null) {
             meta = "App einmal öffnen";
         } else {
@@ -295,14 +305,14 @@ final class Widgets {
                     label = "JETZT · " + (l.optInt("p") + 1) + ". STUNDE";
                     title = l.optString("t");
                     meta = (l.optString("r").isEmpty() ? "" : "Raum " + l.optString("r") + " · ") + "noch " + (e - nm) + " Min.";
-                    route = "/lesson/" + td + "/" + l.optInt("p");
+                    route = lessonRoute(c, td, l.optInt("p"));
                     found = true;
                 } else if (nm < s) {
                     int in = s - nm;
                     label = "ALS NÄCHSTES · " + (in < 60 ? "IN " + in + " MIN." : l.optString("s"));
                     title = l.optString("t");
                     meta = (l.optString("r").isEmpty() ? "" : "Raum " + l.optString("r") + " · ") + l.optString("s") + "–" + l.optString("e");
-                    route = "/lesson/" + td + "/" + l.optInt("p");
+                    route = lessonRoute(c, td, l.optInt("p"));
                     found = true;
                 }
             }
@@ -316,7 +326,7 @@ final class Widgets {
                         label = (k == 1 ? "MORGEN" : weekday(day).toUpperCase(Locale.GERMANY) + " " + shortDate(day)) + " · " + (l.optInt("p") + 1) + ". STD.";
                         title = l.optString("t");
                         meta = (l.optString("r").isEmpty() ? "" : "Raum " + l.optString("r") + " · ") + l.optString("s") + " Uhr";
-                        route = "/lesson/" + day + "/" + l.optInt("p");
+                        route = lessonRoute(c, day, l.optInt("p"));
                         found = true;
                         break;
                     }

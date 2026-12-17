@@ -2,7 +2,9 @@
    - Verbindungscode pro Kind (QR / Zettel): SPK1.…  enthält Klassen- und Kind-Schlüssel und den Prüfschlüssel der Lehrkraft
    - Klassen-Update (Datei): Klassenteil mit Klassenschlüssel, persönlicher Teil pro Kind mit dessen Schlüssel,
      alles mit AES-GCM verschlüsselt und von der Lehrkraft digital unterschrieben (ECDSA P-256)
-   - Entschuldigung vom Kind/von den Eltern an die Lehrkraft: SPE1.…  (mit dem Schlüssel des Kindes verschlüsselt)
+   - Entschuldigung oder Nachricht vom Kind/von den Eltern an die Lehrkraft: SPE1.…  (mit dem Schlüssel des Kindes verschlüsselt)
+   - Nachrichten der Lehrkraft an die ganze Klasse (Klassenteil) oder an einzelne Kinder (persönlicher Teil),
+     mit Sendezeit und „gilt bis“ – die Kinder-App zeigt sie erst ab der Sendezeit und erinnert dann
    Kein Kind kann Daten anderer Kinder lesen. Private Notizen der Lehrkraft werden nie übertragen. */
 'use strict';
 
@@ -21,6 +23,22 @@ const KIDS_SHARE = [
   ['obs', 'Mitarbeit, Lob & Vermerke (ohne private Notizen)', 'thumbs-up', true],
 ];
 const EXCUSE_REASONS = { krank: 'Krankheit', arzt: 'Arzttermin', familie: 'Familiäre Gründe', sonst: 'Sonstiges' };
+// Arten von Nachrichten an die Kinder
+const KMSG = {
+  info: { l: 'Info', i: 'megaphone', c: '#0ea5e9' },
+  unterricht: { l: 'Unterricht', i: 'notebook-pen', c: '#6366f1' },
+  ha: { l: 'Hausaufgabe', i: 'book-open', c: '#0891b2' },
+  arbeit: { l: 'Klassenarbeit', i: 'file-text', c: '#f97316' },
+  termin: { l: 'Termin', i: 'calendar', c: '#14b8a6' },
+  ausfall: { l: 'Ausfall', i: 'ban', c: '#ef4444' },
+};
+// Was ist neu seit dem letzten Update? (für den Text in der Klassen-Gruppe)
+const KNEWS = { msg: ['Nachricht', 'Nachrichten'], hw: ['Hausaufgabe', 'Hausaufgaben'], ex: ['Klassenarbeit', 'Klassenarbeiten'], ls: ['Unterrichtsstunde', 'Unterrichtsstunden'], un: ['Unterrichtsreihe', 'Unterrichtsreihen'], ev: ['Termin', 'Termine'], ch: ['Stundenplan-Änderung', 'Stundenplan-Änderungen'], tt: ['', ''] };
+function kmsgEnd(m) { return m.ud ? dateTimeMs(m.ud, m.ut || '23:59') : 0; }
+function kmsgLive(m, at = Date.now()) { const e = kmsgEnd(m); return e ? e > at : (m.at || 0) > at - 21 * 86400000; }
+function kmsgTime(ms) { return new Date(ms).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function kmsgUntil(m) { return m.ud ? `gilt bis ${fmtDW(m.ud)}${m.ut ? ', ' + m.ut + ' Uhr' : ''}` : ''; }
+function kmsgType(m) { return KMSG[m.ty] || KMSG.info; }
 
 // ------------------------------------------------------------------ Gemeinsame Kryptografie
 const KCrypto = {
@@ -115,6 +133,12 @@ const KidsHub = {
         .filter((e) => (e.end || e.date) >= addDays(td, -30))
         .map((e) => ({ id: e.id, t: e.title, ty: e.type, d: e.date, e: e.end || '', tm: e.time || '', et: e.endTime || '', pl: e.place || '' }));
     }
+    // Nachrichten an die ganze Klasse (immer, unabhängig von den Freigaben)
+    const msg = (k.msgs || []).filter((m) => kmsgLive(m) && !(m.to || []).length).map(KidsHub.msgOut);
+    if (msg.length) out.msg = msg;
+    // Sprechzeiten: Wann die Lehrkraft Nachrichten von Kindern bekommen möchte
+    const r = st.remind || {};
+    if (r.kidsHours) out.ct = { f: r.kidsFrom || '07:00', t: r.kidsTo || '17:00' };
     return out;
   },
   studentData(classId, sid) {
@@ -141,28 +165,119 @@ const KidsHub = {
       S.attendance.filter((r) => r.classId === classId && r.e && r.e[sid]).forEach((r) => { const e = r.e[sid]; out.att.push({ id: r.id, d: r.date, p: r.period ?? null, s: e.s, m: e.m || null }); });
     }
     if (sh.obs) out.obs = S.observations.filter((o) => o.studentId === sid && o.kind !== 'note').map((o) => ({ id: o.id, d: o.date, k: o.kind, t: o.kind === 'lob' || o.kind === 'ha' ? o.text || '' : '' }));
+    // Nachrichten nur an dieses Kind (oder an ausgewählte Kinder)
+    const msg = (k.msgs || []).filter((m) => kmsgLive(m) && (m.to || []).includes(sid)).map(KidsHub.msgOut);
+    if (msg.length) out.msg = msg;
     return out;
+  },
+  msgOut(m) { return { id: m.id, ty: m.ty || 'info', t: m.t, x: m.x || '', at: m.at, ud: m.ud || '', ut: m.ut || '' }; },
+  msgs(classId) { const k = KidsHub.cls(classId); return (k && k.msgs) || []; },
+  connected(classId) { const k = KidsHub.cls(classId); return k ? studentsOf(classId).filter((s) => k.students[s.id]) : []; },
+  // Was hat sich seit dem letzten Update geändert? (nur Klassenteil – keine Noten einzelner Kinder)
+  news(classId, data) {
+    const k = KidsHub.cls(classId);
+    const d = data || KidsHub.classData(classId);
+    const sent = (k && k.sent) || {};
+    const cnt = {}, now = Date.now() + 60000, msgs = [];
+    let n = 0;
+    Object.keys(KNEWS).forEach((type) => (d[type] || []).forEach((it) => {
+      if (sent[type + ':' + it.id] === hashInt(JSON.stringify(it))) return;
+      const key = type === 'msg' && it.at > now ? 'plan' : type; // geplante Nachrichten zählen, aber nicht verraten
+      if (key === 'msg') msgs.push(it);
+      cnt[key] = (cnt[key] || 0) + 1; n++;
+    }));
+    const parts = Object.entries(cnt).map(([type, x]) => type === 'tt' ? 'Stundenplan geändert' : type === 'plan' ? plural(x, 'geplante Nachricht', 'geplante Nachrichten') : plural(x, KNEWS[type][0], KNEWS[type][1]));
+    return { n, cnt, parts: [...new Set(parts)], msgs, d };
+  },
+  pending(classId) {
+    const k = KidsHub.cls(classId);
+    if (!k || !k.lastUpdate || !KidsHub.connected(classId).length) return 0;
+    // Nachrichten an einzelne Kinder stehen im persönlichen Teil – zählen, wenn sie nach dem letzten Update geschrieben wurden
+    return KidsHub.news(classId).n + (k.msgs || []).filter((m) => (m.to || []).length && m.created > k.lastUpdate && kmsgLive(m)).length;
   },
   async buildUpdate(classId) {
     const c = cls(classId);
     const k = KidsHub.cls(classId, true);
     const sign = await KidsHub.ensureSign();
     const studs = studentsOf(classId).filter((s) => k.students[s.id]);
-    const upd = { schulplan: 'kids-update', v: 1, h: KidsHub.hub().id, c: k.tag, at: Date.now(), cn: c.name, t: KidsHub.teacherName(), d: await KCrypto.seal(k.ckey, KidsHub.classData(classId)), s: {} };
+    const data = KidsHub.classData(classId);
+    const news = KidsHub.news(classId, data);
+    const upd = { schulplan: 'kids-update', v: 1, h: KidsHub.hub().id, c: k.tag, at: Date.now(), cn: c.name, t: KidsHub.teacherName(), d: await KCrypto.seal(k.ckey, data), s: {} };
     for (const s of studs) { const x = k.students[s.id]; upd.s[x.tag] = await KCrypto.seal(x.skey, KidsHub.studentData(classId, s.id)); }
     upd.sig = await Sig.sign(upd, sign.priv);
+    k.sent = {};
+    Object.keys(KNEWS).forEach((type) => (data[type] || []).forEach((it) => { k.sent[type + ':' + it.id] = hashInt(JSON.stringify(it)); }));
     k.lastUpdate = Date.now(); save();
-    return upd;
+    return { upd, news };
   },
   async sendUpdate(classId) {
     const c = cls(classId);
     const k = KidsHub.cls(classId, true);
     if (!Object.keys(k.students).length) { UI.toast('Verbinde zuerst Schüler:innen mit Schulplan Kids', { type: 'err' }); return; }
     try {
-      const upd = await KidsHub.buildUpdate(classId);
+      const { upd, news } = await KidsHub.buildUpdate(classId);
       const name = `Schulplan-Kids-${c.name.replace(/[^\wäöüÄÖÜß-]+/g, '_')}-${today()}.json`;
-      Files.shareFile(name, 'application/json', JSON.stringify(upd), `Neues aus der Klasse ${c.name} für ${KIDS_NAME} (${KidsHub.teacherName()}). Datei öffnen mit ${KIDS_NAME} – jede:r sieht nur die eigenen Noten.`);
+      const titles = news.msgs.slice(0, 3).map((m) => `💬 ${kmsgType(m).l}: ${m.t}`);
+      const list = news.parts.filter((x) => !/Nachricht/.test(x));
+      const text = `Neues aus der Klasse ${c.name} für ${KIDS_NAME} (${KidsHub.teacherName()})${titles.length || list.length ? ':' : '.'}`
+        + (titles.length ? '\n' + titles.join('\n') : '') + (list.length ? '\n• ' + list.join('\n• ') : '')
+        + `\n\nDatei öffnen mit ${KIDS_NAME} – jede:r sieht nur die eigenen Noten und Nachrichten.`;
+      Files.shareFile(name, 'application/json', JSON.stringify(upd), text);
+      setTimeout(() => { if (App.path.startsWith('/kids')) App.refresh(); }, 400);
     } catch (e) { console.error(e); UI.toast('Update konnte nicht erstellt werden', { type: 'err' }); }
+  },
+
+  // ---------------------------------------------------------------- Nachricht an die Kinder schreiben
+  msgForm(classId, pre = {}) {
+    const ready = activeClasses().filter((c) => KidsHub.connected(c.id).length);
+    if (!ready.length) { UI.toast('Verbinde zuerst Schüler:innen einer Klasse mit Schulplan Kids', { type: 'err', ms: 4500 }); return; }
+    if (!classId || !ready.some((c) => c.id === classId)) {
+      if (ready.length === 1) classId = ready[0].id;
+      else { UI.menu('Nachricht an welche Klasse?', ready.map((c) => ({ l: c.name, s: plural(KidsHub.connected(c.id).length, 'Kind verbunden', 'Kinder verbunden'), i: 'users', c: classColor(c), fn: () => KidsHub.msgForm(c.id, pre) }))); return; }
+    }
+    const c = cls(classId);
+    const studs = KidsHub.connected(classId);
+    const now = new Date();
+    const later = new Date(Date.now() + 3600000);
+    UI.form({
+      title: `Nachricht an ${c.name}`,
+      submit: 'Speichern & senden',
+      fields: [
+        { k: 'who', label: 'An wen?', type: 'seg', opts: [{ v: 'all', l: 'Ganze Klasse', i: 'users' }, { v: 'some', l: 'Ausgewählte', i: 'user-check' }] },
+        { k: 'to', label: `Kinder (${studs.length} verbunden)`, type: 'multi', opts: studs.map((s) => ({ v: s.id, l: sName(s) })), if: 'who=some' },
+        { k: 'ty', label: 'Worum geht es?', type: 'chips', opts: Object.entries(KMSG).map(([v, m]) => ({ v, l: m.l, i: m.i })) },
+        { k: 't', label: 'Betreff', req: true, ph: 'z. B. Morgen Sportzeug mitbringen', maxlength: 120 },
+        { k: 'x', label: 'Nachricht', type: 'textarea', rows: 4, ph: 'Was sollen die Kinder wissen?' },
+        { type: 'section', label: 'Wann senden?', i: 'send' },
+        { k: 'when', type: 'seg', opts: [{ v: 'now', l: 'Sofort', i: 'zap' }, { v: 'later', l: 'Zu einer Uhrzeit', i: 'clock' }] },
+        { k: 'sd', label: 'Datum', type: 'date', half: true, if: 'when=later' },
+        { k: 'st', label: 'Uhrzeit', type: 'time', half: true, if: 'when=later' },
+        { type: 'section', label: 'Bis wann gilt sie?', i: 'calendar-clock' },
+        { k: 'ud', label: 'Datum (optional)', type: 'date', half: true },
+        { k: 'ut', label: 'Uhrzeit (optional)', type: 'time', half: true },
+        { type: 'html', html: `<p class="muted small" style="margin:2px 2px 0">Die Kinder sehen die Nachricht ab der Sendezeit und bekommen dann eine Benachrichtigung. Danach teilst du das Update wie gewohnt (z. B. in der Klassen-Gruppe). Nach dem „gilt bis“ verschwindet sie aus der Liste.</p>` },
+      ],
+      values: { who: pre.to && pre.to.length ? 'some' : 'all', to: pre.to || [], ty: pre.ty || 'info', t: pre.t || '', x: '', when: 'now', sd: iso(later), st: `${pad2(later.getHours())}:00`, ud: '', ut: '' },
+      onSave: async (v) => {
+        const to = v.who === 'some' ? (v.to || []) : [];
+        if (v.who === 'some' && !to.length) { UI.toast('Bitte wähle mindestens ein Kind', { type: 'err' }); return false; }
+        let at = Date.now();
+        if (v.when === 'later') {
+          if (!v.sd || !v.st) { UI.toast('Bitte Datum und Uhrzeit zum Senden angeben', { type: 'err' }); return false; }
+          at = dateTimeMs(v.sd, v.st);
+          if (at < Date.now() - 60000) { UI.toast('Die Sendezeit liegt in der Vergangenheit', { type: 'err' }); return false; }
+        }
+        if (v.ut && !v.ud) v.ud = v.when === 'later' ? v.sd : iso(now);
+        if (v.ud && dateTimeMs(v.ud, v.ut || '23:59') <= at) { UI.toast('„Gilt bis“ muss nach der Sendezeit liegen', { type: 'err' }); return false; }
+        const k = KidsHub.cls(classId, true);
+        k.msgs = (k.msgs || []).filter((m) => kmsgEnd(m) ? kmsgEnd(m) > Date.now() - 60 * 86400000 : m.at > Date.now() - 90 * 86400000);
+        k.msgs.unshift({ id: uid(), ty: v.ty || 'info', t: v.t.trim(), x: (v.x || '').trim(), at, ud: v.ud || '', ut: v.ut || '', to, created: Date.now(), reply: pre.reply || '' });
+        save();
+        UI.toast(v.when === 'later' ? `Geplant für ${kmsgTime(at)} – jetzt das Update teilen` : 'Gespeichert – jetzt das Update teilen', { ms: 4000 });
+        setTimeout(() => KidsHub.sendUpdate(classId), 350);
+        return true;
+      },
+    });
   },
 
   // ---------------------------------------------------------------- Entschuldigungen empfangen
@@ -182,9 +297,10 @@ const KidsHub = {
       if (!sid) { foreign++; continue; }
       let x;
       try { x = await KCrypto.open(k.students[sid].skey, data); } catch (e) { foreign++; continue; }
-      if (!x || !x.from) { foreign++; continue; }
+      const isMsg = x && x.kind === 'msg';
+      if (!x || (!x.from && !isMsg) || (isMsg && !String(x.n || '').trim())) { foreign++; continue; }
       if (h.inbox.some((y) => y.xid === x.id)) { dup++; continue; }
-      const item = { id: uid(), xid: x.id, classId, sid, from: x.from, to: x.to || x.from, reason: x.r || '', note: String(x.n || '').slice(0, 600), by: String(x.by || '').slice(0, 80), name: String(x.name || '').slice(0, 80), periods: x.ps || '', created: x.at || Date.now(), received: Date.now(), seen: false, applied: false };
+      const item = { id: uid(), xid: x.id, kind: isMsg ? 'msg' : 'ex', classId, sid, from: isMsg ? '' : x.from, to: isMsg ? '' : x.to || x.from, reason: isMsg ? '' : x.r || '', note: String(x.n || '').slice(0, isMsg ? 2000 : 600), by: String(x.by || '').slice(0, 80), name: String(x.name || '').slice(0, 80), periods: isMsg ? '' : x.ps || '', created: x.at || Date.now(), received: Date.now(), seen: false, applied: isMsg };
       h.inbox.unshift(item);
       got.push(item);
       added++;
@@ -194,13 +310,23 @@ const KidsHub = {
       Native.call('vibrate', 60);
       if (!quiet) KidsHub.showExcuse(got[0], got.length);
     } else if (!quiet) {
-      UI.toast(dup ? 'Diese Entschuldigung ist schon da' : foreign ? 'Diese Entschuldigung gehört zu einer anderen Lehrkraft oder Klasse' : 'Keine Entschuldigung erkannt', { type: dup ? '' : 'err', ms: 4500 });
+      UI.toast(dup ? 'Diese Nachricht ist schon da' : foreign ? 'Diese Nachricht gehört zu einer anderen Lehrkraft oder Klasse' : 'Keine Entschuldigung oder Nachricht erkannt', { type: dup ? '' : 'err', ms: 4500 });
     }
     return added;
   },
   showExcuse(x, more = 1) {
     x.seen = true; save();
     const s = stu(x.sid), c = cls(x.classId);
+    if (x.kind === 'msg') {
+      UI.open({
+        title: 'Nachricht',
+        body: `<div class="kx-head"><div class="kx-ic">${icon('message-circle')}</div><div><b>${esc(s ? sName(s) : x.name || 'Schüler:in')}</b><span>Klasse ${esc(c ? c.name : '?')}${x.by ? ' · von ' + esc(x.by) : ''}</span></div></div>
+          <div class="card kx-msg"><p>${nl2br(x.note)}</p><small class="muted">${esc(kmsgTime(x.created))}</small></div>
+          ${more > 1 ? `<p class="small text2">${more - 1} weitere Nachricht(en) liegen im Postfach.</p>` : ''}`,
+        foot: `<button class="btn btn-primary" data-act="kx-reply" data-id="${x.id}">${icon('send')}Antworten</button><button class="btn" data-act="kx-close">Schließen</button>`,
+      });
+      return;
+    }
     const days = [];
     for (let d = x.from; d <= x.to && days.length < 21; d = addDays(d, 1)) days.push(d);
     UI.open({
@@ -246,13 +372,21 @@ A['kx-apply'] = (el) => {
   UI.toast(n ? `Eingetragen: ${plural(n, 'Stunde', 'Stunden')} entschuldigt ✓` : 'Schon eingetragen ✓');
   App.refresh();
 };
+A['kx-reply'] = (el) => {
+  const x = (S.kidsHub.inbox || []).find((y) => y.id === el.dataset.id);
+  if (!x) return;
+  UI.closeTop();
+  const k = KidsHub.cls(x.classId);
+  if (!k || !k.students[x.sid]) { UI.toast('Dieses Kind ist nicht mehr verbunden', { type: 'err' }); return; }
+  KidsHub.msgForm(x.classId, { to: [x.sid], ty: 'info', t: 'Antwort auf deine Nachricht', reply: x.id });
+};
 A['kx-open'] = (el) => { const x = (S.kidsHub.inbox || []).find((y) => y.id === el.dataset.id); if (x) KidsHub.showExcuse(x); };
 A['kx-del'] = async (el) => {
-  if (!(await UI.confirm('Diese Entschuldigung aus dem Postfach löschen?', { danger: true, ok: 'Löschen' }))) return;
+  if (!(await UI.confirm('Diesen Eintrag aus dem Postfach löschen?', { danger: true, ok: 'Löschen' }))) return;
   S.kidsHub.inbox = S.kidsHub.inbox.filter((y) => y.id !== el.dataset.id); save(); App.refresh();
 };
 A['kx-paste'] = async () => {
-  const t = await UI.prompt('Entschuldigung einfügen', { multiline: true, ph: 'Nachricht mit dem Code SPE1… hier einfügen', ok: 'Übernehmen' });
+  const t = await UI.prompt('Nachricht einfügen', { multiline: true, ph: 'Entschuldigung oder Nachricht mit dem Code SPE1… hier einfügen', ok: 'Übernehmen' });
   if (t) KidsHub.importExcuses(t);
 };
 
@@ -262,17 +396,22 @@ App.def('/kids', () => {
   const list = activeClasses();
   let html = `<div class="kids-hero"><div class="kids-logo">${icon('smile')}</div><div><b>${KIDS_NAME}</b><span>Die App für deine Schüler:innen: Stundenplan, Hausaufgaben, Themen, Planung und die <b>eigenen</b> Noten – nur ansehen. Eltern können Entschuldigungen schicken.</span></div></div>`;
   const inbox = h.inbox || [];
-  html += `<div class="section-title">${icon('mail')}Postfach Entschuldigungen${KidsHub.unread() ? ` <span class="badge red">${KidsHub.unread()} neu</span>` : ''}</div>`;
+  const anyKids = list.some((c) => KidsHub.connected(c.id).length);
+  html += `<button class="k-excuse-btn kids-write" data-act="kids-msg" ${anyKids ? '' : 'disabled'}>${icon('send')}<span><b>Nachricht an die Kinder</b><small>${anyKids ? 'An die ganze Klasse oder einzelne Kinder – sofort oder zu einer Uhrzeit' : 'Verbinde zuerst Kinder mit ' + KIDS_NAME}</small></span>${icon('chevron-right')}</button>`;
+  html += `<div class="section-title">${icon('mail')}Postfach${KidsHub.unread() ? ` <span class="badge red">${KidsHub.unread()} neu</span>` : ''}</div>`;
   html += inbox.length ? `<div class="card pad0"><div class="list">${inbox.slice(0, 30).map((x) => {
     const s = stu(x.sid);
-    return `<div class="li" data-act="kx-open" data-id="${x.id}"><div class="li-ic set-ic" style="--lc:${x.applied ? '#16a34a' : '#ea580c'}">${icon(x.applied ? 'circle-check' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(s ? sName(s) : x.name)} · ${esc(cName(x.classId))}${x.seen ? '' : ' <span class="badge red">Neu</span>'}</div><div class="li-s">${esc(excuseRange(x))}${x.reason ? ' · ' + esc(EXCUSE_REASONS[x.reason] || '') : ''}</div></div><button class="btn btn-icon btn-ghost" data-act="kx-del" data-id="${x.id}" aria-label="Löschen">${icon('trash-2')}</button></div>`;
-  }).join('')}</div></div>` : `<div class="card"><p class="text2" style="margin:0">Noch keine Entschuldigungen. Wenn Eltern in ${KIDS_NAME} eine Entschuldigung senden, bekommst du eine Nachricht (z. B. per WhatsApp, Signal oder E-Mail). Teile sie mit Schulplan oder füge sie hier ein.</p></div>`;
-  html += `<div class="btn-row"><button class="btn" data-act="kx-paste">${icon('clipboard-paste')}Entschuldigung einfügen</button></div>`;
+    const msg = x.kind === 'msg';
+    const sub = msg ? String(x.note || '').replace(/\s+/g, ' ').slice(0, 90) : excuseRange(x) + (x.reason ? ' · ' + (EXCUSE_REASONS[x.reason] || '') : '');
+    return `<div class="li" data-act="kx-open" data-id="${x.id}"><div class="li-ic set-ic" style="--lc:${msg ? '#0ea5e9' : x.applied ? '#16a34a' : '#ea580c'}">${icon(msg ? 'message-circle' : x.applied ? 'circle-check' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(s ? sName(s) : x.name)} · ${esc(cName(x.classId))}${x.seen ? '' : ' <span class="badge red">Neu</span>'}</div><div class="li-s">${msg ? 'Nachricht: ' : 'Entschuldigung: '}${esc(sub)}</div></div><button class="btn btn-icon btn-ghost" data-act="kx-del" data-id="${x.id}" aria-label="Löschen">${icon('trash-2')}</button></div>`;
+  }).join('')}</div></div>` : `<div class="card"><p class="text2" style="margin:0">Noch nichts da. Wenn Kinder oder Eltern in ${KIDS_NAME} eine Entschuldigung oder Nachricht senden, bekommst du sie z. B. per WhatsApp, Signal oder E-Mail. Teile sie mit Schulplan oder füge sie hier ein.</p></div>`;
+  html += `<div class="btn-row"><button class="btn" data-act="kx-paste">${icon('clipboard-paste')}Nachricht einfügen</button><button class="btn" data-nav="/settings/reminders">${icon('bell')}Zeiten & Erinnerungen</button></div>`;
   html += `<div class="section-title">${icon('users')}Klassen verbinden</div>`;
   html += list.length ? `<div class="card pad0"><div class="list">${list.map((c) => {
     const k = h.classes[c.id];
     const n = k ? studentsOf(c.id).filter((s) => k.students[s.id]).length : 0;
-    return `<div class="li" data-nav="/kids/${c.id}"><div class="li-ic set-ic" style="--lc:${classColor(c)}">${icon('users')}</div><div class="li-main"><div class="li-t">${esc(c.name)}</div><div class="li-s">${n ? `${n} von ${studentsOf(c.id).length} verbunden${k.lastUpdate ? ' · Update ' + esc(relDay(iso(new Date(k.lastUpdate)))) : ''}` : 'Noch nicht verbunden'}</div></div>${icon('chevron-right', 'chev')}</div>`;
+    const pend = n ? KidsHub.pending(c.id) : 0;
+    return `<div class="li" data-nav="/kids/${c.id}"><div class="li-ic set-ic" style="--lc:${classColor(c)}">${icon('users')}</div><div class="li-main"><div class="li-t">${esc(c.name)}${pend ? ' <span class="badge orange">Neues nicht gesendet</span>' : ''}</div><div class="li-s">${n ? `${n} von ${studentsOf(c.id).length} verbunden${k.lastUpdate ? ' · Update ' + esc(relDay(iso(new Date(k.lastUpdate)))) : ''}` : 'Noch nicht verbunden'}</div></div>${icon('chevron-right', 'chev')}</div>`;
   }).join('')}</div></div>` : UI.empty('users', 'Lege zuerst eine Klasse an.');
   html += `<div class="section-title">${icon('shield-check')}So bleibt es sicher</div><div class="card"><ul class="up-list">
     <li>Jedes Kind bekommt einen eigenen Code und sieht <b>nur die eigenen</b> Noten und Fehlzeiten.</li>
@@ -290,9 +429,22 @@ App.def('/kids/:classId', (p) => {
   const sh = (k && k.share) || Object.fromEntries(KIDS_SHARE.map(([x, , , d]) => [x, d]));
   const n = k ? studs.filter((s) => k.students[s.id]).length : 0;
   let html = UI.stats([{ v: n, l: 'verbunden' }, { v: studs.length - n, l: 'noch nicht' }, { v: k && k.lastUpdate ? fmtDS(iso(new Date(k.lastUpdate))) : '–', l: 'letztes Update' }]);
-  html += `<div class="card kids-send"><div class="card-h"><h3>${icon('send')}Update an die Klasse</h3></div>
-    <p class="text2 small">Erstellt eine verschlüsselte Datei mit allem, was du unten freigibst. Teile sie in der Klassen-Gruppe, per E-Mail oder in der Schul-Cloud. Die Kinder öffnen sie mit ${KIDS_NAME}.</p>
+  const news = n && k ? KidsHub.news(c.id) : { n: 0, parts: [] };
+  html += `<div class="card kids-send"><div class="card-h"><h3>${icon('send')}Update an die Klasse</h3>${news.n && k.lastUpdate ? '<span class="badge orange">Neues da</span>' : ''}</div>
+    <p class="text2 small">${news.n && k.lastUpdate ? `Seit dem letzten Update neu: <b>${esc(news.parts.join(', '))}</b>. ` : ''}Erstellt eine verschlüsselte Datei mit allem, was du unten freigibst. Teile sie in der Klassen-Gruppe, per E-Mail oder in der Schul-Cloud. Die Kinder öffnen sie mit ${KIDS_NAME}.</p>
     <button class="btn btn-primary btn-block" data-act="kids-send" data-id="${c.id}" ${n ? '' : 'disabled'}>${icon('share-2')}Update jetzt senden</button></div>`;
+  // Nachrichten an die Klasse
+  const msgs = (k && k.msgs) || [];
+  const nowMs = Date.now();
+  const mrow = (m) => {
+    const t = kmsgType(m);
+    const who = (m.to || []).length ? (m.to.length === 1 ? (stu(m.to[0]) ? sName(stu(m.to[0])) : '1 Kind') : plural(m.to.length, 'Kind', 'Kinder')) : 'Ganze Klasse';
+    const state = m.at > nowMs ? `<span class="badge acc">${icon('clock')}${esc(kmsgTime(m.at))}</span>` : kmsgLive(m) ? '<span class="badge green">aktiv</span>' : '<span class="badge">abgelaufen</span>';
+    return `<div class="li"><div class="li-ic set-ic" style="--lc:${t.c}">${icon(t.i)}</div><div class="li-main"><div class="li-t">${esc(m.t)}</div><div class="li-s">${esc([t.l, who, kmsgUntil(m)].filter(Boolean).join(' · '))}</div><div class="row row-wrap" style="gap:4px;margin-top:4px">${state}</div></div><button class="btn btn-icon btn-ghost" data-act="kids-msg-del" data-c="${c.id}" data-id="${m.id}" aria-label="Löschen">${icon('trash-2')}</button></div>`;
+  };
+  html += `<div class="section-title">${icon('message-circle')}Nachrichten an die Kinder</div>
+    <div class="card pad0"><div class="list">${msgs.slice(0, 12).map(mrow).join('')}
+    <button class="li li-add" data-act="kids-msg" data-id="${c.id}" ${n ? '' : 'disabled'}><div class="li-ic set-ic" style="--lc:var(--accent)">${icon('plus')}</div><div class="li-main"><div class="li-t">Neue Nachricht</div><div class="li-s">${n ? 'An alle oder einzelne Kinder · sofort oder geplant · mit „gilt bis“' : 'Verbinde zuerst Kinder (unten)'}</div></div></button></div></div>`;
   html += `<div class="section-title">${icon('qr-code')}Schüler:innen verbinden</div>
     <div class="btn-row"><button class="btn" data-act="kids-print" data-id="${c.id}" ${studs.length ? '' : 'disabled'}>${icon('printer')}Alle Codes drucken</button></div>
     ${studs.length ? `<div class="card pad0"><div class="list">${studs.map((s) => {
@@ -311,6 +463,12 @@ A['kids-share'] = (el) => {
   save();
 };
 A['kids-send'] = (el) => KidsHub.sendUpdate(el.dataset.id);
+A['kids-msg'] = (el) => KidsHub.msgForm(el.dataset.id || '');
+A['kids-msg-del'] = async (el) => {
+  const k = KidsHub.cls(el.dataset.c);
+  if (!k || !(await UI.confirm('Diese Nachricht löschen? Beim nächsten Update verschwindet sie auch bei den Kindern.', { danger: true, ok: 'Löschen' }))) return;
+  k.msgs = (k.msgs || []).filter((m) => m.id !== el.dataset.id); save(); App.refresh(); UI.toast('Nachricht gelöscht');
+};
 A['kids-code'] = async (el) => {
   const c = cls(el.dataset.c), s = stu(el.dataset.s);
   const code = await KidsHub.connectCode(c.id, s.id);

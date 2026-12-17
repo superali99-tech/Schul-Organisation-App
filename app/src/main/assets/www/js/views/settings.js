@@ -11,14 +11,23 @@ function setItem(ic, title, sub, attrs_, end = '') {
 App.def('/settings', () => {
   const st = S.settings;
   const themeL = { auto: 'Wie System', light: 'Hell', dark: 'Dunkel' }[st.theme] + ' · ' + ((THEMES.find((t) => t.v === st.themeColor) || { l: st.themeColor === '' ? 'Eigene Farbe' : 'Indigo' }).l);
-  const h = `${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}${typeof Pro !== 'undefined' ? Pro.settingsSection() : ''}
+  const kidsU = typeof KidsHub !== 'undefined' ? KidsHub.unread() : 0;
+  const kidsN = typeof KidsHub !== 'undefined' ? activeClasses().filter((c) => KidsHub.connected(c.id).length).length : 0;
+  const lead = Leader.active();
+  const h = `${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
+  <div class="section-title">Erweiterungen</div>
+  <div class="card pad0 ext-card"><div class="list">
+    ${typeof Pro !== 'undefined' ? Pro.settingsItem() : ''}
+    ${typeof KidsHub !== 'undefined' ? setItem('smile', KIDS_NAME, kidsU ? plural(kidsU, 'neue Nachricht', 'neue Nachrichten') + ' von Kindern oder Eltern' : kidsN ? plural(kidsN, 'Klasse', 'Klassen') + ' verbunden · Nachrichten & Updates' : 'App für Schüler:innen und Eltern verbinden', 'data-nav="/kids"', kidsU ? `<span class="badge red">${kidsU}</span>` : '') : ''}
+    ${setItem('crown', 'Schulleitermodus', lead ? 'Angemeldet als ' + Leader.name() + ' · Cockpit öffnen' : 'Anmeldung für die Schulleitung', 'data-nav="/leader"', lead ? '<span class="badge lead">Aktiv</span>' : '')}
+    ${lead ? setItem('key', 'Zugang der Schulleitung', 'Zugangsdaten ändern, abmelden, im Kollegium eintragen', 'data-nav="/settings/leader"') : ''}
+  </div></div>
   <div class="section-title">Allgemein</div>
   <div class="card pad0"><div class="list">
     ${setItem('user', 'Profil & Schule', [teacherName(), st.school].filter(Boolean).join(' · ') || 'Name, Schule, Schuljahr', 'data-act="set-profile"')}
     ${setItem('calendar-range' in ICONS ? 'calendar-range' : 'calendar', 'Schuljahr & Halbjahre', `${st.year} · 2. Halbjahr ab ${fmtD(st.hj2)}`, 'data-act="set-year"')}
     ${setItem('sparkles', 'Assistent', Assist.aiReady() ? 'KI-Modus aktiv' : 'Offline-Modus · KI-Modus mit eigenem Schlüssel möglich', 'data-act="as-settings"')}
     ${setItem('presentation', 'Videoanrufe im Chat', (S.settings.callBase || 'https://meet.jit.si/').replace(/^https?:\/\//, ''), 'data-act="set-callbase"')}
-    ${setItem('crown', 'Schulleitermodus', Leader.active() ? 'Angemeldet als ' + Leader.name() + ' · Zugangsdaten ändern' : 'Lehrermodus · Anmeldung für die Schulleitung', 'data-nav="/settings/leader"', Leader.active() ? '<span class="badge lead">Aktiv</span>' : '')}
     ${setItem('palette', 'Darstellung', `${themeL} · Schrift ${Math.round((st.fontScale || 1) * 100)} %`, 'data-act="set-look"')}
     ${setItem('sun', 'Fest-Animationen', st.festive !== false ? 'An · Sonne, Blätter, Schnee … beim Eintragen von Ferien' : 'Aus', 'data-act="set-festive"')}
     ${window.SCHULPLAN_DESKTOP ? setItem('layout-grid', 'Desktop-Widget', 'Nächste Stunde, heutige Stunden und Aufgaben immer auf dem Desktop', '', `<input type="checkbox" class="switch" data-change="desk-widget" ${Native.call('widgetEnabled') ? 'checked' : ''}>`) : ''}
@@ -47,6 +56,7 @@ App.def('/settings', () => {
     ${setItem('graduation-cap', 'Schuljahreswechsel', 'Neues Schuljahr vorbereiten', 'data-act="set-newyear"')}
     ${setItem('trash-2', 'Alle Daten löschen', 'App zurücksetzen', 'data-act="set-reset" style="color:var(--danger)"')}
   </div></div>
+  ${typeof Pro !== 'undefined' ? Pro.settingsSection() : ''}
   ${typeof Consent !== 'undefined' ? Consent.settingsSection() : ''}
   <div class="section-title">Info</div>
   <div class="card pad0"><div class="list">${setItem('refresh-cw', 'App-Updates', Update.info ? 'Neue Version ' + Update.info.versionName + ' verfügbar!' : 'Version ' + Update.versionName(), 'data-nav="/update"', Update.info ? '<span class="badge red">Neu</span>' : '')}${setItem('info', 'Über Schulplan', 'Version, Datenschutz, Lizenzen', 'data-nav="/about"')}</div></div>`;
@@ -311,6 +321,13 @@ App.def('/settings/reminders', () => {
       ${sw('followUps', 'Wiedervorlagen (Elterngespräche)')}
       ${sw('birthdays', 'Geburtstage der Schüler:innen', 'Morgens um 7 Uhr')}
     </div></div>
+    ${typeof KidsHub !== 'undefined' && !(typeof Kids !== 'undefined' && Kids.on()) ? `<div class="card"><div class="col">
+      <div class="f-section">${icon('smile')}${KIDS_NAME}</div>
+      ${sw('kidsSend', 'An das Klassen-Update erinnern', 'Wenn es Neues gibt, das die Kinder noch nicht haben')}
+      ${r.kidsSend ? time('kidsSendTime', 'Uhrzeit') : ''}
+      ${sw('kidsHours', 'Sprechzeiten für Nachrichten', 'Kinder und Eltern sehen sie und planen Nachrichten passend (Mo–Fr)')}
+      ${r.kidsHours ? `<div class="frow">${time('kidsFrom', 'Von')}${time('kidsTo', 'Bis')}</div><small class="hint">Gilt ab dem nächsten Klassen-Update.</small>` : ''}
+    </div></div>` : ''}
     <button class="btn btn-soft btn-block" data-act="rem-test">${icon('bell')}Test-Benachrichtigung (in 5 Sek.)</button>
     <div class="section-title">Als Nächstes geplant (${list.length})</div><div class="card pad0"><div class="list">${list.slice(0, 15).map((x) => `<div class="li"><div class="li-ic">${icon('bell')}</div><div class="li-main"><div class="li-t">${esc(x.title)}</div><div class="li-s">${fmtDW(iso(new Date(x.time)))} ${mint(new Date(x.time).getHours() * 60 + new Date(x.time).getMinutes())} · ${esc(x.text)}</div></div></div>`).join('') || '<div class="li muted">Keine anstehenden Erinnerungen</div>'}</div></div>
     </div>

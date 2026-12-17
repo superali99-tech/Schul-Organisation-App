@@ -10,5 +10,13 @@
     <string name="w_tasks">Aufgaben</string>
     <string name="w_tasks_desc">Deine offenen Aufgaben nach Fälligkeit</string>
     <string name="w_agenda">Termine &amp; Prüfungen</string>
+    <string name="w_tasks_empty">Alles erledigt! 🎉</string>
+    <string name="w_agenda_empty">Keine Termine in den nächsten Wochen.</string>
+    <string name="w_brand">SCHULPLAN</string>
+    <string name="w_r_today" translatable="false">/timetable</string>
+    <string name="w_r_tasks" translatable="false">/tasks</string>
+    <string name="w_r_agenda" translatable="false">/calendar</string>
+    <string name="w_r_home" translatable="false">/today</string>
+    <string name="w_r_lesson" translatable="false">/lesson/</string>
     <string name="w_agenda_desc">Anstehende Prüfungen, Termine, Hausaufgaben und Geburtstage</string>
 </resources>

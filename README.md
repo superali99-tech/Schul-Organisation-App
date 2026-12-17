@@ -12,6 +12,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 3.1:** Nachrichten an Schulplan Kids – an alle oder einzelne Kinder, mit Sendezeit und „gilt bis“ · Kinder und Eltern schreiben der Lehrkraft zurück (Sprechzeiten einstellbar) · Erinnerung, wenn Neues für die Klasse noch nicht gesendet ist · Widgets und eigene Benachrichtigungs-Zeiten in Schulplan Kids · Schulleitermodus, Schulplan Pro und Schulplan Kids in den Einstellungen unter „Erweiterungen“ · etwas moderneres Design.
+
 **Neu in 3.0:** Neues, ruhiges Design ohne Farbverläufe · neue Navigationsleiste und obere Leiste · Seite „Datenschutz & Recht“ mit allen Rechtstexten als ganze Seite, Zustimmungen und Kontakt · Startseite von Schulplan Kids neu.
 
 **Neu in 1.7:** Design 2.0 mit Farbthemen · Pausenaufsicht mit Erinnerung · Räume buchen · Umfragen · Statistik für die Schulleitung · **1.6:** Vertretung gezielt zuweisen – nur die Vertretung bekommt die Meldung (oder auf Wunsch alle), Meldung mit einem Tipp versenden, Anleitungs-Video · **1.5:** Schulleitermodus mit Cockpit · Abwesenheit melden · Linux-Version · Zahl am App-Symbol der Web-App · bessere Darstellung auf iPhone/iPad.
@@ -67,7 +69,7 @@ Daten liegen unter `~/.config/Schulplan` (mit täglichen Sicherungen). Beim Schl
 
 ## Schulleitermodus
 
-Unter **Mehr → Schulleitermodus** meldet sich die Schulleitung mit eigenen Zugangsdaten an (Name und Passwort, änderbar unter *Einstellungen → Schulleitermodus*; gespeichert nur als verschlüsselter Prüfwert). Das **Cockpit** zeigt Kollegium, heutige Abwesenheiten, offene Vertretungen, Lesebestätigungen und die nächsten Schultermine. Die Schulleitung kann
+Unter **Einstellungen → Schulleitermodus** meldet sich die Schulleitung mit eigenen Zugangsdaten an (Name und Passwort, änderbar unter *Einstellungen → Zugang der Schulleitung*; gespeichert nur als verschlüsselter Prüfwert). Das **Cockpit** zeigt Kollegium, heutige Abwesenheiten, offene Vertretungen, Lesebestätigungen und die nächsten Schultermine. Die Schulleitung kann
 
 * **verbindliche Termine** und **Pflichttermine** (Erinnerung am Vortag) für alle anlegen,
 * **Mitteilungen** mit **Lesebestätigung** verschicken,
@@ -97,14 +99,16 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 ## Schulplan Kids
 
 - **Schulplan Kids** ist die App für Schüler:innen und Eltern (eigener Name, eigene Kennung `app.schulorga.lehrer.kids`, Android, Web-App unter `docs/kids/` und iPhone über `ios/`). Kinder sehen Stundenplan, Vertretungen, Hausaufgaben, Themen, Planung, Klassenarbeiten, Termine und – nur ihre eigenen – Noten, Fehlzeiten und Rückmeldungen. Erstellen oder ändern können sie nichts.
-- **Verbinden:** In Schulplan unter *Mehr → Schulplan Kids* Freigaben je Klasse wählen, dann *Zettel drucken* (ein QR-Code je Kind) oder den Code einzeln schicken. Updates teilt die Lehrkraft als Datei (z. B. in der Klassen-Gruppe); Neues ist in Kids mit „Neu“ markiert.
-- **Entschuldigungen:** Eltern senden in Kids eine Entschuldigung (Name, Klasse, Zeitraum, Grund). Die Lehrkraft teilt sie mit Schulplan oder fügt sie ein – sie erscheint im Postfach und wird mit *Übernehmen* als entschuldigte Fehlzeit eingetragen.
+- **Verbinden:** In Schulplan unter *Einstellungen → Schulplan Kids* Freigaben je Klasse wählen, dann *Zettel drucken* (ein QR-Code je Kind) oder den Code einzeln schicken. Updates teilt die Lehrkraft als Datei (z. B. in der Klassen-Gruppe); Neues ist in Kids mit „Neu“ markiert.
+- **Nachrichten an die Kinder:** *Schulplan Kids → Nachricht an die Kinder* – an alle oder einzelne Kinder, mit Art (Info, Unterricht, Hausaufgabe, Klassenarbeit, Termin, Ausfall), Sendezeit und „gilt bis“. Sie kommen mit dem nächsten Klassen-Update an; Nachrichten an einzelne Kinder sind mit deren eigenem Schlüssel verschlüsselt. Eine Erinnerung meldet sich zur eingestellten Uhrzeit, wenn Neues noch nicht gesendet ist (*Einstellungen → Benachrichtigungen → Schulplan Kids*, dort auch die Sprechzeiten).
+- **Entschuldigungen und Nachrichten:** Eltern und Kinder senden in Kids eine Entschuldigung (Name, Klasse, Zeitraum, Grund) oder eine Nachricht – sofort oder geplant. Die Lehrkraft teilt sie mit Schulplan oder fügt sie ein – sie erscheinen im Postfach; Entschuldigungen werden mit *Übernehmen* als entschuldigte Fehlzeit eingetragen, auf Nachrichten antwortet sie mit *Antworten*.
+- **Widgets und Benachrichtigungen in Kids:** vier Widgets (Mein Stundenplan, Jetzt & als Nächstes, Hausaufgaben, Arbeiten & Termine); unter *Mehr → Benachrichtigungen* stellen Kinder Uhrzeiten, Ruhezeit und Erinnerungen selbst ein.
 - **Ohne Server:** Klassen-Updates sind mit AES-GCM verschlüsselt und mit ECDSA signiert; jedes Kind hat einen eigenen Schlüssel für seine Noten. Updates prüft Kids über `release/version-kids.json`.
 
 ## Schulplan Pro
 
 - **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die kostenlose Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“ und Premium-Farbwelten. **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
-- **Bestellen:** In der App unter *Mehr → Schulplan Pro*. Der Bestellknopf ist erst aktiv, wenn in `js/legal.js` die Anbieterdaten (`SELLER`, inkl. **Telefonnummer**) eingetragen sind – oder in `PRO_SHOP.checkoutUrl` eine Bezahlseite (z. B. Stripe-Checkout). In der iPhone-App wird der Kauf nicht angeboten (App-Store-Regeln).
+- **Bestellen:** In der App unter *Einstellungen → Schulplan Pro*. Der Bestellknopf ist erst aktiv, wenn in `js/legal.js` die Anbieterdaten (`SELLER`, inkl. **Telefonnummer**) eingetragen sind – oder in `PRO_SHOP.checkoutUrl` eine Bezahlseite (z. B. Stripe-Checkout). In der iPhone-App wird der Kauf nicht angeboten (App-Store-Regeln).
 - **Pro-Schlüssel** (gelten bis zu einem Datum, Verlängerung jeden Monat): `node tools/lizenz.js pro --privat <geheime-Datei> --name "Name" --bis 2027-01-31` oder im `tools/lizenz-generator.html`.
 - **Kündigen und widerrufen:** *Verträge hier kündigen* und *Vertrag hier widerrufen* in der App und auf der Website (`docs/kuendigen.html`), jeweils mit Bestätigung samt Datum und Uhrzeit. Mit einem Zahlungsanbieter kann `PRO_SHOP.cancelUrl` auf dessen Kundenportal zeigen.
 

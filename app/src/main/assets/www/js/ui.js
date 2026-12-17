@@ -269,7 +269,8 @@ const UI = {
       if (!f) return;
       if (!f.half && inRow) { html += '</div>'; inRow = 0; }
       if (f.half && !inRow) html += '<div class="frow">';
-      html += UI.field(f, values[f.k], i);
+      // f.if = 'name=wert' (oder 'name=a|b'): Feld nur zeigen, wenn ein anderes Feld diesen Wert hat
+      html += f.if ? `<div class="f-if" data-if="${esc(f.if)}">${UI.field(f, values[f.k], i)}</div>` : UI.field(f, values[f.k], i);
       if (f.half) { inRow++; if (inRow === 2) { html += '</div>'; inRow = 0; } }
     });
     if (inRow) html += '</div>';
@@ -306,6 +307,18 @@ const UI = {
           const box = b.closest('.field').querySelectorAll('input[type=checkbox]');
           box.forEach((c) => { c.checked = b.dataset.multi === 'all'; });
         }));
+        const ifs = $$('[data-if]', form);
+        if (ifs.length) {
+          const cur = (name) => {
+            const on = form.querySelector(`input[name="${name}"]:checked`);
+            if (on) return on.type === 'checkbox' && on.value === 'on' ? '1' : on.value;
+            const e = form.querySelector(`[name="${name}"]`);
+            return !e ? '' : e.type === 'checkbox' ? '' : e.type === 'radio' ? '' : e.value;
+          };
+          const upd = () => ifs.forEach((w) => { const [n, v] = w.dataset.if.split('='); w.hidden = !String(v).split('|').includes(cur(n)); });
+          form.addEventListener('change', upd);
+          upd();
+        }
         if (cfg.onMount) cfg.onMount(el, modal);
         const first = form.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea');
         if (first && cfg.autofocus !== false && !first.value) setTimeout(() => first.focus(), 280);

@@ -30,7 +30,7 @@ const Pro = {
   st() { if (!S.settings.pro || typeof S.settings.pro !== 'object') S.settings.pro = {}; return S.settings.pro; },
   trialActive() { const p = Pro.st(); return !!(p.trialEnd && today() < p.trialEnd); },
   trialLeft() { const p = Pro.st(); return p.trialEnd ? Math.max(0, daysBetween(today(), p.trialEnd)) : 0; },
-  keyActive() { const p = Pro.st(); return !!(p.ok && p.until && today() <= p.until); },
+  keyActive() { const p = Pro.st(); return !!(p.ok && (p.master || (p.until && today() <= p.until))); },
   active() { return Pro.avail() && (Pro.keyActive() || Pro.trialActive()); },
   status() {
     const p = Pro.st();
@@ -42,7 +42,7 @@ const Pro = {
   },
   label() {
     const p = Pro.st();
-    return { pro: `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
+    return { pro: p.master ? 'Dauerhaft aktiv' : `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
   },
   startTrial() {
     const p = Pro.st();
@@ -69,16 +69,21 @@ const Pro = {
     } catch (e) { return null; }
   },
   async activate(key) {
+    if (!/^\s*SPP1-/.test(String(key || '')) && (await masterKeyIs('pro', key))) {
+      Object.assign(Pro.st(), { ok: true, master: true, key: '', name: '', no: '', until: '', at: new Date().toISOString() });
+      save(); Pro.apply();
+      return 'ok';
+    }
     const p = await Pro.verify(key);
     if (!p) return 'invalid';
     if (p.payload.u < today()) return 'expired';
-    Object.assign(Pro.st(), { ok: true, key: p.key, name: p.payload.n || '', no: p.payload.no || '', until: p.payload.u, at: new Date().toISOString() });
+    Object.assign(Pro.st(), { ok: true, master: false, key: p.key, name: p.payload.n || '', no: p.payload.no || '', until: p.payload.u, at: new Date().toISOString() });
     save(); Pro.apply();
     return 'ok';
   },
   async recheck() {
     const p = Pro.st();
-    if (p.ok && p.key && !(await Pro.verify(p.key))) { p.ok = false; save(); }
+    if (p.ok && p.key && !p.master && !(await Pro.verify(p.key))) { p.ok = false; save(); }
     Pro.apply();
   },
   apply() {
@@ -93,12 +98,16 @@ const Pro = {
       <div class="sp"><b>${PRO_SHOP.name}</b><span>${s === 'none' ? `KI ohne API, Vorlagen & mehr · ${PRO_SHOP.trialDays} Tage gratis` : esc(Pro.label())}</span></div>
       ${s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Gratis testen</span>' : ''}${icon('chevron-right')}</div>`;
   },
+  settingsItem() {
+    if (!Pro.avail()) return '';
+    const s = Pro.status();
+    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, Vorlagen & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
+  },
   settingsSection() {
     if (!Pro.avail()) return '';
-    return `<div class="section-title">${PRO_SHOP.name}</div><div class="card pad0"><div class="list">
-      ${setItem('gem', PRO_SHOP.name, Pro.label(), 'data-nav="/pro"')}
+    return `<div class="section-title">Verträge</div><div class="card pad0"><div class="list">
       ${setItem('calendar-x', 'Verträge hier kündigen', 'Abo von Schulplan Pro kündigen', 'data-nav="/pro/kuendigen"')}
-      ${setItem('undo-2', 'Vertrag hier widerrufen', 'Innerhalb von 14 Tagen nach Vertragsschluss', 'data-nav="/pro/widerrufen"')}
+      ${setItem('rotate-ccw', 'Vertrag hier widerrufen', 'Innerhalb von 14 Tagen nach Vertragsschluss', 'data-nav="/pro/widerrufen"')}
     </div></div>`;
   },
   // Pro-Seite oder Hinweis, wenn Pro nicht aktiv ist
@@ -125,7 +134,8 @@ App.def('/pro', () => {
     <small>${vatText(PRO_SHOP.price)}</small></div>`;
   // Status
   if (s === 'trial') h += `<div class="banner ok">${icon('gift')}<div><b>Testphase aktiv – noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}</b><br><span class="text2">Endet am ${esc(fmtDL(addDays(p.trialEnd, -1)))} automatisch. Danach entstehen keine Kosten – es sei denn, du schließt ein Abo ab.</span></div></div>`;
-  if (s === 'pro') h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist aktiv</b><br><span class="text2">Bezahlt bis ${esc(fmtDL(p.until))}${p.name ? ' · ' + esc(p.name) : ''}${p.no ? ' · Nr. ' + esc(p.no) : ''}. Den neuen Schlüssel für den nächsten Monat bekommst du nach Zahlungseingang per E-Mail.</span></div></div>`;
+  if (s === 'pro' && p.master) h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist dauerhaft aktiv</b><br><span class="text2">Alle Pro-Funktionen sind auf diesem Gerät freigeschaltet.</span></div></div>`;
+  else if (s === 'pro') h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist aktiv</b><br><span class="text2">Bezahlt bis ${esc(fmtDL(p.until))}${p.name ? ' · ' + esc(p.name) : ''}${p.no ? ' · Nr. ' + esc(p.no) : ''}. Den neuen Schlüssel für den nächsten Monat bekommst du nach Zahlungseingang per E-Mail.</span></div></div>`;
   if (s === 'expired') h += `<div class="banner warn">${icon('triangle-alert')}<div><b>Dein Pro-Zugang ist am ${esc(fmtD(p.until))} abgelaufen</b><br><span class="text2">Gib den neuen Pro-Schlüssel ein oder schließe das Abo erneut ab. Deine Daten bleiben vollständig erhalten.</span></div></div>`;
   if (s === 'trial-ended') h += `<div class="banner">${icon('info')}<div><b>Deine Testphase ist vorbei</b><br><span class="text2">Alles aus der kostenlosen Vollversion kannst du weiter nutzen. Pro-Funktionen gibt es mit dem Abo.</span></div></div>`;
   if (p.cancel) h += `<div class="banner">${icon('calendar-x')}<div><b>Kündigung gesendet am ${esc(new Date(p.cancel.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }))}</b><br><span class="text2">Zum ${esc(p.cancel.when)}. Die Bestätigung bekommst du per E-Mail.</span></div></div>`;
@@ -163,10 +173,10 @@ A['pro-trial'] = () => Pro.startTrial();
 A['pro-end-trial'] = async () => { if (await UI.confirm('Testphase jetzt beenden? Ein neuer Test ist danach nicht mehr möglich.', { ok: 'Beenden' })) Pro.endTrial(); };
 A['pro-theme'] = (el) => { if (!Pro.active()) return; S.settings.themeColor = el.dataset.v; save(); applyTheme(); UI.toast('Farbwelt aktiviert ✨'); };
 A['pro-key'] = async () => {
-  const k = await UI.prompt('Pro-Schlüssel eingeben', { multiline: true, ph: 'SPP1-…', ok: 'Freischalten' });
+  const k = await UI.prompt('Pro-Schlüssel eingeben', { label: 'Der Schlüssel wird beim Eingeben verdeckt.', ph: 'SPP1-…', type: 'password', ok: 'Freischalten' });
   if (!k) return;
   const r = await Pro.activate(k);
-  if (r === 'ok') { Native.call('vibrate', 60); App.refresh(); UI.toast(`${PRO_SHOP.name} ist aktiv bis ${fmtD(Pro.st().until)} ✓`, { ms: 4500 }); }
+  if (r === 'ok') { Native.call('vibrate', 60); App.refresh(); UI.toast(Pro.st().master ? `${PRO_SHOP.name} ist dauerhaft aktiv ✓` : `${PRO_SHOP.name} ist aktiv bis ${fmtD(Pro.st().until)} ✓`, { ms: 4500 }); }
   else UI.toast(r === 'expired' ? 'Dieser Schlüssel ist schon abgelaufen' : 'Dieser Schlüssel ist ungültig', { type: 'err' });
 };
 A['pro-buy'] = () => {

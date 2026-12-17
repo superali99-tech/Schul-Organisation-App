@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Eigene Symbolfarbe für Schulplan Kids (Koralle) -->
+    <!-- Eigene Farben für Schulplan Kids (Koralle) -->
     <color name="ic_bg">#F97316</color>
+    <color name="w_accent">#FFEA580C</color>
+    <color name="w_soft">#FFFFF1E6</color>
 </resources>

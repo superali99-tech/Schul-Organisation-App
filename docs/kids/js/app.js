@@ -3,6 +3,7 @@
 
 // ------------------------------------------------------------------ Erinnerungen
 function buildReminders() {
+  if (typeof Kids !== 'undefined' && Kids.on()) return Kids.reminders();
   const r = S.settings.remind;
   if (!r.on) return [];
   const out = [];
@@ -105,6 +106,18 @@ function buildReminders() {
     if (!t.followUp || t.followUpDone) return;
     add('fu' + t.id, dateTimeMs(t.followUp, '07:30'), 'Wiedervorlage Elterngespräch', `${sName(stu(t.studentId))}: ${t.topic || ''}`, '/talks');
   });
+  // Schulplan Kids: Neues, das noch nicht an die Klasse gesendet wurde
+  if (r.kidsSend && typeof KidsHub !== 'undefined' && S.kidsHub) {
+    Object.keys(S.kidsHub.classes || {}).forEach((cid) => {
+      const c = cls(cid);
+      if (!c || c.archived) return;
+      const n = KidsHub.pending(cid);
+      if (!n) return;
+      let t = dateTimeMs(td, r.kidsSendTime || '15:00');
+      if (t <= nowMs + 60000) t = dateTimeMs(addDays(td, 1), r.kidsSendTime || '15:00');
+      add('ks' + cid + iso(new Date(t)), t, `${KIDS_NAME}: Neues für ${c.name}`, `${plural(n, 'Änderung', 'Änderungen')} noch nicht gesendet – jetzt das Update teilen`, '/kids/' + cid);
+    });
+  }
   return out.sort((a, b) => a.time - b.time).slice(0, 400);
 }
 let lastReminderJSON = null;
@@ -144,6 +157,7 @@ if (!Native.has && 'serviceWorker' in navigator && (location.protocol === 'https
 
 // ------------------------------------------------------------------ Startbildschirm-Widgets
 function buildWidgetData() {
+  if (typeof Kids !== 'undefined' && Kids.on()) return Kids.widgetData();
   const td = today();
   const days = {};
   for (let i = 0; i < 8; i++) {
@@ -233,6 +247,11 @@ if (window.matchMedia) {
 
 // Roter Punkt an „Mehr", wenn im Kollegium etwas auf dich wartet
 function navBadges() {
+  if (typeof Kids !== 'undefined' && Kids.on()) {
+    const kb = document.querySelector('#bottomnav [data-tab="kmore"]');
+    if (kb) kb.classList.toggle('has-dot', Kids.unreadMsgs().length > 0);
+    return;
+  }
   const btn = document.querySelector('#bottomnav [data-tab="more"]');
   if (!btn) return;
   let news = false;

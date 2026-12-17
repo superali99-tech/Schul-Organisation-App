@@ -255,7 +255,7 @@ function defaultData() {
       periods: defaultPeriods(), days: 5, abWeeks: false, abRef: weekStart(today()),
       theme: 'auto', accent: '#4f46e5', fontScale: 1,
       pin: null, secure: false,
-      remind: { on: true, examDays: 1, time: '18:00', examMorning: true, lessons: true, lessonMin: 5, lessonEnd: false, lessonEndMin: 5, events: true, eventStart: true, eventEnd: true, tasks: true, taskTime: '07:30', homework: true, birthdays: true, holidays: true, briefing: true, briefingTime: '06:45', followUps: true },
+      remind: { on: true, examDays: 1, time: '18:00', examMorning: true, lessons: true, lessonMin: 5, lessonEnd: false, lessonEndMin: 5, events: true, eventStart: true, eventEnd: true, tasks: true, taskTime: '07:30', homework: true, birthdays: true, holidays: true, briefing: true, briefingTime: '06:45', followUps: true, kidsSend: true, kidsSendTime: '15:00', kidsHours: false, kidsFrom: '07:00', kidsTo: '17:00' },
       onboarded: false, lastBackup: null, startTab: '/today',
     },
     subjects: [],

@@ -18,17 +18,7 @@ App.def('/more', () => {
     <button class="duo" data-nav="/chat"><span class="duo-ic" style="--dc:#0ea5e9">${icon('message-circle')}</span><span class="sp"><b>Chat</b><small>${Team.on() ? (chatUnreadTotal() ? plural(chatUnreadTotal(), 'neue Nachricht', 'neue Nachrichten') : 'Kollegium, Gruppen, Storys') : 'Mit dem Kollegium'}</small></span>${Team.on() && chatUnreadTotal() ? `<span class="chat-badge">${chatUnreadTotal()}</span>` : ''}</button>
     <button class="duo" data-nav="/assistant"><span class="duo-ic" style="--dc:#8b5cf6">${icon('sparkles')}</span><span class="sp"><b>Assistent</b><small>${Assist.aiReady() ? 'KI-Modus aktiv' : 'Erstellen, erinnern, fragen'}</small></span></button>
   </div>
-  <div class="team-tile lead-tile ${Leader.active() ? 'on' : ''}" data-nav="/leader">
-    <div class="team-logo">${icon('crown')}</div>
-    <div class="sp"><b>${Leader.active() ? 'Schulleitung · Cockpit' : 'Schulleitermodus'}</b><span>${Leader.active() ? 'Termine & Mitteilungen für alle, Abwesenheiten, Jahresplanung' : 'Anmelden für die Schulleitung'}</span></div>
-    ${Leader.active() ? '<span class="badge lead">Aktiv</span>' : ''}${icon('chevron-right')}
-  </div>
-  <div class="team-tile kids-tile" data-nav="/kids">
-    <div class="team-logo">${icon('smile')}</div>
-    <div class="sp"><b>${KIDS_NAME}</b><span>${KidsHub.unread() ? plural(KidsHub.unread(), 'neue Entschuldigung', 'neue Entschuldigungen') : 'Schüler:innen verbinden · Entschuldigungen'}</span></div>
-    ${KidsHub.unread() ? '<span class="badge red">Neu</span>' : ''}${icon('chevron-right')}
-  </div>
-  ${typeof Pro !== 'undefined' ? Pro.moreTile() : ''}
+  ${Leader.active() || KidsHub.unread() ? `<div class="more-shortcuts">${Leader.active() ? `<button class="more-sc" data-nav="/leader">${icon('crown')}<span><b>Cockpit</b><small>Schulleitung</small></span></button>` : ''}${KidsHub.unread() ? `<button class="more-sc" data-nav="/kids">${icon('smile')}<span><b>${KIDS_NAME}</b><small>${plural(KidsHub.unread(), 'neue Nachricht', 'neue Nachrichten')}</small></span><i class="more-sc-dot"></i></button>` : ''}</div>` : ''}
   <div class="section-title">Organisation</div>
   <div class="tiles">
     ${tile('/tasks', 'list-todo', 'Aufgaben', '#4f46e5', openTasks ? { v: openTasks, cls: overdue ? 'red' : 'acc' } : null)}
@@ -51,7 +41,7 @@ App.def('/more', () => {
     ${tile('/legal', 'shield-check', 'Datenschutz & Recht', '#0d9488')}
     ${tile('/about', 'info', 'Über die App', '#64748b')}
   </div>`;
-  return { title: 'Mehr', tab: 'more', icon: 'layout-grid', html: h };
+  return { title: 'Mehr', tab: 'more', icon: 'layout-grid', html: h, actions: [{ icon: 'settings', nav: '/settings', label: 'Einstellungen' }] };
 });
 
 // ------------------------------------------------------------------ Prüfungsübersicht

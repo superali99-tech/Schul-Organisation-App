@@ -1,4 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Schulplan Kids</string>
+    <string name="channel_name">Nachrichten &amp; Erinnerungen</string>
+    <string name="channel_desc">Nachrichten deiner Lehrkräfte, Hausaufgaben, Klassenarbeiten und Stunden</string>
+    <string name="w_today">Mein Stundenplan</string>
+    <string name="w_today_desc">Deine Stunden von heute mit Raum und Uhrzeit</string>
+    <string name="w_next">Jetzt &amp; als Nächstes</string>
+    <string name="w_next_desc">Welche Stunde gerade läuft oder als Nächstes kommt</string>
+    <string name="w_tasks">Hausaufgaben</string>
+    <string name="w_tasks_desc">Deine offenen Hausaufgaben nach Abgabedatum</string>
+    <string name="w_agenda">Arbeiten &amp; Termine</string>
+    <string name="w_agenda_desc">Klassenarbeiten, Tests, Termine und Ferien</string>
+    <string name="w_tasks_empty">Keine Hausaufgaben offen 🎉</string>
+    <string name="w_agenda_empty">Keine Arbeiten oder Termine in Sicht.</string>
+    <string name="w_brand">SCHULPLAN KIDS</string>
+    <string name="w_r_today" translatable="false">/k/plan</string>
+    <string name="w_r_tasks" translatable="false">/k/hw</string>
+    <string name="w_r_agenda" translatable="false">/k/exams</string>
+    <string name="w_r_home" translatable="false">/k</string>
+    <string name="w_r_lesson" translatable="false"></string>
 </resources>

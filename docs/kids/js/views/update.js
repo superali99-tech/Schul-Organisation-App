@@ -5,6 +5,17 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '3.1.0', items: [
+    'Neu: Nachrichten an Schulplan Kids – an die ganze Klasse oder an einzelne Kinder, mit Art (Info, Unterricht, Hausaufgabe, Klassenarbeit, Termin, Ausfall), Sendezeit und „gilt bis“',
+    'Kinder und Eltern können der Lehrkraft jetzt auch Nachrichten schicken – sofort oder geplant; im Postfach antwortest du mit einem Tipp',
+    'Sprechzeiten: Du legst fest, wann du Nachrichten von Kindern bekommen möchtest (Einstellungen → Benachrichtigungen)',
+    'Erinnerung, wenn es Neues für die Klasse gibt, das die Kinder noch nicht haben – zur Uhrzeit deiner Wahl',
+    'Der Begleittext zum Klassen-Update nennt jetzt, was neu ist (z. B. „2 Hausaufgaben, 1 Klassenarbeit“)',
+    'Schulplan Kids: Widgets für den Startbildschirm – Stundenplan, „Jetzt & als Nächstes“, Hausaufgaben und Arbeiten & Termine',
+    'Schulplan Kids: Benachrichtigungen selbst einstellen – Nachrichten, Ruhezeit, Hausaufgaben, Klassenarbeiten, Tagesüberblick und vor jeder Stunde',
+    'Aufgeräumt: Schulplan Pro, Schulplan Kids und der Schulleitermodus stehen jetzt oben in den Einstellungen unter „Erweiterungen“',
+    'Etwas moderneres Design: weichere Ecken, sanfte Tiefe und dezente Formen – weiterhin ohne Farbverläufe',
+  ] },
   { v: '3.0.0', items: [
     'Neues, ruhiges Design: alle Farbverläufe, Glas-Effekte und Farbringe sind raus – klare Flächen, feine Linien, gut lesbar in Hell und Dunkel',
     'Neue Navigationsleiste: jede Taste mit Symbol und Name, die aktive Seite ist deutlich markiert; am Computer als feste Seitenleiste',

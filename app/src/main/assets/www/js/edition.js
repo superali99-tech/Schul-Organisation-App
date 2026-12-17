@@ -17,6 +17,23 @@ function lcB64(s) {
   return u;
 }
 
+// Geheime Hausschlüssel für Pro und Schullizenz: Im Code steht nur ein gesalzener PBKDF2-Fingerabdruck,
+// nie der Schlüssel selbst. Groß-/Kleinschreibung, Leerzeichen und Bindestriche spielen keine Rolle.
+const MASTER_KEYS = { pro: { s: '6GPQUmyraupNew-XjhV6oQ', h: 'EmZM4aqYQWIC5hjiF95lcrs26k9fNHyzsLg_Zep1fes' }, lic: { s: 'dw-iMQEI-hMf-2cBHvY35w', h: '9vyH1f4--dvuhVdI8kjViZmgWDxnZPfrrSoWVYOkPj8' } };
+async function masterKeyIs(kind, input) {
+  const m = MASTER_KEYS[kind];
+  const k = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!m || k.length < 12 || k.length > 40 || !(window.crypto && crypto.subtle)) return false;
+  try {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(k), 'PBKDF2', false, ['deriveBits']);
+    const got = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: lcB64(m.s), iterations: 210000, hash: 'SHA-256' }, base, 256));
+    const want = lcB64(m.h);
+    let d = got.length ^ want.length;
+    for (let i = 0; i < got.length; i++) d |= got[i] ^ want[i];
+    return d === 0;
+  } catch (e) { return false; }
+}
+
 const License = {
   get() { return (S.settings && S.settings.license) || null; },
   active() { const l = License.get(); return !!(l && l.ok); },
@@ -36,6 +53,11 @@ const License = {
     } catch (e) { return null; }
   },
   async activate(key) {
+    if (!/^\s*SPL1-/.test(String(key || '')) && (await masterKeyIs('lic', key))) {
+      S.settings.license = { ok: true, master: true, key: '', school: S.settings.school || 'Eure Schule', place: '', no: '', date: today(), at: new Date().toISOString() };
+      save(); Edition.apply();
+      return true;
+    }
     const p = await License.verify(key);
     if (!p) return false;
     S.settings.license = { ok: true, key: p.key, school: p.payload.s, place: p.payload.o || '', no: p.payload.n || '', date: p.payload.d || '', at: new Date().toISOString() };
@@ -45,7 +67,7 @@ const License = {
   // Beim Start erneut prüfen (falls jemand die gespeicherten Daten verändert hat)
   async recheck() {
     const l = License.get();
-    if (l && l.ok && !(await License.verify(l.key))) { l.ok = false; save(); Edition.apply(); App.refresh(); }
+    if (l && l.ok && !l.master && !(await License.verify(l.key))) { l.ok = false; save(); Edition.apply(); App.refresh(); }
   },
 };
 
@@ -147,7 +169,7 @@ App.def('/upgrade', () => {
   if (License.active()) {
     h += `<div class="up-hero ok"><span class="up-badge">${icon('badge-check')}Schullizenz aktiv</span><h2>${esc(l.school)}</h2>
       <p>Alle Funktionen sind freigeschaltet${l.place ? ' · ' + esc(l.place) : ''}.</p>
-      <div class="up-meta">${l.no ? `Lizenz-Nr. ${esc(l.no)} · ` : ''}${l.date ? 'ausgestellt am ' + esc(fmtD(l.date)) : ''}</div></div>
+      <div class="up-meta">${l.master ? 'Dauerhaft freigeschaltet' : `${l.no ? `Lizenz-Nr. ${esc(l.no)} · ` : ''}${l.date ? 'ausgestellt am ' + esc(fmtD(l.date)) : ''}`}</div></div>
       <div class="btn-row mt"><button class="btn btn-soft" data-act="up-key">${icon('key')}Anderen Schlüssel eingeben</button></div>`;
     return { title: 'Schullizenz', tab: 'more', icon: 'badge-check', html: h };
   }
@@ -176,7 +198,7 @@ App.def('/upgrade', () => {
 });
 
 A['up-key'] = async () => {
-  const k = await UI.prompt('Lizenzschlüssel eingeben', { label: 'Füge den Schlüssel aus unserer E-Mail ein. Er beginnt mit „SPL1-“.', ph: 'SPL1-…', multiline: true, ok: 'Freischalten' });
+  const k = await UI.prompt('Lizenzschlüssel eingeben', { label: 'Füge den Schlüssel aus unserer E-Mail ein. Er wird beim Eingeben verdeckt.', ph: 'SPL1-…', type: 'password', ok: 'Freischalten' });
   if (k === null || !String(k).trim()) return;
   const ok = await License.activate(k);
   if (!ok) { UI.toast('Dieser Lizenzschlüssel ist nicht gültig. Bitte genau so einfügen, wie er in der E-Mail steht.', { type: 'err', ms: 5000 }); return; }
