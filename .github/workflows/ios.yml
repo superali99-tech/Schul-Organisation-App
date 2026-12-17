@@ -1,0 +1,40 @@
+# Baut Schulplan und Schulplan Kids für iPhone/iPad als IPA ohne Signatur.
+# Starten: GitHub → Actions → „iOS-Apps (IPA)“ → „Run workflow“. Ergebnis unter „Artifacts“.
+# Installieren: mit AltStore oder Sideloadly (signiert mit deiner Apple-ID) – siehe ios/README.md.
+name: iOS-Apps (IPA)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  ipa:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+      - name: Projekt erzeugen
+        working-directory: ios
+        run: ./prepare-www.sh && xcodegen generate
+      - name: Bauen (ohne Signatur)
+        working-directory: ios
+        run: |
+          for s in Schulplan SchulplanKids; do
+            xcodebuild -project Schulplan.xcodeproj -scheme "$s" -configuration Release -sdk iphoneos \
+              -destination 'generic/platform=iOS' -derivedDataPath build/dd \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          done
+      - name: IPA-Dateien packen
+        working-directory: ios
+        run: |
+          mkdir -p out
+          for s in Schulplan SchulplanKids; do
+            rm -rf Payload && mkdir Payload
+            cp -R "build/dd/Build/Products/Release-iphoneos/$s.app" Payload/
+            zip -qry "out/$s.ipa" Payload
+          done
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Schulplan-iOS-IPA
+          path: ios/out/*.ipa
