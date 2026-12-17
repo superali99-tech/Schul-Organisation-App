@@ -647,6 +647,16 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** Alle automatischen Sicherungen löschen (Konto löschen oder anderes Konto auf diesem Gerät). */
+        @JavascriptInterface
+        public void clearBackups() {
+            try {
+                File[] all = backupDir().listFiles();
+                if (all != null) for (File f : all) f.delete();
+            } catch (Exception ignored) {
+            }
+        }
+
         @JavascriptInterface
         public void saveFile(String filename, String mime, String content, boolean isBase64) {
             runOnUiThread(() -> {

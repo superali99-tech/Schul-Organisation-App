@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Eigene Farben für Schulplan Pro (Violett) -->
+    <color name="ic_bg">#2E1065</color>
+    <color name="w_accent">#FF7C3AED</color>
+    <color name="w_soft">#FFF3EEFF</color>
+</resources>

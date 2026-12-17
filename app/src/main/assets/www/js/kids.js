@@ -197,7 +197,7 @@ const Kids = {
         { k: 'by', label: 'Name eines Elternteils', req: true, ph: 'z. B. Anna Muster', hint: 'Bei Kindern unter 18 schicken Eltern die Entschuldigung.' },
         { k: 'ok', label: 'Ich bin erziehungsberechtigt oder volljährig', type: 'switch' },
       ],
-      values: { name, cls: classes[0], from: today(), to: today(), to_l: links.map((l) => l.id), r: '' },
+      values: { name, cls: classes[0], from: today(), to: today(), to_l: links.map((l) => l.id), r: '', by: typeof Account !== 'undefined' && Account.get() && Account.get().role === 'eltern' ? Account.name() : '' },
       onSave: async (v) => {
         if (!v.ok) { UI.toast('Bitte bestätige, dass du erziehungsberechtigt oder volljährig bist', { type: 'err' }); return false; }
         if (v.to && v.to < v.from) { UI.toast('„Bis" liegt vor „Von"', { type: 'err' }); return false; }
@@ -396,7 +396,7 @@ const Kids = {
     App.render();
     setTimeout(() => Native.call('appReady'), 0);
     setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); }, 120);
-    Lock.maybeLock(true);
+    if (!Lock.unlockedOnce) Lock.maybeLock(true);
     const incoming = Native.has ? Native.call('getIncoming') : '';
     if (incoming) setTimeout(() => App.onIncoming(incoming), 400);
     else if (!st.onboarded) setTimeout(() => Kids.onboarding(), 300);
@@ -476,8 +476,10 @@ A['k-unlink'] = async (el) => {
 };
 A['k-wipe'] = async () => {
   if (!(await UI.confirm('Alle Daten von Schulplan Kids auf diesem Gerät löschen? Verbindungen, Noten und gesendete Entschuldigungen sind dann weg.', { danger: true, ok: 'Alles löschen' }))) return;
+  const signed = typeof Account !== 'undefined' && Account.signedIn();
   Store.replace({});
-  S.settings.onboarded = false;
+  S.settings.onboarded = signed;
+  if (signed) Account.applyProfile();
   Store.save.flush();
   location.reload();
 };
@@ -820,7 +822,7 @@ App.def('/k/more', () => {
 
 App.def('/k/settings', () => {
   const st = S.settings;
-  const html = `<div class="section-title">Aussehen</div><div class="card">
+  const html = `${typeof Account !== 'undefined' ? Account.settingsCard() : ''}<div class="section-title">Aussehen</div><div class="card">
       <div class="seg">${[['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button class="${st.theme === v ? 'on' : ''}" data-act="k-theme" data-v="${v}">${l}</button>`).join('')}</div>
       <div class="themes mt">${THEMES.map((t) => `<label class="theme-o"><input type="radio" name="kth" ${st.themeColor === t.v ? 'checked' : ''} data-act="k-color" data-v="${t.v}"><span style="--ta:${t.a};--tb:${t.b}">${icon('check')}</span><small>${esc(t.l)}</small></label>`).join('')}</div></div>
     <div class="section-title">Benachrichtigungen</div><div class="card pad0"><div class="list">

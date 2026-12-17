@@ -43,6 +43,11 @@ android {
             applicationIdSuffix '.kids'
             manifestPlaceholders = [linkScheme: 'schulplankids']
         }
+        // Schulplan Pro: eigene App mit Lizenzschlüssel, Pro-Zentrale und Pro-Werkzeugen
+        pro {
+            dimension 'edition'
+            applicationIdSuffix '.pro'
+        }
     }
 
     signingConfigs {

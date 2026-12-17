@@ -1,14 +1,14 @@
 // Baut die Web-App (installierbar über Edge/Chrome/Safari) nach docs/app – mit --demo die Demo nach docs/demo,
-// mit --kids die App für Schüler:innen „Schulplan Kids“ nach docs/kids.
-// Aufruf: node tools/build-webapp.js [--demo | --kids]
+// mit --kids die App für Schüler:innen „Schulplan Kids“ nach docs/kids, mit --pro die Pro-App „Schulplan Pro“ nach docs/pro.
+// Aufruf: node tools/build-webapp.js [--demo | --kids | --pro]
 const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
 const src = path.join(root, 'app', 'src', 'main', 'assets', 'www');
-const ED = process.argv.includes('--kids') ? 'kids' : process.argv.includes('--demo') ? 'demo' : 'full';
+const ED = process.argv.includes('--kids') ? 'kids' : process.argv.includes('--pro') ? 'pro' : process.argv.includes('--demo') ? 'demo' : 'full';
 const DEMO = ED !== 'full';
-const NAMES = { demo: ['Schulplan Demo', 'schulplan-demo', '#ea580c'], kids: ['Schulplan Kids', 'schulplan-kids', '#f97316'] };
+const NAMES = { demo: ['Schulplan Demo', 'schulplan-demo', '#ea580c'], kids: ['Schulplan Kids', 'schulplan-kids', '#f97316'], pro: ['Schulplan Pro', 'schulplan-pro', '#7c3aed'] };
 const dir = ED === 'full' ? 'app' : ED;
 const dst = path.join(root, 'docs', dir);
 const gradle = fs.readFileSync(path.join(root, 'app', 'build.gradle'), 'utf8');
@@ -17,18 +17,19 @@ const version = (gradle.match(/versionName '([^']+)'/) || [])[1] || 'dev';
 fs.rmSync(dst, { recursive: true, force: true });
 fs.cpSync(src, dst, { recursive: true });
 if (DEMO) {
-  // Ausgabe „Demo“ bzw. „Kids“: eigener Name, eigene Kennung
+  // Ausgabe „Demo“, „Kids“ bzw. „Pro“: eigener Name, eigene Kennung
   const [name, id, color] = NAMES[ED];
   fs.writeFileSync(path.join(dst, 'js', 'edition-flag.js'), `/* Ausgabe dieser App: ${name} */\nvar EDITION = '${ED}';\n`);
   const mf = path.join(dst, 'manifest.webmanifest');
   const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
   Object.assign(m, { name, short_name: name, id, theme_color: color });
-  if (ED === 'kids') {
-    // Eigene Symbole in Koralle (tools/kids-icons, Dateiname mit __ statt /)
-    const ki = path.join(root, 'tools', 'kids-icons');
+  if (ED === 'kids' || ED === 'pro') {
+    // Eigene Symbole: Kids in Koralle (tools/kids-icons), Pro in Violett mit Edelstein (tools/pro-icons); Dateiname mit __ statt /
+    const ki = path.join(root, 'tools', ED + '-icons');
     for (const f of fs.readdirSync(ki)) fs.copyFileSync(path.join(ki, f), path.join(dst, ...f.split('__')));
   }
   if (ED === 'kids') m.description = 'Stundenplan, Hausaufgaben, Themen und eigene Noten von deinen Lehrkräften – und Entschuldigungen senden.';
+  if (ED === 'pro') m.description = 'Schulplan Pro: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit Lizenzschlüssel.';
   fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   const ix = path.join(dst, 'index.html');
   fs.writeFileSync(ix, fs.readFileSync(ix, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${name}</title>`).replace(/(<meta name="theme-color" content=")[^"]*"/, `$1${color}"`));
@@ -51,7 +52,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ${DEMO ? `k.startsWith('schulplan-${ED}-')` : "k.startsWith('schulplan-') && !k.startsWith('schulplan-demo-') && !k.startsWith('schulplan-kids-')"}).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ${DEMO ? `k.startsWith('schulplan-${ED}-')` : "k.startsWith('schulplan-') && !k.startsWith('schulplan-demo-') && !k.startsWith('schulplan-kids-') && !k.startsWith('schulplan-pro-')"}).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
