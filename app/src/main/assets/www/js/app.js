@@ -215,6 +215,8 @@ function askNotificationsOnce() {
 App.onPause = () => {
   Store.save.flush();
   Lock.hiddenAt = Date.now();
+  // Lehrer-App: Neues für Schulplan Kids gleich verteilen statt erst nach der Wartezeit
+  if (typeof KidsFeed !== 'undefined' && KidsFeed.active()) KidsFeed.schedule.flush();
 };
 App.onResume = () => {
   Lock.maybeLock();
@@ -222,6 +224,7 @@ App.onResume = () => {
   if (Update.state === 'permission') Native.call('installDownloaded');
   syncWidgets();
   if (App.onTeamResume) App.onTeamResume();
+  if (App.onKidsResume) App.onKidsResume();
   if (App.path === '/today' && !UI.stack.length) App.refresh();
 };
 App.onSystemTheme = () => applyTheme();

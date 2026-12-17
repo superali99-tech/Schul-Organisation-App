@@ -98,7 +98,7 @@ const KidsHub = {
     const sign = await KidsHub.ensureSign();
     const k = KidsHub.cls(classId, true);
     const st = await KidsHub.student(classId, sid, true);
-    return KCrypto.code('SPK1.', { v: 1, h: KidsHub.hub().id, c: k.tag, k: k.ckey, s: st.skey, n: sName(s), cn: c.name, t: KidsHub.teacherName(), sc: S.settings.school || '', sub: subjectsOf(classId).map((x) => x.name).join(', '), p: [sign.pub.x, sign.pub.y] });
+    return KCrypto.code('SPK1.', { v: 1, h: KidsHub.hub().id, c: k.tag, k: k.ckey, s: st.skey, n: sName(s), cn: c.name, t: KidsHub.teacherName(), sc: S.settings.school || '', sub: subjectsOf(classId).map((x) => x.name).join(', '), p: [sign.pub.x, sign.pub.y], ...(typeof KidsFeed !== 'undefined' && KidsFeed.link() ? { f: KidsFeed.link() } : {}) });
   },
 
   // ---------------------------------------------------------------- Inhalte für die Kinder
@@ -202,8 +202,19 @@ const KidsHub = {
     const studs = studentsOf(classId).filter((s) => k.students[s.id]);
     const data = KidsHub.classData(classId);
     const news = KidsHub.news(classId, data);
-    const upd = { schulplan: 'kids-update', v: 1, h: KidsHub.hub().id, c: k.tag, at: Date.now(), cn: c.name, t: KidsHub.teacherName(), d: await KCrypto.seal(k.ckey, data), s: {} };
-    for (const s of studs) { const x = k.students[s.id]; upd.s[x.tag] = await KCrypto.seal(x.skey, KidsHub.studentData(classId, s.id)); }
+    const now = Date.now();
+    const push = typeof KidsPush !== 'undefined';
+    // Kurze Einträge für Benachrichtigungen (Hausaufgaben, nächste Stunde, Ausfall …) – verschlüsselt wie alles andere
+    if (push) data.push = KidsPush.forClass(k, data, now);
+    const upd = { schulplan: 'kids-update', v: 1, h: KidsHub.hub().id, c: k.tag, at: now, cn: c.name, t: KidsHub.teacherName(), d: await KCrypto.seal(k.ckey, data), s: {} };
+    const feed = typeof KidsFeed !== 'undefined' ? KidsFeed.link() : '';
+    if (feed) upd.f = feed;
+    for (const s of studs) {
+      const x = k.students[s.id];
+      const sd = KidsHub.studentData(classId, s.id);
+      if (push) sd.push = KidsPush.forStudent(x, sd, now);
+      upd.s[x.tag] = await KCrypto.seal(x.skey, sd);
+    }
     upd.sig = await Sig.sign(upd, sign.priv);
     k.sent = {};
     Object.keys(KNEWS).forEach((type) => (data[type] || []).forEach((it) => { k.sent[type + ':' + it.id] = hashInt(JSON.stringify(it)); }));
@@ -406,6 +417,7 @@ App.def('/kids', () => {
     return `<div class="li" data-act="kx-open" data-id="${x.id}"><div class="li-ic set-ic" style="--lc:${msg ? '#0ea5e9' : x.applied ? '#16a34a' : '#ea580c'}">${icon(msg ? 'message-circle' : x.applied ? 'circle-check' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(s ? sName(s) : x.name)} · ${esc(cName(x.classId))}${x.seen ? '' : ' <span class="badge red">Neu</span>'}</div><div class="li-s">${msg ? 'Nachricht: ' : 'Entschuldigung: '}${esc(sub)}</div></div><button class="btn btn-icon btn-ghost" data-act="kx-del" data-id="${x.id}" aria-label="Löschen">${icon('trash-2')}</button></div>`;
   }).join('')}</div></div>` : `<div class="card"><p class="text2" style="margin:0">Noch nichts da. Wenn Kinder oder Eltern in ${KIDS_NAME} eine Entschuldigung oder Nachricht senden, bekommst du sie z. B. per WhatsApp, Signal oder E-Mail. Teile sie mit Schulplan oder füge sie hier ein.</p></div>`;
   html += `<div class="btn-row"><button class="btn" data-act="kx-paste">${icon('clipboard-paste')}Nachricht einfügen</button><button class="btn" data-nav="/settings/reminders">${icon('bell')}Zeiten & Erinnerungen</button></div>`;
+  if (typeof KidsFeed !== 'undefined') html += KidsFeed.card();
   html += `<div class="section-title">${icon('users')}Klassen verbinden</div>`;
   html += list.length ? `<div class="card pad0"><div class="list">${list.map((c) => {
     const k = h.classes[c.id];
@@ -416,7 +428,7 @@ App.def('/kids', () => {
   html += `<div class="section-title">${icon('shield-check')}So bleibt es sicher</div><div class="card"><ul class="up-list">
     <li>Jedes Kind bekommt einen eigenen Code und sieht <b>nur die eigenen</b> Noten und Fehlzeiten.</li>
     <li>Alles ist Ende-zu-Ende verschlüsselt und von dir digital unterschrieben – niemand kann Updates fälschen.</li>
-    <li>Es gibt keinen Server: Du teilst Updates als Datei (z. B. in der Klassen-Gruppe oder per E-Mail).</li>
+    <li>Es gibt keinen Server: Du teilst Updates als Datei (z. B. in der Klassen-Gruppe oder per E-Mail) – oder automatisch über deine eigene Cloud. Auch dort liegt alles nur verschlüsselt.</li>
     <li>Private Notizen, Beobachtungen und Gesprächsprotokolle werden nie übertragen.</li></ul></div>`;
   return { title: KIDS_NAME, tab: 'more', icon: 'smile', html };
 });
@@ -431,7 +443,7 @@ App.def('/kids/:classId', (p) => {
   let html = UI.stats([{ v: n, l: 'verbunden' }, { v: studs.length - n, l: 'noch nicht' }, { v: k && k.lastUpdate ? fmtDS(iso(new Date(k.lastUpdate))) : '–', l: 'letztes Update' }]);
   const news = n && k ? KidsHub.news(c.id) : { n: 0, parts: [] };
   html += `<div class="card kids-send"><div class="card-h"><h3>${icon('send')}Update an die Klasse</h3>${news.n && k.lastUpdate ? '<span class="badge orange">Neues da</span>' : ''}</div>
-    <p class="text2 small">${news.n && k.lastUpdate ? `Seit dem letzten Update neu: <b>${esc(news.parts.join(', '))}</b>. ` : ''}Erstellt eine verschlüsselte Datei mit allem, was du unten freigibst. Teile sie in der Klassen-Gruppe, per E-Mail oder in der Schul-Cloud. Die Kinder öffnen sie mit ${KIDS_NAME}.</p>
+    <p class="text2 small">${typeof KidsFeed !== 'undefined' && KidsFeed.link() ? `${icon('cloud')} <b>Wird automatisch verteilt.</b> Eine Datei brauchst du nur noch einmal für Kinder, die den Link noch nicht haben. ` : ''}${news.n && k.lastUpdate ? `Seit dem letzten Update neu: <b>${esc(news.parts.join(', '))}</b>. ` : ''}Erstellt eine verschlüsselte Datei mit allem, was du unten freigibst. Teile sie in der Klassen-Gruppe, per E-Mail oder in der Schul-Cloud. Die Kinder öffnen sie mit ${KIDS_NAME}.</p>
     <button class="btn btn-primary btn-block" data-act="kids-send" data-id="${c.id}" ${n ? '' : 'disabled'}>${icon('share-2')}Update jetzt senden</button></div>`;
   // Nachrichten an die Klasse
   const msgs = (k && k.msgs) || [];

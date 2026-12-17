@@ -5,6 +5,13 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.1.0', items: [
+    'Schulplan Kids: Neues kommt jetzt automatisch – mit echter Benachrichtigung auf dem Handy der Kinder (neue Hausaufgabe, nächste Stunde mit Thema, Ausfall und Vertretung, Klassenarbeiten, Termine, Nachrichten zur geplanten Uhrzeit, neue Noten ohne die Note selbst)',
+    'Lehrkräfte: Schulplan Kids → Automatisch verteilen – einmal eine Datei in der eigenen Cloud anlegen (Google Drive, OneDrive, Dropbox, Nextcloud) und den Freigabe-Link einfügen. Danach landet jede Änderung von selbst bei den Kindern – ohne Server, verschlüsselt',
+    'Schulplan Kids: neue Schalter „Neues aus dem Unterricht“ und „Neue Noten“; unter Verbindungen „Automatisch nachsehen“ und „Jetzt nachsehen“. Die Ruhezeit gilt auch hier',
+    'Kleinere Verbesserungen: Text im Kids-Kasten der Lehrer-App passt wieder',
+    'Datenschutzerklärung und Nutzungsbedingungen ergänzt (automatisches Verteilen über die eigene Cloud)',
+  ] },
   { v: '4.0.0', items: [
     'Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Bestätigungscode erscheint direkt in der App, danach Vorname, Nachname und Schule. Dein Konto bleibt nur auf deinem Gerät',
     'Schulplan Kids: Anmeldung für Schüler:innen und Eltern – mit Vorname, Nachname und freiwillig der Klasse',

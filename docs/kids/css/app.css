@@ -1403,6 +1403,7 @@ body.plain-bg { background: var(--bg) !important; }
 .kids-hero { display: flex; gap: 14px; align-items: center; background: #f97316; color: #fff; border-radius: 22px; padding: 18px 16px; margin: 4px 0 14px; box-shadow: none; }
 .kids-hero b { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
 .kids-hero span { display: block; font-size: .9rem; opacity: .95; line-height: 1.4; margin-top: 2px; }
+.kids-hero span b { display: inline; font-size: inherit; font-weight: 800; letter-spacing: 0; }
 .kids-logo { width: 54px; height: 54px; border-radius: 18px; background: rgba(255, 255, 255, .22); display: grid; place-items: center; flex: none; }
 .kids-logo .i { width: 30px; height: 30px; }
 .kx-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }

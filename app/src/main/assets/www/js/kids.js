@@ -101,6 +101,7 @@ const Kids = {
     const fresh = !l;
     if (!l) { l = { id: uid(), at: Date.now() }; k.links.push(l); }
     Object.assign(l, { h: o.h, c: o.c, k: o.k, s: o.s, tag, n: o.n || '', cn: o.cn || '', t: o.t || '', sc: o.sc || '', sub: o.sub || '', pub: { kty: 'EC', crv: 'P-256', x: o.p[0], y: o.p[1] } });
+    if (o.f) l.f = String(o.f);
     if (!S.settings.teacher && o.n) S.settings.teacher = String(o.n).split(' ')[0];
     save();
     Native.call('vibrate', 60);
@@ -108,9 +109,19 @@ const Kids = {
     App.navigate('/k/links', { root: false });
     UI.toast(fresh ? `Verbunden mit ${o.t || 'deiner Lehrkraft'} (${o.cn}) ✓` : 'Verbindung erneuert ✓', { ms: 4000 });
     if (fresh) Kids.afterConnect(l);
+    if (l.f && typeof KidsAuto !== 'undefined') { KidsAuto.register(); setTimeout(() => KidsAuto.check(true), 800); }
     return true;
   },
   afterConnect(l) {
+    if (l.f) {
+      UI.open({
+        title: 'Verbunden! 🎉',
+        body: `<div class="kx-head"><div class="kx-ic">${icon('circle-check')}</div><div><b>${esc(l.t || 'Deine Lehrkraft')}</b><span>Klasse ${esc(l.cn)}${l.sub ? ' · ' + esc(l.sub) : ''}</span></div></div>
+          <p>Neues von deiner Lehrkraft kommt <b>automatisch</b> – mit Benachrichtigung. Das erste Update lädt gerade.</p>`,
+        foot: `<button class="btn btn-primary" data-act="k-close">OK</button>`,
+      });
+      return;
+    }
     UI.open({
       title: 'Verbunden! 🎉',
       body: `<div class="kx-head"><div class="kx-ic">${icon('circle-check')}</div><div><b>${esc(l.t || 'Deine Lehrkraft')}</b><span>Klasse ${esc(l.cn)}${l.sub ? ' · ' + esc(l.sub) : ''}</span></div></div>
@@ -118,18 +129,27 @@ const Kids = {
       foot: `<button class="btn btn-primary" data-act="k-open-file">${icon('folder-open')}Update-Datei öffnen</button><button class="btn" data-act="k-close">Später</button>`,
     });
   },
-  async importUpdate(obj) {
+  async importUpdate(obj, opts = {}) {
+    const quiet = !!opts.quiet;
     const k = Kids.st();
     const l = k.links.find((x) => x.h === obj.h && x.c === obj.c);
+    if (!l && quiet) return false;
     if (!l) { UI.toast(`Dieses Update gehört zu ${obj.t || 'einer Lehrkraft'} (${obj.cn || 'Klasse'}). Verbinde dich zuerst mit deinem persönlichen Code.`, { type: 'err', ms: 6000 }); return false; }
-    if (!(await Sig.verify(obj, obj.sig, l.pub))) { UI.toast('Achtung: Dieses Update ist nicht von deiner Lehrkraft unterschrieben und wurde nicht übernommen.', { type: 'err', ms: 6000 }); return false; }
-    if (l.upd && obj.at <= l.upd) { UI.toast('Du hast dieses Update schon ✓'); App.navigate('/k', { root: true }); return true; }
+    if (!(await Sig.verify(obj, obj.sig, l.pub))) { if (!quiet) UI.toast('Achtung: Dieses Update ist nicht von deiner Lehrkraft unterschrieben und wurde nicht übernommen.', { type: 'err', ms: 6000 }); return false; }
+    if (l.upd && obj.at <= l.upd) { if (quiet) return true; UI.toast('Du hast dieses Update schon ✓'); App.navigate('/k', { root: true }); return true; }
     let data, me = null;
-    try { data = await KCrypto.open(l.k, obj.d); } catch (e) { UI.toast('Das Update konnte nicht geöffnet werden. Frag nach einem neuen Code.', { type: 'err', ms: 5000 }); return false; }
+    try { data = await KCrypto.open(l.k, obj.d); } catch (e) { if (!quiet) UI.toast('Das Update konnte nicht geöffnet werden. Frag nach einem neuen Code.', { type: 'err', ms: 5000 }); return false; }
     if (obj.s && obj.s[l.tag]) { try { me = await KCrypto.open(l.s, obj.s[l.tag]); } catch (e) { me = null; } }
     const had = !!l.upd;
     const before = Kids.st().fresh;
     l.data = data; l.me = me; l.upd = obj.at; l.got = Date.now();
+    // Link für automatische Updates (fehlt er, verteilt die Lehrkraft nicht mehr automatisch)
+    const fBefore = l.f || '';
+    l.f = obj.f ? String(obj.f) : '';
+    if (typeof KidsAuto !== 'undefined') {
+      KidsAuto.seen([...(data.push || []), ...((me && me.push) || [])].map((x) => `${l.h}:${l.c}|${x.i}`));
+      if (l.f !== fBefore) setTimeout(() => KidsAuto.register(), 0);
+    }
     // Neu oder geändert?
     const keep = new Set();
     let news = 0;
@@ -147,11 +167,18 @@ const Kids = {
     Object.keys(k.read).forEach((key) => { if (key.startsWith(l.id + ':msg:') && !msgIds.has(key)) delete k.read[key]; });
     const newMsgs = Kids.unreadMsgs().filter((m) => m._l === l).length;
     save();
+    const parts = Object.keys(KTYPES).map((type) => [type, Kids.freshCount(type)]).filter(([, n]) => n).map(([type, n]) => `${n} ${n === 1 ? KTYPES[type].one : KTYPES[type].l}`);
+    if (newMsgs) parts.unshift(plural(newMsgs, 'Nachricht', 'Nachrichten'));
+    if (quiet) {
+      if (((had && news) || newMsgs) && parts.length) UI.toast(`Neu von ${data.teacher || l.t || 'deiner Lehrkraft'}: ${parts.slice(0, 3).join(', ')}`, { ms: 4500 });
+      else if (!had) UI.toast(`Update von ${data.teacher || l.t} geladen ✓`, { ms: 3500 });
+      if (App.path.startsWith('/k') && !UI.stack.length) App.refresh();
+      if (typeof navBadges === 'function') navBadges();
+      return true;
+    }
     Native.call('vibrate', 40);
     UI.closeAll();
     App.navigate('/k', { root: true });
-    const parts = Object.keys(KTYPES).map((type) => [type, Kids.freshCount(type)]).filter(([, n]) => n).map(([type, n]) => `${n} ${n === 1 ? KTYPES[type].one : KTYPES[type].l}`);
-    if (newMsgs) parts.unshift(plural(newMsgs, 'Nachricht', 'Nachrichten'));
     UI.toast(had || newMsgs ? (parts.length ? `Neu: ${parts.slice(0, 3).join(', ')}` : 'Aktualisiert – nichts Neues') : `Update von ${data.teacher || l.t} geladen ✓`, { ms: 4500 });
     if (!me && data.share && data.share.some((x) => x === 'g' || x === 'att')) setTimeout(() => UI.toast('Deine persönlichen Daten fehlen in diesem Update – frag deine Lehrkraft nach einem neuen Code.', { ms: 6000 }), 4600);
     return true;
@@ -161,6 +188,13 @@ const Kids = {
     let obj = null;
     try { obj = JSON.parse(text); } catch (e) { obj = null; }
     if (obj && obj.schulplan === 'kids-update') { await Kids.importUpdate(obj); return; }
+    // Die Cloud-Datei der Lehrkraft (alle Klassen) direkt geöffnet
+    if (obj && obj.schulplan === 'kids-feed' && Array.isArray(obj.u)) {
+      const mine = obj.u.filter((u) => Kids.links().some((l) => l.h === u.h && l.c === u.c));
+      if (!mine.length) { UI.toast(`Diese Datei ist von ${obj.t || 'einer Lehrkraft'}. Verbinde dich zuerst mit deinem persönlichen Code.`, { type: 'err', ms: 6000 }); return; }
+      for (const u of mine) await Kids.importUpdate(u);
+      return;
+    }
     if (/SPE1\./.test(text)) { UI.toast('Das ist eine Entschuldigung oder Nachricht an die Lehrkraft – die öffnet deine Lehrkraft in Schulplan.', { ms: 5000 }); return; }
     if (obj && (obj.schulorga || obj.classes)) { UI.toast('Diese Datei ist für die Lehrer-App Schulplan.', { type: 'err', ms: 5000 }); return; }
     UI.toast('Das ist kein Code und kein Update für Schulplan Kids', { type: 'err' });
@@ -298,7 +332,7 @@ const Kids = {
 
   // ---------------------------------------------------------------- Benachrichtigungen
   nset() {
-    const d = { on: true, msg: true, hw: true, hwTime: '17:00', ex: true, lesson: false, lessonMin: 5, brief: false, briefTime: '06:45', quiet: true, qFrom: '20:00', qTo: '07:00' };
+    const d = { on: true, auto: true, msg: true, news: true, g: true, hw: true, hwTime: '17:00', ex: true, lesson: false, lessonMin: 5, brief: false, briefTime: '06:45', quiet: true, qFrom: '20:00', qTo: '07:00' };
     S.settings.knotif = Object.assign(d, S.settings.knotif || {});
     return S.settings.knotif;
   },
@@ -377,7 +411,10 @@ const Kids = {
     agenda.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
     return { v: 1, day: td, school: '', days, tasks, taskCount: open.length, agenda: agenda.slice(0, 12) };
   },
-  syncReminders: debounce(() => { if (Native.has) Native.call('syncReminders', JSON.stringify(Kids.reminders())); }, 1500),
+  syncReminders: debounce(() => {
+    if (Native.has) Native.call('syncReminders', JSON.stringify(Kids.reminders()));
+    if (typeof KidsAuto !== 'undefined') KidsAuto.register();
+  }, 1500),
 
   // ---------------------------------------------------------------- Start
   boot() {
@@ -402,6 +439,11 @@ const Kids = {
     else if (!st.onboarded) setTimeout(() => Kids.onboarding(), 300);
     Store.onSave(Kids.syncReminders);
     setTimeout(() => Kids.syncReminders(), 600);
+    if (typeof KidsAuto !== 'undefined') {
+      setTimeout(() => KidsAuto.check(true), 2000);
+      setInterval(() => { if (!document.hidden && !Lock.active) KidsAuto.check(false); }, 5 * 60000);
+      App.onKidsResume = () => setTimeout(() => KidsAuto.check(false), 700);
+    }
     setTimeout(() => Update.check(true), 1200);
     setInterval(() => { if ((App.path === '/k' || App.path === '/k/plan') && !UI.stack.length && !document.hidden) App.refresh(); }, 60000);
   },
@@ -764,14 +806,16 @@ App.def('/k/notify', () => {
     <div class="card">${sw('on', 'Benachrichtigungen', 'Neue Nachrichten und Erinnerungen auf dem Handy')}</div>
     <div class="${n.on ? '' : 'hidden'}">
     <div class="card"><div class="col"><div class="f-section">${icon('message-circle')}Nachrichten</div>
-      ${sw('msg', 'Nachrichten von Lehrkräften', 'Zu der Uhrzeit, die deine Lehrkraft festlegt')}</div></div>
+      ${sw('msg', 'Nachrichten von Lehrkräften', 'Zu der Uhrzeit, die deine Lehrkraft festlegt')}
+      ${sw('news', 'Neues aus dem Unterricht', 'Nächste Stunde, Ausfall, Vertretung, Termine – sobald es da ist')}
+      ${sw('g', 'Neue Noten', 'Nur dass es eine gibt – die Note siehst du in der App')}</div></div>
     <div class="card"><div class="col"><div class="f-section">${icon('moon')}Ruhezeit</div>
       ${sw('quiet', 'Nicht stören', 'In dieser Zeit kommt nichts – danach alles auf einmal')}
       ${n.quiet ? `<div class="frow">${time('qFrom', 'Von')}${time('qTo', 'Bis')}</div>` : ''}</div></div>
     <div class="card"><div class="col"><div class="f-section">${icon('school')}Schule</div>
-      ${sw('hw', 'Hausaufgaben', 'Am Tag vor der Abgabe')}
+      ${sw('hw', 'Hausaufgaben', 'Neue Hausaufgaben und am Tag vor der Abgabe')}
       ${n.hw ? time('hwTime', 'Uhrzeit') : ''}
-      ${sw('ex', 'Klassenarbeiten', '3 Tage und 1 Tag vorher')}
+      ${sw('ex', 'Klassenarbeiten', 'Neue Termine, 3 Tage und 1 Tag vorher')}
       ${sw('brief', 'Tagesüberblick am Morgen', 'Wie viele Stunden und was heute fällig ist')}
       ${n.brief ? time('briefTime', 'Uhrzeit') : ''}
       ${sw('lesson', 'Vor jeder Stunde', 'Fach und Raum')}
@@ -793,6 +837,24 @@ App.def('/k/links', () => {
     ${setItem('folder-open', 'Update-Datei öffnen', 'Neues von deiner Lehrkraft laden', 'data-act="k-open-file"')}
   </div></div>
   <p class="muted small" style="margin:8px 4px">Jede Lehrkraft schickt ihr eigenes Update. Mit mehreren Lehrkräften verbunden? Dann siehst du alles zusammen.</p>`;
+  if (links.length && typeof KidsAuto !== 'undefined') {
+    const auto = links.filter((l) => l.f);
+    const st = KidsAuto.status();
+    const when = st && st.ok ? `Zuletzt nachgesehen ${relTime(st.ok)}` : '';
+    html += `<div class="section-title">${icon('cloud')}Neues automatisch</div><div class="card">`;
+    if (!auto.length) html += `<p class="text2 small" style="margin:0">Deine Lehrkraft schickt Neues bisher als Datei. Sobald sie das automatische Verteilen einschaltet, kommt alles von selbst – mit Benachrichtigung.</p>`;
+    else {
+      const on = Kids.nset().auto !== false;
+      html += `<label class="field-switch field" style="margin-top:0"><span class="sw-l">Automatisch nachsehen<small>Holt Neues verschlüsselt aus der Cloud deiner Lehrkraft</small></span><input type="checkbox" class="switch" data-change="k-nset" data-k="auto" ${on ? 'checked' : ''}></label>`;
+      if (!on) html += `<p class="text2 small" style="margin:0">Ausgeschaltet – Neues kommt nur, wenn du eine Update-Datei öffnest.</p>`;
+      else {
+        html += `<p class="text2 small">${auto.length === links.length ? 'Neues kommt von selbst' : `Neues von ${esc(auto.map((l) => l.t || 'Lehrkraft').join(', '))} kommt von selbst`}${KidsAuto.native() ? ': Die App schaut etwa alle 15 Minuten nach (nicht in der Ruhezeit) und meldet sich mit einer Benachrichtigung.' : ' – in der Android-App mit Benachrichtigung. Hier im Browser beim Öffnen, wenn der Cloud-Dienst der Lehrkraft das erlaubt.'}</p>`;
+        if (st && st.err) html += `<div class="banner warn">${icon('triangle-alert')}<div>Gerade nicht erreichbar: ${esc(st.err)}</div></div>`;
+        html += `<div class="row row-wrap" style="gap:8px;align-items:center"><button class="btn btn-sm" data-act="kf-check">${icon('refresh-cw')}Jetzt nachsehen</button>${when ? `<span class="muted small">${esc(when)}</span>` : ''}</div>`;
+      }
+    }
+    html += '</div>';
+  }
   return { title: 'Verbindungen', tab: 'kmore', icon: 'link', html };
 });
 

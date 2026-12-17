@@ -429,6 +429,8 @@ const sync = {
   getLaunchRoute: () => '',
   getIncoming: () => { const t = pendingIncoming; pendingIncoming = ''; return t; },
   syncInfo: () => { const c = conf(); return c.syncFile ? JSON.stringify({ uri: c.syncFile, name: path.basename(c.syncFile) }) : ''; },
+  // Schulplan Kids: Datei für das automatische Verteilen (z. B. im OneDrive-, Google-Drive- oder Dropbox-Ordner)
+  kfInfo: () => { const c = conf(); return c.kfFile ? JSON.stringify({ uri: c.kfFile, name: path.basename(c.kfFile) }) : ''; },
   installDownloaded: () => false,
 };
 ipcMain.on('sync', (e, name, args) => {
@@ -503,6 +505,32 @@ const async_ = {
     call('onSyncPicked', true, path.basename(file));
   },
   syncClear() { setConf({ syncFile: null }); },
+  async kfPick(create, suggestedName) {
+    const r = create
+      ? await dialog.showSaveDialog(win, { title: 'Datei für Schulplan Kids anlegen (im Ordner deiner Cloud, z. B. OneDrive oder Google Drive)', defaultPath: path.join(app.getPath('documents'), suggestedName || 'Schulplan-Kids-Updates.json'), filters: [{ name: 'Schulplan Kids', extensions: ['json'] }] })
+      : await dialog.showOpenDialog(win, { title: 'Datei für Schulplan Kids auswählen', properties: ['openFile'], filters: [{ name: 'Schulplan Kids', extensions: ['json'] }] });
+    const file = create ? r.filePath : (r.filePaths || [])[0];
+    if (r.canceled || !file) { call('onKfPicked', false, ''); return; }
+    if (create && !fs.existsSync(file)) fs.writeFileSync(file, '');
+    setConf({ kfFile: file });
+    call('onKfPicked', true, path.basename(file));
+  },
+  kfClear() { setConf({ kfFile: null }); },
+  // Direkt überschreiben (nicht über eine Zwischendatei): So bleibt es für das Cloud-Programm dieselbe Datei
+  // und der geteilte Link funktioniert weiter.
+  kfWrite(reqId, content) {
+    const f = conf().kfFile;
+    if (!f) { call('onKfWritten', reqId, false); return; }
+    fs.writeFile(f, content, 'utf8', (err) => call('onKfWritten', reqId, !err));
+  },
+  async kfHttp(reqId, url) {
+    try {
+      if (!String(url).startsWith('https://')) throw new Error('Nur sichere Links (https://)');
+      const res = await net.fetch(url, { headers: { 'Cache-Control': 'no-cache' } });
+      const txt = (await res.text()).slice(0, 8 * 1024 * 1024);
+      call('onKfHttp', reqId, res.status, txt);
+    } catch (e) { call('onKfHttp', reqId, 0, String((e && e.message) || 'Netzwerkfehler')); }
+  },
   syncRead(reqId) {
     const f = conf().syncFile;
     fs.readFile(f || '', 'utf8', (err, txt) => call('onSyncData', reqId, !err && !!f, err ? String(err.message) : txt));

@@ -13,6 +13,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 4.1:** Schulplan Kids bekommt Neues jetzt **automatisch – mit echter Benachrichtigung** (neue Hausaufgabe, nächste Stunde, Ausfall, Klassenarbeit, Nachricht, neue Note). Die Lehrkraft richtet dafür einmal eine verschlüsselte Datei in ihrer eigenen Cloud ein (Google Drive, OneDrive, Dropbox, Nextcloud) – ohne Server.
+
 **Neu in 4.0:** Anmeldung mit E-Mail-Adresse oder Telefonnummer und Code direkt in der App – in Schulplan, Schulplan Kids und der Pro-App; das Konto bleibt nur auf dem Gerät · Einstellungen → Konto (ändern, abmelden, löschen) · die neue **Schulplan Pro-App** mit Lizenzschlüssel, Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen · Tabelle „Free und Pro im Vergleich“ · Texte passen sauber in ihre Kästchen.
 
 **Neu in 3.1:** Nachrichten an Schulplan Kids – an alle oder einzelne Kinder, mit Sendezeit und „gilt bis“ · Kinder und Eltern schreiben der Lehrkraft zurück (Sprechzeiten einstellbar) · Erinnerung, wenn Neues für die Klasse noch nicht gesendet ist · Widgets und eigene Benachrichtigungs-Zeiten in Schulplan Kids · Schulleitermodus, Schulplan Pro und Schulplan Kids in den Einstellungen unter „Erweiterungen“ · etwas moderneres Design.

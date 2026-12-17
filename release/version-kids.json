@@ -1,11 +1,11 @@
 {
-  "versionCode": 33,
-  "versionName": "4.0.0",
+  "versionCode": 34,
+  "versionName": "4.1.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App",
-    "Gib an, ob du Schüler:in oder Elternteil bist – Entschuldigungen tragen dann gleich deinen Namen",
-    "Texte passen jetzt sauber in ihre Kästchen, auch bei „Gesendete Entschuldigung“"
+    "Neu: Neues von deinen Lehrkräften kommt automatisch – mit Benachrichtigung (Hausaufgaben, nächste Stunde, Ausfall, Klassenarbeiten, Nachrichten, neue Noten)",
+    "Funktioniert, sobald deine Lehrkraft das automatische Verteilen eingeschaltet hat und du einmal ihr Update öffnest",
+    "Neue Schalter unter Benachrichtigungen: „Neues aus dem Unterricht“ und „Neue Noten“ – die Ruhezeit gilt auch hier"
   ]
 }

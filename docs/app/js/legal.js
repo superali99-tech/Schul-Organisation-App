@@ -5,7 +5,7 @@
 
 // Fassung der Texte. Bei jeder inhaltlichen Änderung neues Datum eintragen –
 // dann bittet die App alle Nutzer:innen beim nächsten Start erneut um Zustimmung.
-var LEGAL_VERSION = '2026-12-17.4';
+var LEGAL_VERSION = '2026-12-17.5';
 var LEGAL_STAND = '17. Dezember 2026';
 
 // ------------------------------------------------------------------------------------------
@@ -104,6 +104,7 @@ function legalDocs(ctx) {
           <li>im Kollegium nur Angehörige deiner Schule einzuladen, am Schwarzen Brett keine Schülerdaten zu veröffentlichen und respektvoll zu schreiben,</li>
           <li>im KI-Modus Schülerdaten nur zu übermitteln, wenn deine Schule das erlaubt, und keine besonderen Kategorien personenbezogener Daten (z. B. Gesundheitsdaten) zu übermitteln,</li>
           <li>in Schulplan Kids nur Inhalte freizugeben, die du nach den Vorgaben deiner Schule an Schüler:innen und Eltern weitergeben darfst, jedem Kind nur seinen eigenen Verbindungscode zu geben und einen Code sofort zu erneuern, wenn er in falsche Hände geraten ist,</li>
+          <li>für das automatische Verteilen an Schulplan Kids nur einen Cloud-Speicher zu nutzen, den deine Schule erlaubt, die Datei nur zum Ansehen freizugeben und den Link nur an deine Klassen weiterzugeben,</li>
           <li>den Schulleitermodus nur zu nutzen, wenn du zur Schulleitung gehörst oder von ihr beauftragt bist, und das voreingestellte Passwort sofort zu ändern.</li>
         </ul>
         <p>Rechtswidrige Inhalte und jede Nutzung, die gegen Gesetze oder Vorgaben deiner Schule verstößt, sind untersagt.</p>`],
@@ -115,6 +116,7 @@ function legalDocs(ctx) {
           <li>Entschuldigungen dürfen nur Erziehungsberechtigte oder volljährige Schüler:innen schicken, und nur mit wahren Angaben.</li>
           <li>Eine Entschuldigung über Schulplan Kids ersetzt nicht die Regeln deiner Schule. Verlangt die Schule eine unterschriebene Entschuldigung oder ein ärztliches Attest, gilt das weiterhin.</li>
           <li>Nachrichten an Lehrkräfte schreibst du freundlich und sachlich. Für Notfälle und dringende Fragen gelten die Wege deiner Schule, zum Beispiel Sekretariat oder Telefon.</li>
+          <li>Hat deine Lehrkraft das automatische Verteilen eingerichtet, holt die App Neues selbst ab. Je nach Gerät, Akku-Einstellungen und Internetverbindung kann das eine Weile dauern. Verlass dich bei Wichtigem nicht allein auf Benachrichtigungen.</li>
         </ul>`],
       ['konto', '6. Anmeldung und Konto', `
         <p>Vor der ersten Nutzung meldest du dich in Schulplan, Schulplan Kids und der Schulplan Pro-App mit deiner <b>E-Mail-Adresse oder Telefonnummer</b> an und gibst deinen Namen ein. Das Konto wird <b>nur auf deinem Gerät</b> gespeichert. Es gibt kein Kundenkonto und kein Passwort beim Anbieter.</p>
@@ -146,7 +148,7 @@ function legalDocs(ctx) {
           <li>Dein <b>Konto</b> (E-Mail-Adresse oder Telefonnummer und Name) wird <b>nur auf deinem Gerät</b> gespeichert. Den Anmeldecode zeigt die App selbst an – es wird keine E-Mail und keine SMS verschickt.</li>
           <li><b>Keine Werbung</b>, <b>kein Tracking</b>, keine Analyse- oder Absturzberichte.</li>
           <li>Die App prüft über GitHub, ob es Updates gibt. Den <b>KI-Modus</b> und <b>Videoanrufe</b> nutzt du nur, wenn du sie selbst einschaltest bzw. startest.</li>
-          <li>Im Kollegium und mit <b>Schulplan Kids</b> geteilte Daten sind <b>Ende-zu-Ende verschlüsselt</b>. Es gibt keinen Server – der Anbieter sieht nichts davon.</li>
+          <li>Im Kollegium und mit <b>Schulplan Kids</b> geteilte Daten sind <b>Ende-zu-Ende verschlüsselt</b>. Es gibt keinen Server – der Anbieter sieht nichts davon. Verteilst du Neues automatisch, liegt es verschlüsselt in <b>deiner eigenen Cloud</b>.</li>
           <li>Die <b>Schulplan KI</b> von Schulplan Pro arbeitet ohne Internet. Die Testphase braucht keine Daten; erst beim Abo verarbeitet der Anbieter Bestell- und Zahlungsdaten.</li>
           <li>Bestellt eine Schule die Schullizenz, verarbeitet der Anbieter die Bestelldaten, um Rechnung und Lizenzschlüssel zu schicken.</li>
           <li>Die Website setzt <b>keine Cookies</b> und lädt nichts von Drittanbietern.</li>
@@ -175,6 +177,7 @@ function legalDocs(ctx) {
       ['kidsteilen', '6. Schulplan Kids – Teilen mit Schüler:innen', `
         <p>Lehrkräfte können ausgewählte Inhalte einer Klasse mit der App <b>Schulplan Kids</b> teilen. Was geteilt wird, legst du je Klasse fest. Möglich sind Stundenplan und Vertretungen, Hausaufgaben, Unterrichtsthemen und -inhalte, Unterrichtseinheiten, Prüfungen und Termine (für alle Kinder der Klasse) sowie Noten, Notendurchschnitt, Fehlzeiten und Beobachtungen (jeweils nur für das einzelne Kind). Notizen, Gesprächsnotizen, Merkmale, Kontaktdaten und Daten anderer Kinder werden nie geteilt.</p>
         <p>Jedes Kind bekommt einen eigenen Verbindungscode (QR-Code) mit seinem Namen, der Klasse, deinem Namen, der Schule und den Schlüsseln. Updates verschickst du als verschlüsselte und digital signierte Datei (AES-256-GCM) auf einem Weg, den du wählst – etwa Messenger, E-Mail oder Lernplattform. Die Inhalte der Klasse kann jedes Kind der Klasse entschlüsseln, persönliche Inhalte nur das jeweilige Kind. Der Anbieter und die Übertragungsdienste können die Inhalte nicht lesen.</p>
+        <p><b>Automatisch verteilen:</b> Auf Wunsch schreibt Schulplan (Android, Windows, macOS, Linux) die Updates aller verbundenen Klassen in eine Datei in <b>deinem eigenen Cloud-Speicher</b> (z. B. Google Drive, OneDrive, Dropbox oder Nextcloud), sobald du etwas änderst. Du gibst die Datei mit einem Link frei („Jeder mit dem Link“, nur ansehen); die App wandelt ihn in einen direkten Download-Link um und ruft ihn zur Prüfung einmal ab. Der Link steht dann in neuen Verbindungscodes und Updates, damit Schulplan Kids die Datei abrufen kann. Die Inhalte sind wie in der Update-Datei verschlüsselt und signiert. Für Benachrichtigungen enthalten sie zusätzlich kurze Texte zu neuen Einträgen (z. B. „Neue Hausaufgabe – Mathematik“); bei Noten nur den Hinweis, dass es eine neue Note gibt, nicht die Note selbst. <b>Unverschlüsselt</b> enthält die Datei – wie die Update-Datei – deinen Namen, die Namen der Klassen, zufällige Kennungen und die Zeitpunkte von Änderungen. Wer den Link kennt, kann das sehen, die Inhalte aber nicht lesen. Den Cloud-Speicher wählst und verwaltest du selbst; dafür gelten die Bedingungen und Datenschutzhinweise deines Cloud-Anbieters. Bei jedem Abruf erfährt er die IP-Adresse des Geräts und den Zeitpunkt. Nutze nur einen Cloud-Dienst, den deine Schule erlaubt. Der Anbieter von Schulplan erhält nichts davon. Ausschalten kannst du es unter <i>Schulplan Kids → Automatisch verteilen</i>; lösche danach die Datei oder beende die Freigabe in deiner Cloud.</p>
         <p><b>Verantwortlich</b> für diese Weitergabe ist deine Schule bzw. du. Ob und welche Noten, Fehlzeiten und Beobachtungen Schüler:innen und Eltern erhalten dürfen, regeln das Schulrecht deines Landes und die Vorgaben deiner Schule (Art. 6 Abs. 1 lit. c bzw. e DSGVO). Kläre das vorher mit deiner Schulleitung.</p>
         <p><b>Nachrichten an Schüler:innen:</b> Du kannst der ganzen Klasse oder einzelnen Kindern Nachrichten schreiben (Art, Betreff, Text, Sendezeit und „gilt bis“). Sie gehen mit dem nächsten Update in der verschlüsselten Datei mit. Nachrichten an die ganze Klasse kann jedes Kind der Klasse lesen, Nachrichten an einzelne Kinder nur diese Kinder. Der Begleittext zum Update nennt die Art und den Betreff von Nachrichten an die ganze Klasse – schreibe dort deshalb nichts Persönliches hinein. Trägst du Sprechzeiten ein, sehen die Kinder sie mit dem nächsten Update.</p>
         <p><b>Entschuldigungen und Nachrichten</b> aus Schulplan Kids enthalten den Namen des Kindes, die Klasse und den Namen der Person, die schreibt, bei Entschuldigungen außerdem den Zeitraum, freiwillig einen Grund (z. B. „Krankheit“) und eine Nachricht. Sie sind verschlüsselt, nur du kannst sie öffnen, und sie werden nur in deiner App gespeichert. Übernimmst du eine Entschuldigung, trägt die App die Fehlzeit als entschuldigt ein. Lösche Entschuldigungen und Nachrichten, sobald du sie nicht mehr brauchst.</p>`],
@@ -202,6 +205,7 @@ function legalDocs(ctx) {
         <p><b>Für Kinder in einfachen Worten:</b> Schulplan Kids speichert alles nur auf deinem Handy oder Tablet. Deine Noten und Pläne kommen verschlüsselt von deinen Lehrkräften. Niemand sonst kann sie lesen – auch wir nicht. Wenn du jünger als 16 bist, nutze die App zusammen mit deinen Eltern.</p>
         <p>Schulplan Kids verarbeitet deine Anmeldedaten (siehe Abschnitt 3), den Vornamen, der in der App angezeigt wird, die Verbindungen zu deinen Lehrkräften (Name des Kindes, Klasse, Name der Lehrkraft, Schule, Schlüssel), die Inhalte und Nachrichten, die deine Lehrkräfte schicken (und ob du sie gelesen hast), gesendete und geplante Entschuldigungen und Nachrichten sowie deine Einstellungen, auch die für Benachrichtigungen. Alles wird <b>nur auf dem Gerät</b> gespeichert; der Anbieter erhält nichts davon. Benachrichtigungen plant die App auf dem Gerät, dabei wird nichts übertragen. Für die Update-Prüfung gilt Abschnitt 4.</p>
         <p>Updates bekommst du als Datei oder Code von deiner Lehrkraft. Entschuldigungen und Nachrichten verschickst du selbst über einen Weg, den du auswählst, etwa Messenger oder E-Mail. Für diese Dienste gelten deren Datenschutzbestimmungen. Den verschlüsselten Teil können sie nicht lesen, den Begleittext mit Name, Klasse und Zeitraum bzw. dem Text deiner Nachricht aber schon.</p>
+        <p><b>Neues automatisch:</b> Hat deine Lehrkraft das eingerichtet, ruft Schulplan Kids die verschlüsselte Datei der Lehrkraft über deren Freigabe-Link ab – in der Android-App etwa alle 15 Minuten auch im Hintergrund (nicht in der Ruhezeit), sonst beim Öffnen der App. Solange sich für deine Klasse nichts geändert hat, lädt die App nur den Anfang der Datei. Dabei erfährt der Cloud-Anbieter der Lehrkraft (z. B. Google, Microsoft, Dropbox oder der Betreiber einer Nextcloud) deine IP-Adresse, Datum und Uhrzeit und dass die Anfrage von Schulplan Kids kommt; die Inhalte kann er nicht lesen. Diesen Weg hat deine Schule bzw. Lehrkraft gewählt; für den Cloud-Dienst gelten dessen Datenschutzhinweise. Die App entschlüsselt alles auf deinem Gerät und zeigt Neues als Benachrichtigung. Unter <i>Mehr → Verbindungen</i> kannst du „Automatisch nachsehen“ ausschalten; dann kommt Neues nur noch, wenn du eine Update-Datei öffnest. Der Anbieter von Schulplan erhält nichts davon.</p>
         <p>Kinder unter 16 Jahren nutzen Schulplan Kids mit Einwilligung ihrer Eltern. Unter <i>Mehr</i> kannst du einzelne Verbindungen oder alle Daten löschen; beim Deinstallieren werden alle Daten gelöscht.</p>`],
       ['kontakt', '13. Kontakt per E-Mail', `<p>Schreibst du dem Anbieter, werden deine E-Mail-Adresse, dein Name und der Inhalt der Nachricht verarbeitet, um die Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Die Daten werden gelöscht, wenn die Anfrage erledigt ist und keine Aufbewahrungspflicht besteht.</p>`],
       ['website', '14. Website und Web-App', `
@@ -210,8 +214,8 @@ function legalDocs(ctx) {
         <p>Die <b>Web-App</b> speichert deine Eingaben nur im Speicher deines Browsers (Local Storage und Offline-Speicher). Das ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Löschst du die Website-Daten im Browser, werden auch diese Daten gelöscht.</p>`],
       ['berechtigungen', '15. Berechtigungen der App', `
         <ul>
-          <li><b>Internet:</b> Update-Prüfung und Download; KI-Modus nur, wenn du ihn einschaltest.</li>
-          <li><b>Benachrichtigungen, Wecker &amp; Erinnerungen, Autostart:</b> pünktliche Erinnerungen, auch nach einem Neustart.</li>
+          <li><b>Internet:</b> Update-Prüfung und Download; KI-Modus nur, wenn du ihn einschaltest; Prüfung des Freigabe-Links beim automatischen Verteilen; in Schulplan Kids der Abruf von Neuem aus der Cloud deiner Lehrkraft.</li>
+          <li><b>Benachrichtigungen, Wecker &amp; Erinnerungen, Autostart:</b> pünktliche Erinnerungen, auch nach einem Neustart; in Schulplan Kids außerdem das Nachsehen nach Neuem etwa alle 15 Minuten.</li>
           <li><b>Kamera:</b> nur zum Scannen von QR-Codes (Einladungen ins Kollegium, Verbindungscodes für Schulplan Kids); es werden keine Bilder gespeichert.</li>
           <li><b>Mikrofon:</b> Lautstärke-Ampel (nichts wird aufgenommen) und Sprachnachrichten im Chat (nur während du aufnimmst).</li>
           <li><b>Apps installieren:</b> nur, um ein heruntergeladenes Update zu installieren.</li>
@@ -370,6 +374,7 @@ var LEGAL_SUMMARY = [
   'Die App prüft über GitHub, ob es Updates gibt; dabei wird nur deine IP-Adresse übertragen.',
   'Für Schülerdaten bist du bzw. deine Schule verantwortlich – kläre die Nutzung mit deiner Schulleitung.',
   'KI-Modus, Kollegium und Videoanrufe nutzt du nur, wenn du sie selbst einschaltest – dafür fragen wir dich gesondert.',
+  'Verteilst du Neues an Schulplan Kids automatisch, liegt es verschlüsselt in deiner eigenen Cloud – nutze nur einen Dienst, den deine Schule erlaubt.',
 ];
 // Kurzfassung für Schulplan Kids
 var LEGAL_SUMMARY_KIDS = [
@@ -377,7 +382,7 @@ var LEGAL_SUMMARY_KIDS = [
   'Deine Noten und Pläne kommen verschlüsselt von deinen Lehrkräften. Niemand sonst kann sie lesen – auch wir nicht.',
   'Bist du jünger als 16? Dann nutze Schulplan Kids zusammen mit deinen Eltern.',
   'Entschuldigungen schicken nur Eltern oder volljährige Schüler:innen – mit wahren Angaben.',
-  'Nachrichten deiner Lehrkräfte kommen mit dem Klassen-Update. Wann dich die App benachrichtigt, stellst du selbst ein.',
+  'Neues und Nachrichten deiner Lehrkräfte kommen verschlüsselt – als Update-Datei oder, wenn deine Lehrkraft das eingerichtet hat, automatisch aus ihrer Cloud. Wann dich die App benachrichtigt, stellst du selbst ein.',
 ];
 
 if (typeof module !== 'undefined' && module.exports) {

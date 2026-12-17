@@ -1,11 +1,10 @@
 {
-  "versionCode": 33,
-  "versionName": "4.0.0",
+  "versionCode": 34,
+  "versionName": "4.1.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Demo.apk",
   "notes": [
-    "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App",
-    "Einstellungen → Konto: Angaben ändern, abmelden oder Konto löschen",
-    "Texte passen jetzt sauber in ihre Kästchen"
+    "Datenschutzerklärung und Nutzungsbedingungen ergänzt",
+    "Kleinere Verbesserungen"
   ]
 }

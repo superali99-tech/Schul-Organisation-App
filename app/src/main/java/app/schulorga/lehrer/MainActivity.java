@@ -80,6 +80,9 @@ public class MainActivity extends Activity {
     private static final int REQ_PERM_NOTIF = 13;
     private static final int REQ_PERM_MEDIA = 14;
     private static final int REQ_SYNC_PICK = 15;
+    private static final int REQ_KF_PICK = 16;
+    /** Ist die App gerade sichtbar? (Schulplan Kids schaut dann selbst nach – keine Hintergrund-Benachrichtigung) */
+    static volatile boolean visible;
 
     private WebView web;
     private FrameLayout root;
@@ -228,12 +231,14 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        visible = false;
         js("window.App && App.onPause && App.onPause()");
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        visible = true;
         js("window.App && App.onResume && App.onResume()");
     }
 
@@ -346,6 +351,21 @@ public class MainActivity extends Activity {
                 ok = true;
             }
             js("window.App && App.onSyncPicked && App.onSyncPicked(" + ok + "," + JSONObject.quote(name) + ")");
+        } else if (requestCode == REQ_KF_PICK) {
+            boolean ok = false;
+            String name = "";
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                Uri u = data.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(u,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+                name = displayName(u);
+                kfPrefs().edit().putString("uri", u.toString()).putString("name", name).apply();
+                ok = true;
+            }
+            js("window.App && App.onKfPicked && App.onKfPicked(" + ok + "," + JSONObject.quote(name) + ")");
         } else if (requestCode == REQ_SAVE_FILE) {
             boolean ok = false;
             if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingSaveBytes != null) {
@@ -553,6 +573,11 @@ public class MainActivity extends Activity {
 
     private SharedPreferences prefs() {
         return getSharedPreferences("sync", MODE_PRIVATE);
+    }
+
+    /** Lehrer-App: Cloud-Datei für Schulplan Kids (getrennt von der Team-Datei). */
+    private SharedPreferences kfPrefs() {
+        return getSharedPreferences("kidsfeed-teacher", MODE_PRIVATE);
     }
 
     private String displayName(Uri u) {
@@ -873,6 +898,101 @@ public class MainActivity extends Activity {
                 }
                 js("window.App && App.onSyncWritten && App.onSyncWritten(" + JSONObject.quote(reqId) + "," + ok + ")");
             }).start();
+        }
+
+        // ------------------------------------------------------------ Schulplan Kids: automatisch verteilen (Lehrer-App)
+
+        @JavascriptInterface
+        public void kfPick(boolean create, String suggestedName) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(create ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType(create ? "application/json" : "*/*");
+                    if (create) i.putExtra(Intent.EXTRA_TITLE, suggestedName);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(i, REQ_KF_PICK);
+                } catch (Exception e) {
+                    js("window.App && App.onKfPicked && App.onKfPicked(false, '')");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String kfInfo() {
+            String u = kfPrefs().getString("uri", "");
+            if (u.isEmpty()) return "";
+            try {
+                JSONObject o = new JSONObject();
+                o.put("uri", u);
+                o.put("name", kfPrefs().getString("name", "Schulplan-Kids-Updates.json"));
+                return o.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void kfClear() {
+            String u = kfPrefs().getString("uri", "");
+            if (!u.isEmpty()) {
+                try {
+                    getContentResolver().releasePersistableUriPermission(Uri.parse(u),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+            }
+            kfPrefs().edit().clear().apply();
+        }
+
+        @JavascriptInterface
+        public void kfWrite(String reqId, String content) {
+            String u = kfPrefs().getString("uri", "");
+            new Thread(() -> {
+                boolean ok = false;
+                try {
+                    if (!u.isEmpty()) {
+                        writeUri(Uri.parse(u), content);
+                        ok = true;
+                    }
+                } catch (Exception ignored) {
+                }
+                js("window.App && App.onKfWritten && App.onKfWritten(" + JSONObject.quote(reqId) + "," + ok + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void kfHttp(String reqId, String url) {
+            new Thread(() -> {
+                Object[] r = KidsFeed.check(url);
+                js("window.App && App.onKfHttp && App.onKfHttp(" + JSONObject.quote(reqId) + "," + r[0] + "," + JSONObject.quote(String.valueOf(r[1])) + ")");
+            }).start();
+        }
+
+        // ------------------------------------------------------------ Schulplan Kids: automatisch abrufen
+
+        @JavascriptInterface
+        public void kfSet(String json) {
+            KidsFeed.configure(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public void kfFetch(String reqId, boolean force) {
+            new Thread(() -> {
+                String r = KidsFeed.fetchAll(getApplicationContext(), force, false).toString();
+                js("window.App && App.onKfData && App.onKfData(" + JSONObject.quote(reqId) + "," + JSONObject.quote(r) + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void kfSeen(String json) {
+            KidsFeed.seen(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public String kfStatus() {
+            return KidsFeed.status(getApplicationContext());
         }
 
         @JavascriptInterface
