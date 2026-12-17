@@ -17,7 +17,7 @@ Auf dem iPhone/iPad in **Safari** öffnen und über **Teilen → Zum Home-Bildsc
 Die Web-App funktioniert offline und speichert alles nur im Browser des Geräts.
 
 ### 2. IPA über GitHub bauen lassen (ohne eigenen Mac)
-1. Auf GitHub: **Actions → „iOS-Apps (IPA)“ → Run workflow**.
+1. Auf GitHub: **Actions → „iOS-Apps (IPA)“ → Run workflow**. Der Knopf erscheint erst, wenn der Workflow im Standard-Branch liegt (Branch vorher zusammenführen). Alternativ startet der Bau automatisch, sobald ein Tag wie `v2.9.0` gepusht wird.
 2. Nach ca. 10 Minuten unter **Artifacts** `Schulplan-iOS-IPA` herunterladen (enthält `Schulplan.ipa` und `SchulplanKids.ipa`).
 3. Mit **AltStore** oder **Sideloadly** auf das iPhone/iPad installieren – die App wird dabei mit deiner Apple-ID signiert.
    Mit einer kostenlosen Apple-ID läuft die Signatur nach 7 Tagen ab (AltStore erneuert sie automatisch).
