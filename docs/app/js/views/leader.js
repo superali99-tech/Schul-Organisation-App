@@ -246,6 +246,7 @@ App.def('/leader', () => {
         <form class="form" onsubmit="return false" autocomplete="on">
           <label class="field"><span>Name</span><input id="lead-name" autocomplete="username" value="${esc(Leader.name())}"></label>
           <label class="field"><span>Passwort</span><input id="lead-pw" type="password" autocomplete="current-password" placeholder="Passwort"></label>
+          <label class="cg-check"><input type="checkbox" id="lead-consent" ${Consent.ok('leader') ? 'checked' : ''}><span>${esc(CONSENT_SCOPES.leader.label)} (<a class="lk" data-legal="terms">Nutzungsbedingungen</a>, <a class="lk" data-legal="privacy">Datenschutz</a>).</span></label>
           <div id="lead-err" class="inv-err" hidden></div>
           <button type="submit" class="btn btn-primary btn-block btn-lg" data-act="leader-login">${icon('key')}Anmelden</button>
         </form>
@@ -269,6 +270,8 @@ A['leader-login'] = async () => {
   const name = ($('#lead-name') || {}).value || '';
   const pw = ($('#lead-pw') || {}).value || '';
   if (!pw) { show('Bitte das Passwort eingeben.'); return; }
+  const cb = $('#lead-consent');
+  if (cb && !cb.checked) { show(CONSENT_SCOPES.leader.err + '.'); return; }
   const btn = $('[data-act="leader-login"]');
   if (btn) btn.disabled = true;
   const ok = await Leader.check(name, pw);
@@ -281,6 +284,7 @@ A['leader-login'] = async () => {
     return;
   }
   Leader.fails = 0;
+  if (!Consent.ok('leader')) Consent.set('leader');
   Leader.login();
   App.refresh();
   UI.toast(Leader.usesDefault() ? 'Angemeldet – bitte ändere jetzt das Standard-Passwort' : 'Willkommen im Schulleitermodus', { ms: 4000 });

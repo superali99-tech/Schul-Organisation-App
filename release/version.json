@@ -1,11 +1,12 @@
 {
-  "versionCode": 28,
-  "versionName": "2.7.4",
-  "date": "2026-11-28",
+  "versionCode": 29,
+  "versionName": "2.8.0",
+  "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
-    "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
+    "Nutzungsbedingungen und überarbeitete Datenschutzerklärung – einmalige Zustimmung nach dem Update",
+    "Zustimmung beim Kollegium, bei der Schulleiter-Anmeldung und für den KI-Modus; Einstellungen → Rechtliches",
+    "Für Schulen: Schulplan Demo und Schullizenz – die Standardversion bleibt kostenlos"
   ],
   "desktop": {
     "version": "2.7.4",

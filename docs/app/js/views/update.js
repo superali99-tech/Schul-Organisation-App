@@ -1,10 +1,16 @@
 /* App-Updates: Prüfen, Herunterladen, Installieren, Neuerungen anzeigen */
 'use strict';
 
-const UPDATE_URLS = ['https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/version.json'];
+const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/${typeof EDITION !== 'undefined' && EDITION === 'demo' ? 'version-demo.json' : 'version.json'}`];
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '2.8.0', items: [
+    'Neu: Nutzungsbedingungen und eine überarbeitete Datenschutzerklärung – nach dem Update bittet Schulplan einmal um deine Zustimmung',
+    'Zustimmung auch beim Gründen oder Beitreten im Kollegium, bei der Anmeldung im Schulleitermodus und für den KI-Modus',
+    'Einstellungen → Rechtliches: Nutzungsbedingungen, Datenschutzerklärung, AGB, Impressum und „Meine Zustimmungen“ (mit Widerruf für den KI-Modus)',
+    'Für Schulen: Schulplan Demo zum Ausprobieren und eine Schullizenz mit Rechnung, Lizenzbescheinigung und Support – die Standardversion bleibt kostenlos',
+  ] },
   { v: '2.7.4', items: [
     'Alle Farbringe bewegen sich: an allen Knöpfen, an Dialogen und am Begrüßungskopf',
     'Große Ringe werden sparsam neu gezeichnet – bleibt flüssig',

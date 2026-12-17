@@ -114,7 +114,7 @@
 
         <provider
             android:name=".ShareProvider"
-            android:authorities="app.schulorga.lehrer.share"
+            android:authorities="${applicationId}.share"
             android:exported="false"
             android:grantUriPermissions="true" />
 

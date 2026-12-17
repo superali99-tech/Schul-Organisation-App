@@ -251,3 +251,9 @@ tr:last-child td { border-bottom: 0; }
 .guide-video { max-width: 300px; margin: 6px auto 24px; text-align: center; }
 .guide-video video { display: block; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; border-radius: 24px; background: #0b0d13; box-shadow: 0 18px 40px -12px rgba(15, 18, 34, .45); }
 .guide-video p { font-size: .82rem; margin: 10px 0 0; }
+
+/* Rechtstexte: Platzhalter für noch fehlende Anbieterangaben */
+.ph { background: rgba(217, 119, 6, .16); color: #b45309; border-radius: 6px; padding: 0 4px; font-weight: 650; }
+.legal-draft { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(217, 119, 6, .12); font-size: .92rem; }
+.prose.legal section h2 { scroll-margin-top: 90px; }
+@media (prefers-color-scheme: dark) { .ph { color: #fbbf24; } }

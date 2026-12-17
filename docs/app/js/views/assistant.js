@@ -20,7 +20,7 @@ const Assist = {
   // Der Schlüssel bleibt auf diesem Gerät (nicht in Sicherungen oder im Team-Abgleich)
   key() { try { return localStorage.getItem(AI_KEY_STORE) || ''; } catch (e) { return ''; } },
   setKey(k) { try { if (k) localStorage.setItem(AI_KEY_STORE, k); else localStorage.removeItem(AI_KEY_STORE); } catch (e) { /* egal */ } },
-  aiReady() { return Assist.conf().mode === 'ki' && !!Assist.key(); },
+  aiReady() { return Assist.conf().mode === 'ki' && !!Assist.key() && Consent.ok('ai'); },
   say(html, role = 'bot', extra = {}) { Assist.log.push({ role, html, ...extra }); Assist.redraw(); },
   redraw() {
     const box = $('#as-log');
@@ -470,7 +470,9 @@ async function assistSend(text) {
     } else ans = await offlineAnswer(text);
   } catch (e) { console.error(e); ans = { html: 'Da ist etwas schiefgelaufen: ' + esc(e.message || e) }; }
   if (!ans) {
-    ans = Assist.conf().mode === 'ki' && !Assist.key()
+    ans = Assist.conf().mode === 'ki' && Assist.key() && !Consent.ok('ai')
+      ? { html: 'Für den KI-Modus brauche ich noch deine Einwilligung zur Übermittlung an Anthropic (Einstellungen oben rechts). Diese Befehle verstehe ich auch offline:', chips: OFFLINE_HELP.slice(0, 4) }
+      : Assist.conf().mode === 'ki' && !Assist.key()
       ? { html: 'Für freie Fragen brauche ich im KI-Modus noch deinen API-Schlüssel (Einstellungen oben rechts). Diese Befehle verstehe ich auch offline:', chips: OFFLINE_HELP.slice(0, 4) }
       : { html: 'Das habe ich offline nicht verstanden. Probier zum Beispiel:' + (Assist.conf().mode !== 'ki' ? ' <span class="muted">(Für freie Fragen kannst du in den Einstellungen den KI-Modus einschalten.)</span>' : ''), chips: OFFLINE_HELP.slice(0, 4) };
   }
@@ -510,10 +512,13 @@ A['as-settings'] = () => {
       { k: 'model', label: 'Modell', type: 'select', opts: AI_MODELS },
       { k: 'students', label: 'Schülerdaten freigeben', type: 'switch', hint: 'Erlaubt der KI, Namen und Geburtstage deiner Schüler:innen abzufragen. Prüfe vorher die Vorgaben deiner Schule zum Datenschutz.' },
       Assist.key() ? { k: 'delkey', label: 'Gespeicherten Schlüssel löschen', type: 'switch' } : null,
+      ...Consent.fields('ai'),
     ],
-    values: { ...c },
+    values: { ...c, consent_ai: Consent.ok('ai') },
     onSave: (v) => {
       if (v.key && !/^sk-ant-/.test(v.key.trim())) { UI.toast('Der Schlüssel sollte mit „sk-ant-“ beginnen', { type: 'err' }); return false; }
+      if (v.mode === 'ki' && !Consent.check(v, 'ai')) return false;
+      if (v.mode !== 'ki' && !v.consent_ai && Consent.ok('ai')) Consent.revoke('ai');
       if (v.delkey) Assist.setKey(''); else if (v.key) Assist.setKey(v.key.trim());
       Object.assign(c, { mode: v.mode, model: v.model, students: !!v.students });
       if (c.mode === 'ki' && !Assist.key()) UI.toast('KI-Modus braucht noch einen API-Schlüssel', { type: 'err', ms: 4000 });

@@ -1,0 +1,11 @@
+{
+  "versionCode": 29,
+  "versionName": "2.8.0",
+  "date": "2026-12-17",
+  "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Demo.apk",
+  "notes": [
+    "Erste Version von Schulplan Demo",
+    "Upgrade auf die Schullizenz unter Einstellungen",
+    "Nutzungsbedingungen, Datenschutzerklärung und AGB in der App"
+  ]
+}

@@ -11,7 +11,7 @@ function setItem(ic, title, sub, attrs_, end = '') {
 App.def('/settings', () => {
   const st = S.settings;
   const themeL = { auto: 'Wie System', light: 'Hell', dark: 'Dunkel' }[st.theme] + ' · ' + ((THEMES.find((t) => t.v === st.themeColor) || { l: st.themeColor === '' ? 'Eigene Farbe' : 'Indigo' }).l);
-  const h = `
+  const h = `${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
   <div class="section-title">Allgemein</div>
   <div class="card pad0"><div class="list">
     ${setItem('user', 'Profil & Schule', [teacherName(), st.school].filter(Boolean).join(' · ') || 'Name, Schule, Schuljahr', 'data-act="set-profile"')}
@@ -48,6 +48,7 @@ App.def('/settings', () => {
     ${setItem('graduation-cap', 'Schuljahreswechsel', 'Neues Schuljahr vorbereiten', 'data-act="set-newyear"')}
     ${setItem('trash-2', 'Alle Daten löschen', 'App zurücksetzen', 'data-act="set-reset" style="color:var(--danger)"')}
   </div></div>
+  ${typeof Consent !== 'undefined' ? Consent.settingsSection() : ''}
   <div class="section-title">Info</div>
   <div class="card pad0"><div class="list">${setItem('refresh-cw', 'App-Updates', Update.info ? 'Neue Version ' + Update.info.versionName + ' verfügbar!' : 'Version ' + Update.versionName(), 'data-nav="/update"', Update.info ? '<span class="badge red">Neu</span>' : '')}${setItem('info', 'Über Schulplan', 'Version, Datenschutz, Lizenzen', 'data-nav="/about"')}</div></div>`;
   return { title: 'Einstellungen', tab: 'more', icon: 'settings', html: h };
@@ -492,7 +493,7 @@ App.def('/about', () => {
   return {
     title: 'Über Schulplan', tab: 'more',
     html: `<div class="ob"><div class="ob-logo">${icon('graduation-cap')}</div><h2>Schulplan</h2><p class="muted">Der Organisations-Planer für Lehrkräfte · Version ${esc(v)}</p></div>
-      <div class="card"><div class="card-h"><h3>${icon('shield')}Datenschutz</h3></div><p class="text2" style="margin:0">Schulplan speichert alle Daten ausschließlich lokal auf deinem Gerät. Die App nutzt das Internet, um nach Updates zu suchen – dabei werden keine Daten übertragen. Nur wenn du den <b>KI-Modus</b> des Assistenten einschaltest, gehen deine Fragen und die dafür nötigen Einträge an Anthropic (Claude); Videoanrufe im Chat laufen über den gewählten Videodienst. Chat-Nachrichten sind Ende-zu-Ende verschlüsselt. Es gibt keine Werbung, kein Tracking und kein Konto. Für die Datensicherung exportierst du selbst eine Datei. Bitte beachte die Vorgaben deines Bundeslandes zur Verarbeitung von Schülerdaten auf privaten Endgeräten.</p></div>
+      <div class="card"><div class="card-h"><h3>${icon('shield')}Datenschutz</h3></div><p class="text2" style="margin:0">Schulplan speichert alle Daten ausschließlich lokal auf deinem Gerät. Die App nutzt das Internet, um nach Updates zu suchen – dabei werden keine Daten übertragen. Nur wenn du den <b>KI-Modus</b> des Assistenten einschaltest, gehen deine Fragen und die dafür nötigen Einträge an Anthropic (Claude); Videoanrufe im Chat laufen über den gewählten Videodienst. Chat-Nachrichten sind Ende-zu-Ende verschlüsselt. Es gibt keine Werbung, kein Tracking und kein Konto. Für die Datensicherung exportierst du selbst eine Datei. Bitte beachte die Vorgaben deines Bundeslandes zur Verarbeitung von Schülerdaten auf privaten Endgeräten.</p><div class="btn-row mt"><button class="btn btn-sm btn-soft" data-legal="privacy">Datenschutzerklärung</button><button class="btn btn-sm btn-soft" data-legal="terms">Nutzungsbedingungen</button><button class="btn btn-sm btn-soft" data-legal="imprint">Impressum</button></div><p style="display:none"></p></div>
       <div class="card"><div class="card-h"><h3>${icon('sparkles')}Funktionen</h3></div><p class="text2 small" style="margin:0">Stundenplan mit A/B-Wochen & Vertretungen · Klassen & Schülerprofile · Noten mit Gewichtung, Notenschlüssel & Notenspiegel · Anwesenheit & Fehlzeiten · Mitarbeit & Beobachtungen · Hausaufgaben · Klassenbuch & Unterrichtsreihen · Sitzpläne · Kalender, Ferien & Termine · Aufgaben · Notizen · Elterngespräche · Kollegium mit Einladungen, Pinnwand, Vertretungsplan & geteilten Klassenlisten · Zufallsauswahl, Gruppen, Timer, Lautstärke-Ampel u. v. m. · Erinnerungen · PIN-Sperre · CSV/ICS-Export · Drucken/PDF</p></div>
       <div class="card"><div class="card-h"><h3>${icon('file-text')}Lizenzen</h3></div><p class="text2 small" style="margin:0">Symbole: Lucide Icons (ISC-Lizenz), © Lucide Contributors · Schrift: Inter (SIL Open Font License 1.1), © The Inter Project Authors · QR-Codes: qrcode-generator (MIT), © Kazuhiko Arase; jsQR (Apache License 2.0), © Cosmo Wolfe · KI-Modus: Anthropic TypeScript SDK (Apache License 2.0), © Anthropic, PBC.</p></div>`,
   };

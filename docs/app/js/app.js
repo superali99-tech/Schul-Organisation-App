@@ -264,8 +264,11 @@ function navBadges() {
   else if (!Native.has && hash && hash !== '/' && App.match(hash)) { App.stack = hash === start ? [start] : [start, hash]; }
   else App.stack = [start];
   $('#view').addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', $('#view').scrollTop > 4), { passive: true });
+  if (typeof Edition !== 'undefined') Edition.apply();
   App.render();
   setTimeout(() => Native.call('appReady'), 0);
+  // Nach einem Update oder geänderten Rechtstexten: Zustimmung einholen; Lizenz erneut prüfen
+  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); }, 120);
   Lock.maybeLock(true);
   const incoming = Native.has ? Native.call('getIncoming') : '';
   if (incoming) setTimeout(() => App.onIncoming(incoming), 400);

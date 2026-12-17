@@ -257,10 +257,12 @@ const Team = {
         { k: 'email', label: 'Dienstliche E-Mail (optional)', type: 'email', half: true },
         { k: 'phone', label: 'Telefon (optional)', type: 'tel', half: true },
         inv.school ? { k: 'applySchool', label: 'Schulvorgaben übernehmen', type: 'switch', hint: 'Schuljahr, Stundenraster, Fächer und Ferien der Schule' } : null,
+        ...Consent.fields('team'),
       ],
       values: { title: st.title, name: st.teacher, short: st.short || '', role: 'Lehrkraft', subjects: S.subjects.map((s) => s.name).join(', '), email: st.email || '', applySchool: true },
       submit: 'Beitreten',
       onSave: async (v) => {
+        if (!Consent.check(v, 'team')) return false;
         const prevTeam = S.team;
         S.team = Team.newTeam(inv.team.name, inv.team.key, inv.team.id);
         const me = Team.memberFromForm(v, S.team.me);
@@ -271,7 +273,7 @@ const Team = {
         st.onboarded = true;
         save(); applyTheme();
         App.navigate('/team', { root: true });
-        setTimeout(() => Team.afterJoin(), 350);
+        setTimeout(() => { if (!Consent.ok('base')) Consent.boot(); else Team.afterJoin(); }, 350);
       },
     });
   },
@@ -301,10 +303,12 @@ const Team = {
         { k: 'email', label: 'Dienstliche E-Mail (optional)', type: 'email', half: true },
         { k: 'phone', label: 'Telefon (optional)', type: 'tel', half: true },
         { k: 'shareSchool', label: 'Meine Schulvorgaben teilen', type: 'switch', hint: 'Schuljahr, Stundenraster, Fächer und Ferien werden für neue Mitglieder übernommen' },
+        ...Consent.fields('team'),
       ],
       values: { team: st.school, title: st.title, name: st.teacher, short: st.short || '', role: 'Lehrkraft', subjects: S.subjects.map((s) => s.name).join(', '), email: st.email || '', shareSchool: true },
       submit: 'Team gründen',
       onSave: (v) => {
+        if (!Consent.check(v, 'team')) return false;
         S.team = Team.newTeam(v.team, Codec.b64u(Codec.random(32)));
         S.team.members = [Team.memberFromForm(v, S.team.me)];
         if (v.shareSchool) {

@@ -84,7 +84,8 @@ const App = {
     const prevScroll = main.scrollTop;
     let v;
     try {
-      v = m ? m.r.fn(m.p) : { title: 'Nicht gefunden', html: UI.empty('circle-help', 'Diese Seite gibt es nicht.') };
+      const lock = typeof Edition !== 'undefined' ? Edition.lockFor(path) : null;
+      v = lock ? Edition.lockView(lock) : m ? m.r.fn(m.p) : { title: 'Nicht gefunden', html: UI.empty('circle-help', 'Diese Seite gibt es nicht.') };
     } catch (e) {
       console.error(e);
       v = { title: 'Fehler', html: `<div class="banner warn">${icon('triangle-alert')}<div>Beim Anzeigen ist ein Fehler aufgetreten.<br><small>${esc(e.message)}</small></div></div>` };
@@ -123,6 +124,7 @@ const App = {
     else if (restore && this._scroll && this._scroll[path] != null) main.scrollTop = this._scroll[path];
     else main.scrollTop = prevScroll;
     if (v.mount) { try { v.mount(main); } catch (e) { console.error(e); } }
+    if (typeof Edition !== 'undefined') { try { Edition.afterRender(path, main); } catch (e) { console.error(e); } }
   },
   _scroll: {},
   rememberScroll() { this._scroll[this.path] = $('#view').scrollTop; },

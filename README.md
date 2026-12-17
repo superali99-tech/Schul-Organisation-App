@@ -77,6 +77,27 @@ Verbindliche Einträge werden mit einem ECDSA-Schlüssel des Schulleitungs-Gerä
 
 Unter *Kollegium* gibt es die Reiter **Aufsicht** (Pausenaufsichtsplan der Schulleitung; jede Lehrkraft sieht ihre Aufsichten auf der Startseite und wird 5 Minuten vorher erinnert; fehlt jemand, kann die Schulleitung die Aufsicht für diesen Tag vertreten lassen), **Räume** (buchbare Räume wie Computerraum oder Aula mit Wochenübersicht; freie Stunde antippen = buchen) und **Umfragen** (abstimmen mit Live-Ergebnis, optional anonym und mit Frist). Die Schulleitung findet im Cockpit außerdem eine **Statistik** zu Vertretungen, Abwesenheitstagen, Aufsichten und gelesenen Mitteilungen (CSV-Export). Aufsichtsplan und Räume sind – sobald eine Schulleitung eingetragen ist – digital unterschrieben und nur von ihr änderbar.
 
+## Rechtliches & Zustimmung
+
+Nutzungsbedingungen, Datenschutzerklärung, AGB für die Schullizenz und Impressum stehen in **einer** Datei: `app/src/main/assets/www/js/legal.js`. App (*Einstellungen → Rechtliches*) und Website (`nutzungsbedingungen.html`, `datenschutz.html`, `agb.html`, `impressum.html`) zeigen denselben Text.
+
+Schulplan fragt nach Zustimmung:
+- **nach dem Update** bzw. wenn sich die Texte ändern (`LEGAL_VERSION` in `legal.js` hochsetzen) – ohne Zustimmung lässt sich die App nicht nutzen, die Daten können aber exportiert werden,
+- **beim ersten Start** im Willkommens-Dialog,
+- beim **Gründen oder Beitreten** im Kollegium, bei der **Anmeldung im Schulleitermodus** und vor dem **KI-Modus** (jederzeit widerrufbar).
+
+Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
+
+**Vor dem ersten Verkauf** müssen in `legal.js` unter `SELLER` Name, Anschrift, E-Mail, Umsatzsteuer-Status und Aufsichtsbehörde eingetragen werden (Pflicht nach § 5 DDG). Solange etwas fehlt, zeigen die Texte „[…]“ und die Bestellung in der Demo ist gesperrt.
+
+## Schulplan Demo & Schullizenz
+
+- **Schulplan Demo** ist dieselbe App mit eingeschränkten Funktionen (eine Klasse, 10 Schüler:innen, kein Kollegium, keine Noten …), eigenem Namen und eigener Kennung – sie lässt sich neben der normalen App installieren. Downloads: `release/Schulplan-Demo.apk` und die Web-Demo unter `docs/demo/`.
+- **Schullizenz:** 300 € je Schule, einmalig, nur für Schulen, Schulträger, Fördervereine und Unternehmen. Bestellung in der Demo unter *Einstellungen → Upgrade*: Die App bereitet eine E-Mail vor, Bezahlung per Rechnung und Überweisung.
+- **Lizenzschlüssel** werden offline über eine digitale Signatur geprüft. Erzeugen mit `node tools/lizenz.js neu --privat <geheime-Datei> --schule "Name der Schule"` oder ohne Kommandozeile mit `tools/lizenz-generator.html` (im Browser öffnen; druckt auch die Lizenzbescheinigung).
+- Die **geheime Schlüsseldatei** (`schulplan-lizenz-PRIVAT.json`) gehört niemals ins Repository (`.gitignore` schützt davor). Geht sie verloren, können keine neuen Schlüssel erzeugt werden.
+- Die Standardversion bleibt kostenlos; darauf weisen Upgrade-Seite, Website und AGB hin.
+
 ## Aufträge der Schulleitung
 
 Unter *Kollegium → Aufträge* oder im Cockpit (*Auftrag erteilen*) vergibt die Schulleitung Aufgaben mit Frist an alle oder an bestimmte Lehrkräfte. Diese sehen den Auftrag auf der Startseite, werden am Vortag und zur Frist erinnert und melden „erledigt“ (optional mit Notiz). Die Schulleitung sieht den Stand („3 von 12 erledigt“) und kann erinnern. Aufträge sind digital unterschrieben.

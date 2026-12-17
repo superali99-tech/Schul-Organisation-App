@@ -172,6 +172,9 @@ function showOnboarding() {
         <label class="field"><span>Dein Name</span><input name="teacher" placeholder="z. B. Müller" value="${esc(st.teacher)}"></label></div>
         <label class="field"><span>Schule</span><input name="school" placeholder="z. B. Astrid Lindgren Schule" value="${esc(st.school)}"></label>
         <div class="field"><span>Notensystem</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="gs" value="noten" checked><span>Noten 1–6</span></label><label class="seg-o"><input type="radio" name="gs" value="punkte"><span>Punkte 0–15</span></label></div></div>
+        <label class="cg-check"><input type="checkbox" name="cterms"><span>Ich akzeptiere die <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</span></label>
+        <label class="cg-check"><input type="checkbox" name="cpriv"><span>Ich habe die <a class="lk" data-legal="privacy">Datenschutzerklärung</a> gelesen.</span></label>
+        <div class="inv-err small" id="ob-err" hidden>Bitte stimme den Nutzungsbedingungen zu und bestätige die Datenschutzerklärung.</div>
       </form>`,
     foot: `<button class="btn btn-primary btn-block" data-ob="start">Los geht's</button>`,
     onMount: (el, m) => {
@@ -180,8 +183,12 @@ function showOnboarding() {
         st.title = f.title.value; st.teacher = f.teacher.value.trim(); st.school = f.school.value.trim();
         st.gradeSystem = f.querySelector('input[name=gs]:checked').value;
       };
-      el.querySelector('[data-ob="start"]').addEventListener('click', () => { read(); st.onboarded = true; save(); m.close(); App.refresh(); });
+      el.querySelector('[data-ob="start"]').addEventListener('click', () => {
+        const f = el.querySelector('form');
+        if (!(f.cterms.checked && f.cpriv.checked)) { el.querySelector('#ob-err').hidden = false; return; }
+        read(); st.onboarded = true; Consent.set('base'); save(); m.close(); App.refresh();
+      });
     },
-    onClose: () => { if (!st.onboarded) { st.onboarded = true; save(); } },
+    onClose: () => { if (!st.onboarded) { st.onboarded = true; save(); } setTimeout(() => Consent.boot(), 200); },
   });
 }

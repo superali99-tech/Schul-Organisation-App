@@ -18,7 +18,8 @@ import java.util.Locale;
  * mit anderen Apps. Gibt nur Dateien aus dem Ordner cache/share frei.
  */
 public class ShareProvider extends ContentProvider {
-    static final String AUTHORITY = "app.schulorga.lehrer.share";
+    /** Pro App-Variante eigene Kennung (Vollversion und Demo können nebeneinander installiert sein). */
+    static String authority = "app.schulorga.lehrer.share";
 
     static File shareDir(Context c) {
         File d = new File(c.getCacheDir(), "share");
@@ -27,7 +28,7 @@ public class ShareProvider extends ContentProvider {
     }
 
     static Uri uriFor(String name) {
-        return Uri.parse("content://" + AUTHORITY + "/" + Uri.encode(name));
+        return Uri.parse("content://" + authority + "/" + Uri.encode(name));
     }
 
     private File fileFor(Uri uri) throws FileNotFoundException {
@@ -40,6 +41,7 @@ public class ShareProvider extends ContentProvider {
 
     @Override
     public boolean onCreate() {
+        if (getContext() != null) authority = getContext().getPackageName() + ".share";
         return true;
     }
 
