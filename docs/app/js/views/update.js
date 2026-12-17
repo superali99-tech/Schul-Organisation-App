@@ -5,6 +5,17 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '3.0.0', items: [
+    'Neues, ruhiges Design: alle Farbverläufe, Glas-Effekte und Farbringe sind raus – klare Flächen, feine Linien, gut lesbar in Hell und Dunkel',
+    'Neue Navigationsleiste: jede Taste mit Symbol und Name, die aktive Seite ist deutlich markiert; am Computer als feste Seitenleiste',
+    'Neue Kopfleiste mit großem Titel auf den Hauptseiten und schlichten runden Knöpfen',
+    'Neu: Seite „Datenschutz & Recht“ mit allen Rechtstexten, deinen Zustimmungen und dem Kontakt zum Anbieter (Mehr → Datenschutz & Recht)',
+    'Rechtstexte öffnen sich als ganze Seite – mit Inhaltsverzeichnis, Lesezeit und Sprung zu jedem Abschnitt',
+    'Anbieterangaben (Anschrift, E-Mail, Telefon) in allen Rechtstexten ergänzt; Hinweis Kleinunternehmer nach § 19 UStG',
+    'Schulplan Kids: neue Startseite mit Stunden, Aufgaben und Klassenarbeiten auf einen Blick und „Jetzt / Als Nächstes“',
+    'Lautstärke-Ampel: der Balken zeigt jetzt die Ampelfarbe',
+    'Die Einstellungen „Farbringe bewegen“ und „Hintergrund: Farbverlauf“ entfallen',
+  ] },
   { v: '2.9.0', items: [
     'Neu: Schulplan Kids – die App für Schüler:innen und Eltern: Stundenplan, Vertretungen, Hausaufgaben, Themen, Planung, Klassenarbeiten und die eigenen Noten ansehen',
     'In Schulplan Kids senden Eltern Entschuldigungen direkt an die Lehrkraft – mit Name und Klasse; sie landen im Postfach und lassen sich mit einem Tipp als entschuldigt eintragen',

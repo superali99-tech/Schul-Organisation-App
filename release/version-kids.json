@@ -1,11 +1,11 @@
 {
-  "versionCode": 30,
-  "versionName": "2.9.0",
+  "versionCode": 31,
+  "versionName": "3.0.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Erste Version von Schulplan Kids",
-    "Stundenplan, Hausaufgaben, Themen, Klassenarbeiten und deine Noten – so, wie deine Lehrkraft es plant",
-    "Neues ist mit „Neu“ markiert; Eltern senden Entschuldigungen mit einem Tipp"
+    "Neues, ruhiges Design – klar und gut lesbar",
+    "Startseite neu: Jetzt und Als Nächstes, Hausaufgaben und Arbeiten auf einen Blick",
+    "Neue Seite „Datenschutz & Recht“"
   ]
 }

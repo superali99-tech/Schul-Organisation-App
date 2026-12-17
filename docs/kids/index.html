@@ -18,7 +18,7 @@
       try { t = localStorage.getItem('sp-theme'); } catch (e) {}
       if (!t) { try { t = window.Android && Android.isSystemDark() ? 'dark' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { t = 'light'; } }
       document.documentElement.setAttribute('data-theme', t);
-      document.documentElement.style.background = t === 'dark' ? '#0b0d13' : '#f3f4fa';
+      document.documentElement.style.background = t === 'dark' ? '#0f1115' : '#f4f5f7';
     })();
   </script>
   <link rel="stylesheet" href="css/app.css">

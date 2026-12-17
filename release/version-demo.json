@@ -1,11 +1,11 @@
 {
-  "versionCode": 30,
-  "versionName": "2.9.0",
+  "versionCode": 31,
+  "versionName": "3.0.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Demo.apk",
   "notes": [
-    "Neu: Schulplan Kids – deine Klasse mit Schüler:innen und Eltern verbinden",
-    "Entschuldigungen von Eltern mit einem Tipp als Fehlzeit eintragen",
-    "Datenschutzerklärung für Schulplan Kids ergänzt"
+    "Neues, ruhiges Design ohne Farbverläufe – klar und modern",
+    "Neue Navigationsleiste unten und neue obere Leiste",
+    "Neue Seite „Datenschutz & Recht“ mit allen Rechtstexten"
   ]
 }

@@ -319,6 +319,7 @@ A['nz-toggle'] = async () => {
     if (!bar) return;
     bar.style.width = smooth + '%';
     const state = smooth >= Noise.thr ? 'r' : smooth >= Noise.thr * 0.75 ? 'y' : 'g';
+    bar.dataset.s = state;
     ['r', 'y', 'g'].forEach((k) => $('#nz-' + k).classList.toggle('on', k === state));
     if (state === 'r' && Date.now() - Noise.lastRed > 3000) {
       Noise.lastRed = Date.now(); Noise.alarms++;

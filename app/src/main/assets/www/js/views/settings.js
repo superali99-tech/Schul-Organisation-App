@@ -20,7 +20,6 @@ App.def('/settings', () => {
     ${setItem('presentation', 'Videoanrufe im Chat', (S.settings.callBase || 'https://meet.jit.si/').replace(/^https?:\/\//, ''), 'data-act="set-callbase"')}
     ${setItem('crown', 'Schulleitermodus', Leader.active() ? 'Angemeldet als ' + Leader.name() + ' · Zugangsdaten ändern' : 'Lehrermodus · Anmeldung für die Schulleitung', 'data-nav="/settings/leader"', Leader.active() ? '<span class="badge lead">Aktiv</span>' : '')}
     ${setItem('palette', 'Darstellung', `${themeL} · Schrift ${Math.round((st.fontScale || 1) * 100)} %`, 'data-act="set-look"')}
-    ${setItem('sparkles', 'Farbringe bewegen', 'Ring um die aktive Taste und den Plus-Knopf dreht sich', '', `<input type="checkbox" class="switch" data-change="ring-motion" ${st.ringMotion !== false ? 'checked' : ''}>`)}
     ${setItem('sun', 'Fest-Animationen', st.festive !== false ? 'An · Sonne, Blätter, Schnee … beim Eintragen von Ferien' : 'Aus', 'data-act="set-festive"')}
     ${window.SCHULPLAN_DESKTOP ? setItem('layout-grid', 'Desktop-Widget', 'Nächste Stunde, heutige Stunden und Aufgaben immer auf dem Desktop', '', `<input type="checkbox" class="switch" data-change="desk-widget" ${Native.call('widgetEnabled') ? 'checked' : ''}>`) : ''}
     ${!Native.has && 'setAppBadge' in navigator ? setItem('bell', 'Zahl am App-Symbol', 'Fällige Aufgaben und Hausaufgaben am Symbol der installierten Web-App', '', `<input type="checkbox" class="switch" data-change="app-badge" ${st.appBadge !== false ? 'checked' : ''}>`) : ''}
@@ -98,11 +97,10 @@ A['set-look'] = () => {
       { k: 'theme', label: 'Design', type: 'seg', opts: [{ v: 'auto', l: 'System', i: 'sparkles' }, { v: 'light', l: 'Hell', i: 'sun' }, { v: 'dark', l: 'Dunkel', i: 'moon' }] },
       { k: 'themeColor', label: 'Farbthema', type: 'themes', opts: [...THEMES.filter((t) => !t.pro || (typeof Pro !== 'undefined' && Pro.active())), { v: '', l: 'Eigene Farbe', a: st.accent || '#4f46e5', b: shiftHue(st.accent || '#4f46e5', 32, 0.04) }] },
       { k: 'accent', label: 'Eigene Farbe (bei „Eigene Farbe")', type: 'color' },
-      { k: 'bg', label: 'Hintergrund', type: 'seg', opts: [{ v: 'gradient', l: 'Farbverlauf', i: 'sparkles' }, { v: 'plain', l: 'Schlicht', i: 'square' }] },
       { k: 'fontScale', label: 'Schriftgröße', type: 'seg', opts: [{ v: '0.9', l: 'Klein' }, { v: '1', l: 'Normal' }, { v: '1.1', l: 'Groß' }, { v: '1.2', l: 'Sehr groß' }] },
       { k: 'startTab', label: 'Startseite', type: 'select', opts: [{ v: '/today', l: 'Heute' }, { v: '/timetable', l: 'Stundenplan' }, { v: '/classes', l: 'Klassen' }, { v: '/calendar', l: 'Kalender' }] },
     ],
-    values: { ...st, themeColor: st.themeColor ?? (st.accent && st.accent !== '#4f46e5' ? '' : 'indigo'), bg: st.bg || 'gradient', fontScale: String(st.fontScale || 1) },
+    values: { ...st, themeColor: st.themeColor ?? (st.accent && st.accent !== '#4f46e5' ? '' : 'indigo'), fontScale: String(st.fontScale || 1) },
     onSave: (v) => { Object.assign(st, v, { fontScale: Number(v.fontScale) || 1 }); save(); applyTheme(); App.refresh(); },
   });
 };
@@ -500,7 +498,6 @@ App.def('/about', () => {
 });
 
 A['desk-widget'] = (el) => { Native.call('toggleWidget', el.checked); UI.toast(el.checked ? 'Desktop-Widget eingeblendet' : 'Desktop-Widget ausgeblendet'); };
-A['ring-motion'] = (el) => { S.settings.ringMotion = !!el.checked; save(); applyTheme(); UI.toast(el.checked ? 'Farbringe bewegen sich' : 'Farbringe stehen still'); };
 A['app-badge'] = (el) => {
   S.settings.appBadge = el.checked;
   save();

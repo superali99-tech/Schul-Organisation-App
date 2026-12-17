@@ -1,47 +1,47 @@
 {
-  "versionCode": 30,
-  "versionName": "2.9.0",
+  "versionCode": 31,
+  "versionName": "3.0.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Neu: Schulplan Kids – die App für Schüler:innen und Eltern, verbunden per QR-Code, Ende-zu-Ende verschlüsselt",
-    "Entschuldigungen von Eltern landen im Postfach und werden mit einem Tipp als Fehlzeit eingetragen",
-    "Schulplan Pro: 7 Tage kostenlos testen, Schulplan KI ohne API, Vorlagen, Methoden-Koffer, Mein Schuljahr",
-    "Abo jederzeit kündigen oder widerrufen – direkt in der App; neue AGB für Schulplan Pro"
+    "Neues, ruhiges Design ohne Farbverläufe – klar, modern und gut lesbar",
+    "Neue Navigationsleiste unten und neue obere Leiste",
+    "Neue Seite „Datenschutz & Recht“: alle Rechtstexte, deine Zustimmungen und der Kontakt an einem Ort",
+    "Rechtstexte als ganze Seite mit Inhaltsverzeichnis; Angaben zum Anbieter ergänzt"
   ],
   "desktop": {
-    "version": "2.9.0",
+    "version": "3.0.0",
     "date": "2026-12-17",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Neu: Schulplan Kids – die App für Schüler:innen und Eltern, verbunden per QR-Code, Ende-zu-Ende verschlüsselt",
-      "Entschuldigungen von Eltern landen im Postfach und werden mit einem Tipp als Fehlzeit eingetragen",
-      "Schulplan Pro: 7 Tage kostenlos testen, Schulplan KI ohne API, Vorlagen, Methoden-Koffer, Mein Schuljahr",
-      "Abo jederzeit kündigen oder widerrufen – direkt in der App; neue AGB für Schulplan Pro"
+      "Neues, ruhiges Design ohne Farbverläufe – klar, modern und gut lesbar",
+      "Neue Navigationsleiste unten und neue obere Leiste",
+      "Neue Seite „Datenschutz & Recht“: alle Rechtstexte, deine Zustimmungen und der Kontakt an einem Ort",
+      "Rechtstexte als ganze Seite mit Inhaltsverzeichnis; Angaben zum Anbieter ergänzt"
     ]
   },
   "mac": {
-    "version": "2.9.0",
+    "version": "3.0.0",
     "date": "2026-12-17",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Neu: Schulplan Kids – die App für Schüler:innen und Eltern, verbunden per QR-Code, Ende-zu-Ende verschlüsselt",
-      "Entschuldigungen von Eltern landen im Postfach und werden mit einem Tipp als Fehlzeit eingetragen",
-      "Schulplan Pro: 7 Tage kostenlos testen, Schulplan KI ohne API, Vorlagen, Methoden-Koffer, Mein Schuljahr",
-      "Abo jederzeit kündigen oder widerrufen – direkt in der App; neue AGB für Schulplan Pro"
+      "Neues, ruhiges Design ohne Farbverläufe – klar, modern und gut lesbar",
+      "Neue Navigationsleiste unten und neue obere Leiste",
+      "Neue Seite „Datenschutz & Recht“: alle Rechtstexte, deine Zustimmungen und der Kontakt an einem Ort",
+      "Rechtstexte als ganze Seite mit Inhaltsverzeichnis; Angaben zum Anbieter ergänzt"
     ]
   },
   "linux": {
-    "version": "2.9.0",
+    "version": "3.0.0",
     "date": "2026-12-17",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Neu: Schulplan Kids – die App für Schüler:innen und Eltern, verbunden per QR-Code, Ende-zu-Ende verschlüsselt",
-      "Entschuldigungen von Eltern landen im Postfach und werden mit einem Tipp als Fehlzeit eingetragen",
-      "Schulplan Pro: 7 Tage kostenlos testen, Schulplan KI ohne API, Vorlagen, Methoden-Koffer, Mein Schuljahr",
-      "Abo jederzeit kündigen oder widerrufen – direkt in der App; neue AGB für Schulplan Pro"
+      "Neues, ruhiges Design ohne Farbverläufe – klar, modern und gut lesbar",
+      "Neue Navigationsleiste unten und neue obere Leiste",
+      "Neue Seite „Datenschutz & Recht“: alle Rechtstexte, deine Zustimmungen und der Kontakt an einem Ort",
+      "Rechtstexte als ganze Seite mit Inhaltsverzeichnis; Angaben zum Anbieter ergänzt"
     ]
   }
 }

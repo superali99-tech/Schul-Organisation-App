@@ -5,15 +5,15 @@
 'use strict';
 
 const KTYPES = {
-  hw: { l: 'Hausaufgaben', one: 'Hausaufgabe', i: 'book-open', nav: '/k/hw', part: 'data' },
-  ls: { l: 'Unterrichtsstunden', one: 'Unterrichtsstunde', i: 'notebook-pen', nav: '/k/lessons', part: 'data' },
-  un: { l: 'Planung', one: 'Unterrichtsreihe', i: 'layers', nav: '/k/units', part: 'data' },
-  ex: { l: 'Klassenarbeiten', one: 'Klassenarbeit', i: 'file-text', nav: '/k/exams', part: 'data' },
-  ev: { l: 'Termine', one: 'Termin', i: 'calendar', nav: '/k/events', part: 'data' },
-  ch: { l: 'Stundenplan-Änderungen', one: 'Änderung', i: 'replace', nav: '/k/plan', part: 'data' },
-  g: { l: 'Noten', one: 'Note', i: 'award', nav: '/k/grades', part: 'me' },
-  att: { l: 'Fehlzeiten', one: 'Fehlzeit', i: 'user-check', nav: '/k/absence', part: 'me' },
-  obs: { l: 'Vermerke', one: 'Vermerk', i: 'thumbs-up', nav: '/k/obs', part: 'me' },
+  hw: { c: '#0ea5e9', l: 'Hausaufgaben', one: 'Hausaufgabe', i: 'book-open', nav: '/k/hw', part: 'data' },
+  ls: { c: '#6366f1', l: 'Unterrichtsstunden', one: 'Unterrichtsstunde', i: 'notebook-pen', nav: '/k/lessons', part: 'data' },
+  un: { c: '#8b5cf6', l: 'Planung', one: 'Unterrichtsreihe', i: 'layers', nav: '/k/units', part: 'data' },
+  ex: { c: '#f97316', l: 'Klassenarbeiten', one: 'Klassenarbeit', i: 'file-text', nav: '/k/exams', part: 'data' },
+  ev: { c: '#14b8a6', l: 'Termine', one: 'Termin', i: 'calendar', nav: '/k/events', part: 'data' },
+  ch: { c: '#ef4444', l: 'Stundenplan-Änderungen', one: 'Änderung', i: 'replace', nav: '/k/plan', part: 'data' },
+  g: { c: '#d97706', l: 'Noten', one: 'Note', i: 'award', nav: '/k/grades', part: 'me' },
+  att: { c: '#64748b', l: 'Fehlzeiten', one: 'Fehlzeit', i: 'user-check', nav: '/k/absence', part: 'me' },
+  obs: { c: '#16a34a', l: 'Vermerke', one: 'Vermerk', i: 'thumbs-up', nav: '/k/obs', part: 'me' },
 };
 const KOBS = { plus: ['Mitarbeit +', '#16a34a', 'thumbs-up'], minus: ['Mitarbeit –', '#dc2626', 'thumbs-down'], ha: ['Hausaufgabe vergessen', '#ea580c', 'book-open'], mat: ['Material vergessen', '#ca8a04', 'backpack'], stoer: ['Unterrichtsstörung', '#be123c', 'megaphone'], lob: ['Lob', '#7c3aed', 'star'] };
 const KATT = { f: ['Gefehlt (unentschuldigt)', '#dc2626'], e: ['Gefehlt (entschuldigt)', '#ea580c'], v: ['Verspätet', '#ca8a04'], b: ['Beurlaubt / Schulveranstaltung', '#0891b2'] };
@@ -369,21 +369,53 @@ App.def('/k', () => {
     html += `<div class="kids-welcome"><div class="kw-ic">${icon('download')}</div><h2>Fast geschafft!</h2><p>Du bist verbunden. Jetzt brauchst du noch das <b>Klassen-Update</b> von deiner Lehrkraft – eine Datei, die sie z. B. in der Klassen-Gruppe teilt.</p><div class="kw-btns"><button class="btn btn-primary btn-lg" data-act="k-open-file">${icon('folder-open')}Update-Datei öffnen</button></div></div>`;
     return { title: KIDS_NAME, tab: 'k', icon: 'smile', html };
   }
-  // Neu für dich
-  const news = Object.entries(KTYPES).map(([type, t]) => [type, t, Kids.freshCount(type)]).filter(([, , n]) => n);
-  if (news.length) {
-    html += `<div class="section-title">${icon('sparkles')}Neu für dich</div><div class="k-news">${news.map(([, t, n]) => `<button class="k-new-tile" data-nav="${t.nav}">${icon(t.i)}<b>${n}</b><span>${esc(n === 1 ? t.one : t.l)}</span></button>`).join('')}</div>`;
-  }
-  // Heute
+  const k = Kids.st();
   const hol = Kids.holiday(td);
   const ls = Kids.lessonsOn(td);
   const nm = nowMin();
-  html += `<div class="section-title">${icon('clock')}Heute</div>`;
+  // Überblick in Zahlen
+  const lsToday = hol ? 0 : ls.filter((x) => !x.cancel).length;
+  const openHw = Kids.all('hw').filter((x) => !k.done[x._k] && (!x.due || x.due >= td)).length;
+  const exSoon = Kids.all('ex').filter((x) => x.d >= td && x.d <= addDays(td, 21)).length;
+  html += `<div class="bento-stats">
+    <div data-nav="/k/plan" data-root style="--bc:#6366f1"><span class="bs-ic">${icon('clock')}</span><b>${lsToday}</b><span>${lsToday === 1 ? 'Stunde' : 'Stunden'} heute</span></div>
+    <div data-nav="/k/hw" data-root style="--bc:#0ea5e9"><span class="bs-ic">${icon('book-open')}</span><b>${openHw}</b><span>${openHw === 1 ? 'Aufgabe' : 'Aufgaben'}</span></div>
+    <div data-nav="/k/exams" style="--bc:#f97316"><span class="bs-ic">${icon('file-text')}</span><b>${exSoon}</b><span>Arbeiten bald</span></div>
+  </div>`;
+  // Jetzt / Als Nächstes
+  if (!hol && ls.length) {
+    const per = Kids.periods();
+    const rows = ls.filter((x) => !x.cancel).map((x) => ({ x, s: tmin((per[x.p] || {}).s), e: tmin((per[x.p] || {}).e) }))
+      .filter((r) => r.s != null && r.e != null).sort((a, b) => a.s - b.s);
+    const cur = rows.find((r) => nm >= r.s && nm < r.e);
+    const next = rows.find((r) => r.s > nm);
+    const room = (x) => x.room || x.r;
+    if (cur) {
+      const pr = (nm - cur.s) / (cur.e - cur.s);
+      html += `<div class="now-card is-now" data-nav="/k/plan" data-root><div class="nc-count"><b>${cur.e - nm}</b><span>Min.<br>übrig</span></div>
+        <div class="lbl">Jetzt · ${cur.x.p + 1}. Stunde</div><div class="big">${esc(cur.x.s || 'Unterricht')}</div>
+        <div class="meta">${room(cur.x) ? 'Raum ' + esc(room(cur.x)) + ' · ' : ''}bis ${mint(cur.e)} Uhr</div>
+        <div class="progress"><i style="width:${Math.round(pr * 100)}%"></i></div></div>`;
+    } else if (next) {
+      const mins = next.s - nm;
+      html += `<div class="now-card is-next" data-nav="/k/plan" data-root><div class="nc-count">${mins >= 60 ? `<b>${Math.floor(mins / 60)}:${String(mins % 60).padStart(2, '0')}</b><span>Std.<br>bis dahin</span>` : `<b>${mins}</b><span>Min.<br>bis dahin</span>`}</div>
+        <div class="lbl">Als Nächstes · ${next.x.p + 1}. Stunde</div><div class="big">${esc(next.x.s || 'Unterricht')}</div>
+        <div class="meta">${mint(next.s)} Uhr${room(next.x) ? ' · Raum ' + esc(room(next.x)) : ''}${next.x.t ? ' · ' + esc(next.x.t) : ''}</div></div>`;
+    } else if (rows.length) {
+      html += `<div class="banner ok">${icon('circle-check')}<div><b>Schule für heute geschafft!</b> 🎉</div></div>`;
+    }
+  }
+  // Neu für dich
+  const news = Object.entries(KTYPES).map(([type, t]) => [type, t, Kids.freshCount(type)]).filter(([, , n]) => n);
+  if (news.length) {
+    html += `<div class="section-title">${icon('sparkles')}Neu für dich</div><div class="k-news">${news.map(([, t, n]) => `<button class="k-new-tile" data-nav="${t.nav}" style="--kc:${t.c}"><span class="k-new-ic">${icon(t.i)}</span><b>${n}</b><span>${esc(n === 1 ? t.one : t.l)}</span></button>`).join('')}</div>`;
+  }
+  // Heute
+  html += `<div class="section-title">${icon('calendar-days')}Heute</div>`;
   if (hol) html += `<div class="banner ok">${icon('umbrella')}<div><b>${esc(hol.t)}</b> – schulfrei! 🎉</div></div>`;
   else if (ls.length) html += `<div class="card"><div class="tl">${ls.map((x) => kLessonRow(x, td, nm)).join('')}</div></div>`;
   else html += `<div class="card"><p class="text2" style="margin:0">Heute steht kein Unterricht im Plan. ${dow(td) >= 5 ? 'Schönes Wochenende! ☀️' : ''}</p></div>`;
   // Hausaufgaben bald fällig
-  const k = Kids.st();
   const hw = sortBy(Kids.all('hw').filter((x) => x.due && x.due >= td && x.due <= addDays(td, 3) && !k.done[x._k]), 'due');
   html += `<div class="section-title">${icon('book-open')}Hausaufgaben${hw.length ? ` <span class="badge acc">${hw.length}</span>` : ''}</div>`;
   html += hw.length ? `<div class="card pad0"><div class="list">${hw.slice(0, 6).map(kHwItem).join('')}</div></div>` : `<div class="card"><p class="text2" style="margin:0">Für die nächsten Tage ist alles erledigt. 🙌</p></div>`;
@@ -552,6 +584,7 @@ App.def('/k/more', () => {
       ${tile('/k/links', 'link', 'Verbindungen', '#e11d48')}
       ${tile('/k/excuse', 'mail-check', 'Gesendete Entschuldigungen', '#16a34a')}
       ${tile('/k/settings', 'settings', 'Einstellungen', '#64748b')}
+      ${tile('/legal', 'shield-check', 'Datenschutz & Recht', '#0d9488')}
       ${tile('/update', 'refresh-cw', 'App-Updates', '#8b5cf6', Update.info ? 'Neu' : 0)}
     </div>`;
   return { title: 'Mehr', tab: 'kmore', icon: 'layout-grid', html };

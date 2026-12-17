@@ -115,7 +115,7 @@ function showWindow() {
 function createWindow() {
   const c = conf();
   const dark = c.dark != null ? c.dark : nativeTheme.shouldUseDarkColors;
-  const bg = c.bg || (dark ? '#0b0d13' : '#f3f4fa');
+  const bg = c.bg || (dark ? '#0f1115' : '#f4f5f7');
   const b = c.bounds || {};
   win = new BrowserWindow({
     width: b.width || 1240, height: b.height || 820, x: b.x, y: b.y,

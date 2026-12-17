@@ -117,7 +117,6 @@ const App = {
     // Navigation
     const tab = v.tab || (path.split('/')[1] || 'today');
     $$('#bottomnav [data-tab]').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    navPill();
     if (scrollTop) { void main.offsetWidth; main.classList.add('enter'); }
     $('#topbar').classList.toggle('scrolled', main.scrollTop > 4);
     if (scrollTop && !restore) main.scrollTop = 0;
@@ -612,51 +611,22 @@ function systemDark() {
   if (Native.has) { const v = Native.call('isSystemDark'); if (v != null) return !!v; }
   return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
-// Gleitende Markierung in der Navigation (Design 3.0)
-function navPill() {
-  const nav = $('#bottomnav');
-  if (!nav) return;
-  let pill = nav.querySelector('.nav-pill');
-  if (!pill) { pill = document.createElement('span'); pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true'); pill.innerHTML = '<i class="nav-ring"></i>'; nav.prepend(pill); }
-  const on = nav.querySelector('button.on');
-  if (!on || !nav.offsetWidth) { pill.style.opacity = '0'; return; }
-  const first = pill.dataset.ready !== '1';
-  const place = () => {
-    const b = nav.querySelector('button.on');
-    if (!b) return;
-    pill.style.transform = `translate3d(${b.offsetLeft}px, ${b.offsetTop}px, 0)`;
-    pill.style.width = b.offsetWidth + 'px';
-    pill.style.height = b.offsetHeight + 'px';
-  };
-  if (first) pill.style.transition = 'none';
-  place();
-  pill.style.opacity = '1';
-  if (first) { void pill.offsetWidth; pill.style.transition = ''; pill.dataset.ready = '1'; }
-  // Der aktive Reiter wächst (Symbol + Name) – die Markierung folgt ihm, bis er fertig ist
-  cancelAnimationFrame(navPill.raf);
-  const t0 = performance.now();
-  const follow = () => { place(); if (performance.now() - t0 < 560) navPill.raf = requestAnimationFrame(follow); };
-  navPill.raf = requestAnimationFrame(follow);
-}
-window.addEventListener('resize', () => { const p = $('#bottomnav .nav-pill'); if (p) p.dataset.ready = ''; navPill(); }, { passive: true });
 
 function applyTheme() {
   const st = S.settings;
   const dark = st.theme === 'dark' || (st.theme === 'auto' && systemDark());
   const root = document.documentElement;
   root.dataset.theme = dark ? 'dark' : 'light';
-  root.style.background = dark ? '#0b0d13' : '#f3f4fa';
+  root.style.background = dark ? '#0f1115' : '#f4f5f7';
   try { localStorage.setItem('sp-theme', dark ? 'dark' : 'light'); } catch (e) { /* egal */ }
   const th = THEMES.find((t) => t.v === st.themeColor);
   const acc = th ? th.a : st.accent || '#4f46e5';
   root.style.setProperty('--accent', acc);
   root.style.setProperty('--accent-soft', rgba(acc, dark ? 0.24 : 0.12));
   root.style.setProperty('--accent-line', rgba(acc, dark ? 0.3 : 0.32));
-  root.style.setProperty('--accent2', th ? th.b : shiftHue(acc, 32, 0.04));
-  document.body.classList.toggle('plain-bg', st.bg === 'plain');
-  document.body.classList.toggle('no-ring-motion', st.ringMotion === false);
+  root.style.setProperty('--accent2', acc);
   root.style.fontSize = (16 * (st.fontScale || 1)) + 'px';
-  const bar = dark ? '#0b0d13' : '#f3f4fa';
+  const bar = dark ? '#0f1115' : '#f4f5f7';
   Native.call('setBarColors', bar, bar, !dark);
   Native.call('setPageBackground', bar);
   const meta = document.querySelector('meta[name=theme-color]');

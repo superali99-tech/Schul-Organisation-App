@@ -48,6 +48,7 @@ App.def('/more', () => {
     ${tile('/update', 'refresh-cw', 'App-Updates', '#8b5cf6', Update.info ? { v: 'Neu', cls: 'red' } : null)}
     ${tile('/settings', 'settings', 'Einstellungen', '#64748b')}
     ${tile('/settings/backup', 'database', 'Datensicherung', '#2563eb', !S.settings.lastBackup && S.students.length ? { v: '!', cls: 'red' } : null)}
+    ${tile('/legal', 'shield-check', 'Datenschutz & Recht', '#0d9488')}
     ${tile('/about', 'info', 'Über die App', '#64748b')}
   </div>`;
   return { title: 'Mehr', tab: 'more', icon: 'layout-grid', html: h };

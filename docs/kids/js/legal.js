@@ -16,14 +16,14 @@ var LEGAL_STAND = '17. Dezember 2026';
 // ------------------------------------------------------------------------------------------
 var SELLER = {
   name: '',          // Vor- und Nachname bzw. Firma (z. B. „Max Mustermann – Schulplan“)
-  street: '',        // Straße und Hausnummer
-  city: '',          // Postleitzahl und Ort
+  street: 'Hirschberger Straße 22', // Straße und Hausnummer
+  city: '23879 Mölln', // Postleitzahl und Ort
   country: 'Deutschland',
-  email: '',         // E-Mail-Adresse für Kontakt und Bestellungen (Pflicht)
-  phone: '',         // Telefon – Pflicht für den Verkauf von Schulplan Pro an Verbraucher (Art. 246a § 1 EGBGB), sonst freiwillig
+  email: 'chrisboedger@outlook.de', // E-Mail-Adresse für Kontakt und Bestellungen (Pflicht)
+  phone: '+49 176 70888183', // Telefon – Pflicht für den Verkauf von Schulplan Pro an Verbraucher (Art. 246a § 1 EGBGB), sonst freiwillig
   vatId: '',         // Umsatzsteuer-Identifikationsnummer, falls vorhanden
-  vatMode: '',       // 'kleinunternehmer' (§ 19 UStG) oder 'regelbesteuert' (19 % USt.)
-  authority: '',     // Datenschutz-Aufsichtsbehörde am Wohn-/Geschäftssitz (z. B. „Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen“)
+  vatMode: 'kleinunternehmer', // 'kleinunternehmer' (§ 19 UStG) oder 'regelbesteuert' (19 % USt.)
+  authority: 'Unabhängiges Landeszentrum für Datenschutz Schleswig-Holstein (ULD), Holstenstraße 98, 24103 Kiel', // Datenschutz-Aufsichtsbehörde am Wohn-/Geschäftssitz (z. B. „Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen“)
 };
 // Schullizenz: Preis und Zahlungsziel
 var SHOP = { price: 300, payDays: 14, deliveryDays: 5, supportMonths: 12 };
@@ -41,6 +41,7 @@ function sellerAddress() {
   return `${lgPh(SELLER.name, 'Name des Anbieters')}<br>${lgPh(SELLER.street, 'Straße und Hausnummer')}<br>${lgPh(SELLER.city, 'PLZ und Ort')}<br>${lgEsc(SELLER.country)}`;
 }
 function sellerMail() { return SELLER.email ? `<a href="mailto:${lgEsc(SELLER.email)}">${lgEsc(SELLER.email)}</a>` : lgPh('', 'E-Mail-Adresse'); }
+function sellerContact() { return `E-Mail: ${sellerMail()}${SELLER.phone ? `<br>Telefon: <a href="tel:${lgEsc(SELLER.phone.replace(/[^+\d]/g, ''))}">${lgEsc(SELLER.phone)}</a>` : ''}`; }
 function priceText() { return `${SHOP.price} €`; }
 function proReady() { return sellerReady() && !!SELLER.phone; }
 function proPriceLegal() { return `${PRO_SHOP.price.toFixed(2).replace('.', ',')} € pro ${PRO_SHOP.period}`; }
@@ -57,7 +58,7 @@ function legalDocs(ctx) {
     ? `<a href="${web[doc]}${hash ? '#' + hash : ''}">${text}</a>`
     : `<a class="lk" data-legal="${doc}">${text}</a>`);
   const X = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-  const draft = sellerReady() ? '' : '<div class="legal-draft"><b>Entwurf:</b> Die Angaben des Anbieters in eckigen Klammern werden vor dem Verkaufsstart der Schullizenz ergänzt.</div>';
+  const draft = sellerReady() ? '' : '<div class="legal-draft"><b>Entwurf:</b> Die Angaben des Anbieters in eckigen Klammern werden vor dem Verkaufsstart ergänzt.</div>';
   const GH_PRIVACY = 'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement';
 
   // =========================================================================================
@@ -67,7 +68,7 @@ function legalDocs(ctx) {
     sections: [
       ['geltung', '1. Geltungsbereich und Anbieter', `${draft}
         <p>Diese Nutzungsbedingungen gelten für die App <b>Schulplan</b> (Android, Windows, macOS, Linux und Web-App), für die Demo-Version <b>Schulplan Demo</b>, für die App <b>Schulplan Kids</b> für Schüler:innen und Eltern und für die Website von Schulplan. Anbieter ist:</p>
-        <p>${sellerAddress()}<br>E-Mail: ${sellerMail()}</p>
+        <p>${sellerAddress()}<br>${sellerContact()}</p>
         <p>Für den Kauf einer Schullizenz gelten zusätzlich die ${L('agb', 'AGB für die Schullizenz')}, für das Abo Schulplan Pro die ${L('agbpro', 'AGB für Schulplan Pro')}. Wie mit Daten umgegangen wird, steht in der ${L('privacy', 'Datenschutzerklärung')}.</p>
         <p>Mit dem Antippen von „Zustimmen“ in der App erklärst du dich mit diesen Bedingungen einverstanden. Ohne Zustimmung kann die App nicht genutzt werden. Deine bereits eingegebenen Daten bleiben in diesem Fall auf deinem Gerät; du kannst sie jederzeit exportieren.</p>`],
       ['leistung', '2. Was Schulplan ist', `
@@ -140,7 +141,7 @@ function legalDocs(ctx) {
         </ul>`],
       ['verantwortlich', '1. Verantwortlicher', `${draft}
         <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) für die Website, für Bestellungen der Schullizenz und für Anfragen an den Anbieter ist:</p>
-        <p>${sellerAddress()}<br>E-Mail: ${sellerMail()}</p>
+        <p>${sellerAddress()}<br>${sellerContact()}</p>
         <p>Ein Datenschutzbeauftragter ist nicht benannt, weil dafür keine gesetzliche Pflicht besteht.</p>
         <p><b>Wichtig:</b> Für die Daten, die du in der App verarbeitest (z. B. über Schüler:innen), bist du bzw. deine Schule verantwortlich – nicht der Anbieter. Der Anbieter hat darauf keinen Zugriff; ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) ist deshalb nicht nötig.</p>`],
       ['app', '2. Daten in der App', `
@@ -329,7 +330,7 @@ function legalDocs(ctx) {
     lead: 'Angaben nach § 5 Digitale-Dienste-Gesetz (DDG).',
     sections: [
       ['anbieter', 'Anbieter', `${draft}<p>${sellerAddress()}</p>`],
-      ['kontakt', 'Kontakt', `<p>E-Mail: ${sellerMail()}${SELLER.phone ? `<br>Telefon: ${lgEsc(SELLER.phone)}` : ''}</p>`],
+      ['kontakt', 'Kontakt', `<p>${sellerContact()}</p>`],
       ['steuer', 'Umsatzsteuer', `<p>${SELLER.vatId ? `Umsatzsteuer-Identifikationsnummer nach § 27a UStG: ${lgEsc(SELLER.vatId)}` : (SELLER.vatMode === 'kleinunternehmer' ? 'Kleinunternehmer nach § 19 UStG.' : lgPh('', 'USt-IdNr., falls vorhanden – sonst entfällt dieser Abschnitt'))}</p>`],
       ['streit', 'Verbraucherstreitbeilegung', '<p>Der Anbieter ist nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>'],
       ['quellcode', 'Quellcode', `<p>Der Quellcode von Schulplan ist öffentlich einsehbar: ${X(GITHUB_REPO, 'github.com/superali99-tech/Schul-Organisation-App')}.</p>`],

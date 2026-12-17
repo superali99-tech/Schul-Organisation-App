@@ -12,6 +12,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 3.0:** Neues, ruhiges Design ohne Farbverläufe · neue Navigationsleiste und obere Leiste · Seite „Datenschutz & Recht“ mit allen Rechtstexten als ganze Seite, Zustimmungen und Kontakt · Startseite von Schulplan Kids neu.
+
 **Neu in 1.7:** Design 2.0 mit Farbthemen · Pausenaufsicht mit Erinnerung · Räume buchen · Umfragen · Statistik für die Schulleitung · **1.6:** Vertretung gezielt zuweisen – nur die Vertretung bekommt die Meldung (oder auf Wunsch alle), Meldung mit einem Tipp versenden, Anleitungs-Video · **1.5:** Schulleitermodus mit Cockpit · Abwesenheit melden · Linux-Version · Zahl am App-Symbol der Web-App · bessere Darstellung auf iPhone/iPad.
 
 **Neu in 1.3.2:** Mac-Version · Update-Suche mit Zeitlimit (kein endloses Suchen mehr).
@@ -195,7 +197,7 @@ Alle Team-Daten sind Ende-zu-Ende verschlüsselt (AES-256-GCM). Den Schlüssel h
 | **Erinnerungen** | Benachrichtigungen für Prüfungen, Termine, Aufgaben, Wiedervorlagen und optional vor jeder Stunde |
 | **Sicherheit** | PIN-Sperre, Bildschirmfotos verhindern, Internet nur für Updates und – wenn du sie nutzt – KI-Modus und Videoanrufe |
 | **Daten** | Sicherung exportieren/wiederherstellen (.json), tägliche automatische Sicherungen auf dem Gerät, CSV-Exporte, Schuljahreswechsel, Drucken bzw. PDF über Android |
-| **Darstellung** | Design 3.0 im Glas-Look: schwebende Navigation mit gleitender Markierung, große Seitentitel, Hintergrund in der Themenfarbe, weiche Übergänge, acht Farbthemen, Hell/Dunkel/System, Akzentfarbe, Schriftgröße, für Handy und Tablet |
+| **Darstellung** | Design 5: ruhig und klar, ohne Farbverläufe – Navigationsleiste mit Beschriftung (auf großen Bildschirmen als Seitenleiste), große Seitentitel, weiche Übergänge, Farbthemen, Hell/Dunkel/System, Akzentfarbe, Schriftgröße, für Handy und Tablet |
 
 ## Datenschutz
 

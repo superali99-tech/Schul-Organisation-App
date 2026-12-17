@@ -38,13 +38,73 @@ const Consent = {
     const all = legalDocs('app');
     return all[doc] || all.terms;
   },
+  // Welche Rechtstexte es in dieser Ausgabe gibt
+  list() {
+    const ed = typeof EDITION !== 'undefined' ? EDITION : 'full';
+    return ['terms', 'privacy', ...(ed === 'kids' ? [] : ['agb']), ...(ed === 'full' ? ['agbpro'] : []), 'imprint', 'licenses'];
+  },
+  // „1. Text“ bzw. „§ 1 Text“ → ['1.', 'Text']
+  splitH(h) { const m = /^(§\s?\d+|\d+\.)\s+(.*)$/.exec(h); return m ? [m[1], m[2]] : ['', h]; },
+  sections(d) {
+    return d.sections.map(([id, h, html]) => {
+      const [n, t] = Consent.splitH(h);
+      return `<section class="legal-sec${id === 'kurz' ? ' is-sum' : ''}" id="lg-${id}"><h3>${n ? `<span class="lp-hn">${n}</span>` : ''}<span>${t}</span></h3>${html}</section>`;
+    }).join('');
+  },
   html(doc) {
     const d = Consent.doc(doc);
-    return `<p class="muted small legal-lead">${d.lead}</p>` + d.sections.map(([id, h, html]) => `<section class="legal-sec" id="lg-${id}"><h3>${h}</h3>${html}</section>`).join('');
+    return `<p class="muted small legal-lead">${d.lead}</p>` + Consent.sections(d);
+  },
+  // Rechtstext als ganze, gut lesbare Seite: Kopf, Inhaltsverzeichnis, Text, Kontakt, weitere Texte
+  page(doc, inModal) {
+    const key = LEGAL_META[doc] ? doc : 'terms';
+    const d = Consent.doc(key);
+    const words = d.sections.reduce((n, s) => n + String(s[2]).replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
+    const mins = Math.max(1, Math.round(words / 200));
+    const lead = String(d.lead || '').replace(/\s*Stand: .*?\d{4}\.?\s*$/, '');
+    const toc = d.sections.length >= 6 ? `<nav class="lp-toc" aria-label="Inhalt"><b>Inhalt</b><ol>${d.sections.map(([id, h]) => {
+      const [n, t] = Consent.splitH(h);
+      return `<li><a data-act="lp-go" data-id="lg-${id}"><span class="lp-n">${n ? n.replace(/\.$/, '') : '•'}</span><span class="sp">${t}</span>${icon('chevron-right')}</a></li>`;
+    }).join('')}</ol></nav>` : '';
+    const others = Consent.list().filter((k) => k !== key).map((k) => `<a class="lp-doc" data-legal="${k}"><span class="lp-doc-ic">${icon(LEGAL_META[k].ic)}</span><span class="sp">${Consent.doc(k).title}</span>${icon('chevron-right')}</a>`).join('');
+    return `<div class="lp">
+      ${inModal ? `<div class="lp-bar"><button class="tb-btn" data-act="lp-close" aria-label="Zurück">${icon('arrow-left')}</button><div class="lp-bar-t">${d.title}</div></div>` : ''}
+      <div class="lp-in">
+        <header class="lp-hero">
+          <div class="lp-ic">${icon(LEGAL_META[key].ic)}</div>
+          <h1>${d.title}</h1>
+          ${lead ? `<p class="lp-lead">${lead}</p>` : ''}
+          <div class="lp-meta"><span title="Stand">${icon('calendar')}${LEGAL_STAND}</span><span>${icon('clock')}${mins} Min. Lesezeit</span></div>
+        </header>
+        ${toc}
+        <article class="legal-doc">${Consent.sections(d)}</article>
+        ${key === 'imprint' ? '' : Consent.contactCard(true)}
+        <div class="lp-more"><b>Weitere Rechtstexte</b>${others}</div>
+        <button class="lp-top" data-act="lp-top">${icon('chevron-up')}Nach oben</button>
+      </div>
+    </div>`;
+  },
+  // Anbieter mit Adresse, E-Mail und Telefon (aus js/legal.js)
+  contactCard(head) {
+    const tel = SELLER.phone ? SELLER.phone.replace(/[^+\d]/g, '') : '';
+    return `<div class="lp-contact">
+      ${head ? `<div class="lp-contact-h"><div class="lp-ic sm">${icon('building')}</div><div><b>Anbieter &amp; Kontakt</b><span>Fragen zum Datenschutz oder zu deinen Rechten? Melde dich gern.</span></div></div>` : ''}
+      <p>${sellerAddress()}</p>
+      <div class="lp-contact-b">${SELLER.email ? `<a class="btn btn-soft btn-sm" href="mailto:${esc(SELLER.email)}">${icon('mail')}${esc(SELLER.email)}</a>` : ''}${tel ? `<a class="btn btn-soft btn-sm" href="tel:${esc(tel)}">${icon('phone')}${esc(SELLER.phone)}</a>` : ''}</div>
+    </div>`;
   },
   showDoc(doc) {
-    const d = Consent.doc(doc);
-    UI.open({ title: d.title, body: `<div class="legal-doc">${Consent.html(doc)}</div>`, full: true });
+    // Ein schon offener Rechtstext wird ersetzt – so stapeln sich keine Seiten
+    const top = UI.stack[UI.stack.length - 1];
+    if (top && top.el.classList.contains('legal-page')) top.close();
+    UI.open({
+      cls: 'legal-page', full: true, noHead: true, body: Consent.page(doc, true),
+      onMount: (el) => {
+        const sb = el.querySelector('.sheet-b');
+        const bar = el.querySelector('.lp-bar');
+        sb.addEventListener('scroll', () => bar.classList.toggle('scrolled', sb.scrollTop > 8), { passive: true });
+      },
+    });
   },
 
   // ------------------------------------------------------------- blockierender Dialog
@@ -121,11 +181,10 @@ const Consent = {
   },
 
   settingsSection() {
-    return `<div class="section-title">Rechtliches</div><div class="card pad0"><div class="list">
-      ${setItem('file-text', 'Nutzungsbedingungen', `Fassung vom ${LEGAL_STAND}`, 'data-legal="terms"')}
+    return `<div class="section-title">Datenschutz &amp; Recht</div><div class="card pad0"><div class="list">
+      ${setItem('shield-check', 'Datenschutz & Recht', 'Alle Rechtstexte, Zustimmungen und Kontakt', 'data-nav="/legal"')}
       ${setItem('shield', 'Datenschutzerklärung', 'Was mit deinen Daten passiert', 'data-legal="privacy"')}
-      ${typeof EDITION !== 'undefined' && EDITION === 'kids' ? '' : setItem('scroll-text', 'AGB für die Schullizenz', 'Nur für Schulen und Unternehmen', 'data-legal="agb"')}
-      ${typeof EDITION !== 'undefined' && EDITION === 'full' ? setItem('gem', 'AGB für Schulplan Pro', 'Mit Widerrufsbelehrung', 'data-legal="agbpro"') : ''}
+      ${setItem('file-text', 'Nutzungsbedingungen', `Fassung vom ${LEGAL_STAND}`, 'data-legal="terms"')}
       ${setItem('building', 'Impressum', 'Anbieter und Kontakt', 'data-legal="imprint"')}
       ${setItem('badge-check', 'Meine Zustimmungen', Consent.ok('base') ? `Zugestimmt am ${fmtD(String(Consent.get().baseAt || '').slice(0, 10))}` : 'Noch nicht zugestimmt', 'data-act="consent-status"')}
     </div></div>`;
@@ -141,10 +200,60 @@ document.addEventListener('click', (e) => {
   Consent.showDoc(a.dataset.legal);
 }, true);
 
+const LEGAL_META = {
+  terms: { ic: 'file-text', sub: 'Regeln für die Nutzung von Schulplan' },
+  privacy: { ic: 'shield-check', sub: 'Was mit deinen Daten passiert' },
+  agb: { ic: 'scroll-text', sub: 'Schullizenz für Schulen und Unternehmen' },
+  agbpro: { ic: 'gem', sub: 'Abo Schulplan Pro, mit Widerrufsbelehrung' },
+  imprint: { ic: 'building', sub: 'Anbieter und Kontakt' },
+  licenses: { ic: 'package', sub: 'Verwendete Software und Schriften' },
+};
+const legalTab = () => (typeof EDITION !== 'undefined' && EDITION === 'kids' ? 'kmore' : 'more');
+
 App.def('/legal/:doc', (p) => {
   const d = Consent.doc(p.doc);
-  return { title: d.title, tab: 'more', icon: 'file-text', html: `<div class="card legal-doc">${Consent.html(p.doc)}</div>` };
+  return { title: d.title, tab: legalTab(), icon: 'file-text', back: true, cls: 'lp-route', html: Consent.page(p.doc, false) };
 });
+
+// Übersicht: alle Rechtstexte, Zustimmungen und Kontakt an einem Ort
+App.def('/legal', () => {
+  const c = Consent.get();
+  const kids = typeof EDITION !== 'undefined' && EDITION === 'kids';
+  const row = (scope, label) => {
+    const on = Consent.ok(scope);
+    const at = c[scope + 'At'] ? fmtD(String(c[scope + 'At']).slice(0, 10)) : '';
+    return `<div class="li"><div class="li-ic ${on ? 'lh-ok' : 'lh-no'}">${icon(on ? 'circle-check' : 'circle')}</div><div class="li-main"><div class="li-t">${label}</div><div class="li-s">${on ? 'Zugestimmt am ' + at : 'Nicht zugestimmt'}</div></div></div>`;
+  };
+  return {
+    title: 'Datenschutz & Recht', tab: legalTab(), icon: 'shield-check', back: true,
+    html: `<div class="lh-hero"><div class="lp-ic">${icon('shield-check')}</div><div class="sp"><b>Deine Daten, deine Rechte</b><span>Alle Rechtstexte, deine Zustimmungen und der Kontakt zum Anbieter – an einem Ort.</span></div></div>
+      <div class="section-title">Rechtstexte</div>
+      <div class="card pad0"><div class="list">${Consent.list().map((k) => `<div class="li" data-legal="${k}"><div class="li-ic">${icon(LEGAL_META[k].ic)}</div><div class="li-main"><div class="li-t">${Consent.doc(k).title}</div><div class="li-s">${LEGAL_META[k].sub}</div></div>${icon('chevron-right', 'chev')}</div>`).join('')}</div></div>
+      <div class="section-title">Deine Zustimmungen</div>
+      <div class="card pad0"><div class="list">${row('base', 'Nutzungsbedingungen & Datenschutz')}${kids ? '' : row('team', 'Kollegium') + row('leader', 'Schulleitermodus') + row('ai', 'KI-Modus (Übermittlung an Anthropic)')}</div></div>
+      ${!kids && Consent.ok('ai') ? `<button class="btn btn-soft btn-block mt" data-act="lh-ai-off">${icon('x')}KI-Einwilligung widerrufen</button>` : ''}
+      <p class="muted small lh-note">Zustimmungen werden nur auf diesem Gerät gespeichert (Fassung vom ${LEGAL_STAND}).${kids ? '' : ' Die Einwilligung für das Kollegium widerrufst du, indem du das Team verlässt.'}</p>
+      <div class="section-title">Anbieter &amp; Kontakt</div>
+      ${Consent.contactCard(false)}`,
+  };
+});
+
+A['lp-go'] = (el) => {
+  const root = el.closest('.lp') || document;
+  const s = root.querySelector('#' + el.dataset.id);
+  if (!s) return;
+  // kurze Wege weich scrollen, lange direkt springen
+  const sc = el.closest('.sheet-b') || document.getElementById('view');
+  const far = !sc || Math.abs(s.getBoundingClientRect().top - sc.getBoundingClientRect().top) > 2400;
+  s.scrollIntoView({ behavior: far ? 'auto' : 'smooth', block: 'start' });
+};
+A['lp-top'] = (el) => { const sc = el.closest('.sheet-b') || document.getElementById('view'); if (sc) sc.scrollTo({ top: 0, behavior: 'smooth' }); };
+A['lp-close'] = () => UI.closeTop();
+A['lh-ai-off'] = () => {
+  Consent.revoke('ai');
+  if (typeof Assist !== 'undefined') { Assist.conf().mode = 'offline'; save(); }
+  App.refresh(); UI.toast('Einwilligung widerrufen – der Assistent arbeitet jetzt offline');
+};
 
 A['consent-status'] = () => {
   const c = Consent.get();
