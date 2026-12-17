@@ -11,7 +11,7 @@ function setItem(ic, title, sub, attrs_, end = '') {
 App.def('/settings', () => {
   const st = S.settings;
   const themeL = { auto: 'Wie System', light: 'Hell', dark: 'Dunkel' }[st.theme] + ' · ' + ((THEMES.find((t) => t.v === st.themeColor) || { l: st.themeColor === '' ? 'Eigene Farbe' : 'Indigo' }).l);
-  const h = `${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
+  const h = `${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}${typeof Pro !== 'undefined' ? Pro.settingsSection() : ''}
   <div class="section-title">Allgemein</div>
   <div class="card pad0"><div class="list">
     ${setItem('user', 'Profil & Schule', [teacherName(), st.school].filter(Boolean).join(' · ') || 'Name, Schule, Schuljahr', 'data-act="set-profile"')}
@@ -96,7 +96,7 @@ A['set-look'] = () => {
     title: 'Darstellung',
     fields: [
       { k: 'theme', label: 'Design', type: 'seg', opts: [{ v: 'auto', l: 'System', i: 'sparkles' }, { v: 'light', l: 'Hell', i: 'sun' }, { v: 'dark', l: 'Dunkel', i: 'moon' }] },
-      { k: 'themeColor', label: 'Farbthema', type: 'themes', opts: [...THEMES, { v: '', l: 'Eigene Farbe', a: st.accent || '#4f46e5', b: shiftHue(st.accent || '#4f46e5', 32, 0.04) }] },
+      { k: 'themeColor', label: 'Farbthema', type: 'themes', opts: [...THEMES.filter((t) => !t.pro || (typeof Pro !== 'undefined' && Pro.active())), { v: '', l: 'Eigene Farbe', a: st.accent || '#4f46e5', b: shiftHue(st.accent || '#4f46e5', 32, 0.04) }] },
       { k: 'accent', label: 'Eigene Farbe (bei „Eigene Farbe")', type: 'color' },
       { k: 'bg', label: 'Hintergrund', type: 'seg', opts: [{ v: 'gradient', l: 'Farbverlauf', i: 'sparkles' }, { v: 'plain', l: 'Schlicht', i: 'square' }] },
       { k: 'fontScale', label: 'Schriftgröße', type: 'seg', opts: [{ v: '0.9', l: 'Klein' }, { v: '1', l: 'Normal' }, { v: '1.1', l: 'Groß' }, { v: '1.2', l: 'Sehr groß' }] },

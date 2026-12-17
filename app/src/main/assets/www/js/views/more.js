@@ -23,6 +23,12 @@ App.def('/more', () => {
     <div class="sp"><b>${Leader.active() ? 'Schulleitung · Cockpit' : 'Schulleitermodus'}</b><span>${Leader.active() ? 'Termine & Mitteilungen für alle, Abwesenheiten, Jahresplanung' : 'Anmelden für die Schulleitung'}</span></div>
     ${Leader.active() ? '<span class="badge lead">Aktiv</span>' : ''}${icon('chevron-right')}
   </div>
+  <div class="team-tile kids-tile" data-nav="/kids">
+    <div class="team-logo">${icon('smile')}</div>
+    <div class="sp"><b>${KIDS_NAME}</b><span>${KidsHub.unread() ? plural(KidsHub.unread(), 'neue Entschuldigung', 'neue Entschuldigungen') : 'Schüler:innen verbinden · Entschuldigungen'}</span></div>
+    ${KidsHub.unread() ? '<span class="badge red">Neu</span>' : ''}${icon('chevron-right')}
+  </div>
+  ${typeof Pro !== 'undefined' ? Pro.moreTile() : ''}
   <div class="section-title">Organisation</div>
   <div class="tiles">
     ${tile('/tasks', 'list-todo', 'Aufgaben', '#4f46e5', openTasks ? { v: openTasks, cls: overdue ? 'red' : 'acc' } : null)}

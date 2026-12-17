@@ -1,0 +1,30 @@
+{
+  "name": "Schulplan Kids",
+  "short_name": "Schulplan Kids",
+  "description": "Stundenplan, Hausaufgaben, Themen und eigene Noten von deinen Lehrkräften – und Entschuldigungen senden.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f4fa",
+  "theme_color": "#f97316",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "schulplan-kids"
+}

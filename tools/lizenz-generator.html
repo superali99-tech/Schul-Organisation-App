@@ -54,6 +54,24 @@
     <button id="print" class="soft">Lizenzbescheinigung drucken / als PDF</button>
   </div>
 
+  <h1 style="margin-top:34px">Pro-Schlüssel erzeugen</h1>
+  <p class="muted">Für das Abo <b>Schulplan Pro</b> (19,99 € pro Monat). Nach jedem Zahlungseingang einen neuen Schlüssel schicken – er gilt bis zum gewählten Datum (Ende des bezahlten Zeitraums). Oben zuerst die geheime Schlüsseldatei wählen.</p>
+  <div class="card">
+    <label for="pn">Name der Kundin / des Kunden</label>
+    <input id="pn" placeholder="z. B. Anna Muster">
+    <label for="pu">Gültig bis (einschließlich)</label>
+    <input id="pu" type="date">
+    <label for="pnr">Kundennummer</label>
+    <input id="pnr" placeholder="z. B. SPP-2026-0001">
+    <button id="pgo">Pro-Schlüssel erzeugen</button>
+    <div id="pout" hidden>
+      <label for="pk">Pro-Schlüssel – in die E-Mail kopieren</label>
+      <textarea id="pk" readonly></textarea>
+      <div id="pstate"></div>
+      <button id="pcopy" class="soft">Kopieren</button>
+    </div>
+  </div>
+
   <div id="cert">
     <div style="font-weight:700;letter-spacing:.1em;color:#4f46e5">SCHULPLAN</div>
     <h2>Lizenzbescheinigung</h2>
@@ -100,6 +118,25 @@ $('go').addEventListener('click', async () => {
   $('c-s').textContent = s; $('c-o').textContent = payload.o || ''; $('c-n').textContent = payload.n || '–';
   $('c-d').textContent = new Date().toLocaleDateString('de-DE'); $('c-k').textContent = key;
 });
+// Pro-Schlüssel (Abo): gilt standardmäßig einen Monat ab heute
+(() => { const d = new Date(); const e = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate() - 1); $('pu').value = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, '0')}-${String(e.getDate()).padStart(2, '0')}`; })();
+$('pnr').value = `SPP-${today.slice(0, 4)}-${String(Date.now()).slice(-4)}`;
+$('pgo').addEventListener('click', async () => {
+  const n = $('pn').value.trim();
+  const u = $('pu').value;
+  if (!priv) { alert('Bitte zuerst oben die geheime Schlüsseldatei wählen.'); return; }
+  if (!n || !u) { alert('Bitte Name und „Gültig bis“ eingeben.'); return; }
+  const payload = { v: 1, t: 'pro', n, no: $('pnr').value.trim() || undefined, u, d: today };
+  const data = b64u(new TextEncoder().encode(JSON.stringify(payload)));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, priv, new TextEncoder().encode(data));
+  const key = `SPP1-${data}.${b64u(sig)}`;
+  const pub = await crypto.subtle.importKey('jwk', PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, fromB64u(key.split('.')[1]), new TextEncoder().encode(data));
+  $('pk').value = key;
+  $('pstate').innerHTML = ok ? `<p class="ok">✓ Geprüft: gilt bis ${new Date(u + 'T12:00').toLocaleDateString('de-DE')}.</p>` : '<p class="err">✗ Passt nicht zur App – falsche Schlüsseldatei?</p>';
+  $('pout').hidden = false;
+});
+$('pcopy').addEventListener('click', () => { navigator.clipboard.writeText($('pk').value).then(() => { $('pcopy').textContent = 'Kopiert ✓'; }); });
 $('copy').addEventListener('click', () => { navigator.clipboard.writeText($('k').value).then(() => { $('copy').textContent = 'Kopiert ✓'; }); });
 $('print').addEventListener('click', () => window.print());
 </script>

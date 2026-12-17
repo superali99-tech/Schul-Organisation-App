@@ -1,0 +1,102 @@
+# Xcode-Projekt für iPhone und iPad – wird mit XcodeGen erzeugt (brew install xcodegen):
+#   ./prepare-www.sh && xcodegen generate && open Schulplan.xcodeproj
+# Zwei Apps aus derselben Web-Oberfläche: „Schulplan“ (Lehrkräfte) und „Schulplan Kids“ (Schüler:innen und Eltern).
+name: Schulplan
+options:
+  bundleIdPrefix: app.schulorga
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "2.9.0"
+    CURRENT_PROJECT_VERSION: "30"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    ENABLE_BITCODE: NO
+    GENERATE_INFOPLIST_FILE: NO
+targets:
+  Schulplan:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+      - path: Schulplan/Assets.xcassets
+      - path: build/full/www
+        type: folder
+        buildPhase: resources
+    info:
+      path: build/Schulplan-Info.plist
+      properties:
+        CFBundleDisplayName: Schulplan
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIStatusBarStyle: UIStatusBarStyleDefault
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Zum Scannen von QR-Codes (Einladungen und Verbindungscodes). Es werden keine Bilder gespeichert.
+        NSMicrophoneUsageDescription: Für Sprachnachrichten im Chat und die Lautstärke-Ampel. Es wird nur aufgenommen, während du die Funktion nutzt.
+        CFBundleURLTypes:
+          - CFBundleURLName: app.schulorga.lehrer
+            CFBundleURLSchemes: [schulorga]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Schulplan-Datei
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json, public.plain-text]
+        LSSupportsOpeningDocumentsInPlace: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.schulorga.lehrer
+        PRODUCT_NAME: Schulplan
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  SchulplanKids:
+    type: application
+    platform: iOS
+    sources:
+      - path: Shared
+      - path: SchulplanKids/Assets.xcassets
+      - path: build/kids/www
+        type: folder
+        buildPhase: resources
+    info:
+      path: build/SchulplanKids-Info.plist
+      properties:
+        CFBundleDisplayName: Schulplan Kids
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIStatusBarStyle: UIStatusBarStyleDefault
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSCameraUsageDescription: Zum Scannen von QR-Codes (Einladungen und Verbindungscodes). Es werden keine Bilder gespeichert.
+        NSMicrophoneUsageDescription: Schulplan Kids nutzt das Mikrofon nicht.
+        CFBundleURLTypes:
+          - CFBundleURLName: app.schulorga.lehrer.kids
+            CFBundleURLSchemes: [schulplankids]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Klassen-Update
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.json, public.plain-text]
+        LSSupportsOpeningDocumentsInPlace: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.schulorga.lehrer.kids
+        PRODUCT_NAME: SchulplanKids
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  Schulplan:
+    build:
+      targets:
+        Schulplan: all
+    archive:
+      config: Release
+  SchulplanKids:
+    build:
+      targets:
+        SchulplanKids: all
+    archive:
+      config: Release

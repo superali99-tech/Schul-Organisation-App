@@ -62,7 +62,7 @@ const Consent = {
         <div class="cg-ic">${icon('shield-check')}</div>
         <h2>Bitte stimme zu</h2>
         <p class="text2">${intro}</p>
-        <ul class="cg-list">${LEGAL_SUMMARY.map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
         <label class="cg-check"><input type="checkbox" id="cg-terms"><span>Ich akzeptiere die <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</span></label>
         <label class="cg-check"><input type="checkbox" id="cg-priv"><span>Ich habe die <a class="lk" data-legal="privacy">Datenschutzerklärung</a> gelesen.</span></label>
         <button class="btn btn-primary btn-block btn-lg" id="cg-ok" disabled>${icon('check')}Zustimmen und weiter</button>
@@ -124,7 +124,8 @@ const Consent = {
     return `<div class="section-title">Rechtliches</div><div class="card pad0"><div class="list">
       ${setItem('file-text', 'Nutzungsbedingungen', `Fassung vom ${LEGAL_STAND}`, 'data-legal="terms"')}
       ${setItem('shield', 'Datenschutzerklärung', 'Was mit deinen Daten passiert', 'data-legal="privacy"')}
-      ${setItem('scroll-text', 'AGB für die Schullizenz', 'Nur für Schulen und Unternehmen', 'data-legal="agb"')}
+      ${typeof EDITION !== 'undefined' && EDITION === 'kids' ? '' : setItem('scroll-text', 'AGB für die Schullizenz', 'Nur für Schulen und Unternehmen', 'data-legal="agb"')}
+      ${typeof EDITION !== 'undefined' && EDITION === 'full' ? setItem('gem', 'AGB für Schulplan Pro', 'Mit Widerrufsbelehrung', 'data-legal="agbpro"') : ''}
       ${setItem('building', 'Impressum', 'Anbieter und Kontakt', 'data-legal="imprint"')}
       ${setItem('badge-check', 'Meine Zustimmungen', Consent.ok('base') ? `Zugestimmt am ${fmtD(String(Consent.get().baseAt || '').slice(0, 10))}` : 'Noch nicht zugestimmt', 'data-act="consent-status"')}
     </div></div>`;

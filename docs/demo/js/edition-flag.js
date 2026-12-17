@@ -1,2 +1,2 @@
-/* Ausgabe dieser App: Demo */
+/* Ausgabe dieser App: Schulplan Demo */
 var EDITION = 'demo';

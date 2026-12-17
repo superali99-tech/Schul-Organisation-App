@@ -6,7 +6,9 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 🖥️ **Windows:** [`release/Schulplan-Setup.exe`](release/Schulplan-Setup.exe) (Windows 10/11, 64 Bit)  
 🌐 **Web-App (ohne Installationsdatei, auch iPhone/iPad):** https://superali99-tech.github.io/Schul-Organisation-App/app/  
 🍎 **Mac:** [`Schulplan-Mac-AppleSilicon.zip`](release/Schulplan-Mac-AppleSilicon.zip) (M1/M2/M3/M4) · [`Schulplan-Mac-Intel.zip`](release/Schulplan-Mac-Intel.zip) (ältere Macs) – macOS 11 oder neuer  
-🐧 **Linux:** [`Schulplan-Linux.deb`](release/Schulplan-Linux.deb) (Ubuntu, Linux Mint, Debian) · [`Schulplan-Linux.AppImage`](release/Schulplan-Linux.AppImage) (alle anderen, 64 Bit)
+🐧 **Linux:** [`Schulplan-Linux.deb`](release/Schulplan-Linux.deb) (Ubuntu, Linux Mint, Debian) · [`Schulplan-Linux.AppImage`](release/Schulplan-Linux.AppImage) (alle anderen, 64 Bit)  
+📱 **iPhone/iPad (IPA):** selbst bauen aus [`ios/`](ios/README.md) – oder die Web-App in Safari „Zum Home-Bildschirm“  
+🧒 **Schulplan Kids (für Schüler:innen und Eltern):** [`release/Schulplan-Kids.apk`](release/Schulplan-Kids.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/kids/
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
@@ -89,6 +91,20 @@ Schulplan fragt nach Zustimmung:
 Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 
 **Vor dem ersten Verkauf** müssen in `legal.js` unter `SELLER` Name, Anschrift, E-Mail, Umsatzsteuer-Status und Aufsichtsbehörde eingetragen werden (Pflicht nach § 5 DDG). Solange etwas fehlt, zeigen die Texte „[…]“ und die Bestellung in der Demo ist gesperrt.
+
+## Schulplan Kids
+
+- **Schulplan Kids** ist die App für Schüler:innen und Eltern (eigener Name, eigene Kennung `app.schulorga.lehrer.kids`, Android, Web-App unter `docs/kids/` und iPhone über `ios/`). Kinder sehen Stundenplan, Vertretungen, Hausaufgaben, Themen, Planung, Klassenarbeiten, Termine und – nur ihre eigenen – Noten, Fehlzeiten und Rückmeldungen. Erstellen oder ändern können sie nichts.
+- **Verbinden:** In Schulplan unter *Mehr → Schulplan Kids* Freigaben je Klasse wählen, dann *Zettel drucken* (ein QR-Code je Kind) oder den Code einzeln schicken. Updates teilt die Lehrkraft als Datei (z. B. in der Klassen-Gruppe); Neues ist in Kids mit „Neu“ markiert.
+- **Entschuldigungen:** Eltern senden in Kids eine Entschuldigung (Name, Klasse, Zeitraum, Grund). Die Lehrkraft teilt sie mit Schulplan oder fügt sie ein – sie erscheint im Postfach und wird mit *Übernehmen* als entschuldigte Fehlzeit eingetragen.
+- **Ohne Server:** Klassen-Updates sind mit AES-GCM verschlüsselt und mit ECDSA signiert; jedes Kind hat einen eigenen Schlüssel für seine Noten. Updates prüft Kids über `release/version-kids.json`.
+
+## Schulplan Pro
+
+- **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die kostenlose Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“ und Premium-Farbwelten. **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
+- **Bestellen:** In der App unter *Mehr → Schulplan Pro*. Der Bestellknopf ist erst aktiv, wenn in `js/legal.js` die Anbieterdaten (`SELLER`, inkl. **Telefonnummer**) eingetragen sind – oder in `PRO_SHOP.checkoutUrl` eine Bezahlseite (z. B. Stripe-Checkout). In der iPhone-App wird der Kauf nicht angeboten (App-Store-Regeln).
+- **Pro-Schlüssel** (gelten bis zu einem Datum, Verlängerung jeden Monat): `node tools/lizenz.js pro --privat <geheime-Datei> --name "Name" --bis 2027-01-31` oder im `tools/lizenz-generator.html`.
+- **Kündigen und widerrufen:** *Verträge hier kündigen* und *Vertrag hier widerrufen* in der App und auf der Website (`docs/kuendigen.html`), jeweils mit Bestätigung samt Datum und Uhrzeit. Mit einem Zahlungsanbieter kann `PRO_SHOP.cancelUrl` auf dessen Kundenportal zeigen.
 
 ## Schulplan Demo & Schullizenz
 
@@ -193,13 +209,17 @@ Alle Team-Daten sind Ende-zu-Ende verschlüsselt (AES-256-GCM). Den Schlüssel h
 1. In `app/build.gradle` `versionCode` um 1 erhöhen und `versionName` anpassen.
 2. In `app/src/main/assets/www/js/views/update.js` einen Eintrag oben in `CHANGELOG` ergänzen (wird nach dem Update als „Neu in …“ angezeigt).
 3. `./gradlew assembleRelease` und die APK nach `release/Schulplan.apk` kopieren.
-4. In `release/version.json` `versionCode`, `versionName`, `date` und `notes` anpassen.
+4. In `release/version.json` `versionCode`, `versionName`, `date` und `notes` anpassen (ebenso `version-demo.json` und `version-kids.json` für Demo und Kids).
 5. Windows: In `desktop/package.json` `version` anpassen, `cd desktop && npm install && npm run dist`, dann `desktop/dist/Schulplan-Setup.exe` nach `release/` kopieren und in `release/version.json` den Block `desktop` anpassen.
    Mac: `npm run dist-mac`, die beiden ZIPs aus `desktop/dist/` als `Schulplan-Mac-AppleSilicon.zip` / `Schulplan-Mac-Intel.zip` nach `release/` kopieren und den Block `mac` anpassen.
    Linux: `npm run dist-linux`, `Schulplan-Linux.deb` und `Schulplan-Linux.AppImage` aus `desktop/dist/` nach `release/` kopieren und den Block `linux` anpassen.
 6. Committen und pushen – alle installierten Apps sehen die neue Version beim nächsten Öffnen bzw. per Benachrichtigung (Prüfung etwa zweimal täglich).
 
 Die App lädt `https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/version.json`. Das Repository muss dafür öffentlich sein (oder in der App unter *App-Updates → Update-Quelle* eine andere Adresse eingetragen werden). Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist.
+
+## iPhone und iPad
+
+Im Ordner [`ios/`](ios/README.md) liegt ein Xcode-Projekt (XcodeGen) für **Schulplan** und **Schulplan Kids**. Eine IPA entsteht entweder auf einem Mac mit Xcode oder ohne Mac über GitHub Actions (Workflow „iOS-Apps (IPA)“, unsigniert – installieren mit AltStore oder Sideloadly). Für den App Store braucht es ein Apple-Entwicklerkonto (99 € im Jahr). Details in `ios/README.md`.
 
 ## Website (GitHub Pages)
 

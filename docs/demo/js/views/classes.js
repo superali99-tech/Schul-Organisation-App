@@ -114,6 +114,7 @@ function classInfoTab(c) {
     { v: recs, l: 'Erfasste Stunden' },
     { v: absent, l: 'Fehlstunden ges.' },
   ]);
+  h += `<div class="team-tile kids-tile" data-nav="/kids/${c.id}"><div class="team-logo">${icon('smile')}</div><div class="sp"><b>${KIDS_NAME}</b><span>Schüler:innen dieser Klasse verbinden und Updates senden</span></div>${icon('chevron-right')}</div>`;
   // Gewichtung
   h += `<div class="card"><div class="card-h"><h3>${icon('sliders-horizontal')}Gewichtung der Noten</h3><button class="link" data-act="class-weights" data-id="${c.id}">Ändern</button></div>
     <div class="list">${S.categories.map((k) => `<div class="li"><i class="dot" style="background:${k.color}"></i><div class="li-main"><div class="li-t">${esc(k.name)}</div></div><div class="li-end b">${catWeight(k, c.id)} %${c.catWeights && c.catWeights[k.id] != null && c.catWeights[k.id] !== '' ? ' <span class="badge acc">eigene</span>' : ''}</div></div>`).join('')}</div></div>`;

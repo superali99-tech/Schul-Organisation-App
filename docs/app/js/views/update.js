@@ -1,10 +1,18 @@
 /* App-Updates: Prüfen, Herunterladen, Installieren, Neuerungen anzeigen */
 'use strict';
 
-const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/${typeof EDITION !== 'undefined' && EDITION === 'demo' ? 'version-demo.json' : 'version.json'}`];
+const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/${typeof EDITION !== 'undefined' && EDITION !== 'full' ? `version-${EDITION}.json` : 'version.json'}`];
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '2.9.0', items: [
+    'Neu: Schulplan Kids – die App für Schüler:innen und Eltern: Stundenplan, Vertretungen, Hausaufgaben, Themen, Planung, Klassenarbeiten und die eigenen Noten ansehen',
+    'In Schulplan Kids senden Eltern Entschuldigungen direkt an die Lehrkraft – mit Name und Klasse; sie landen im Postfach und lassen sich mit einem Tipp als entschuldigt eintragen',
+    'Lehrkräfte verbinden Kinder per QR-Code und teilen Updates verschlüsselt und signiert – ohne Server, du entscheidest je Klasse, was sichtbar ist',
+    'Neu: Schulplan Pro (19,99 € pro Monat, 7 Tage kostenlos testen): Schulplan KI ohne API, Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“ und Premium-Farbwelten',
+    'Abo jederzeit kündbar über „Verträge hier kündigen“, Widerruf über „Vertrag hier widerrufen“',
+    'Aktualisierte Nutzungsbedingungen und Datenschutzerklärung, neue AGB für Schulplan Pro – Schulplan bittet einmal um Zustimmung',
+  ] },
   { v: '2.8.0', items: [
     'Neu: Nutzungsbedingungen und eine überarbeitete Datenschutzerklärung – nach dem Update bittet Schulplan einmal um deine Zustimmung',
     'Zustimmung auch beim Gründen oder Beitreten im Kollegium, bei der Anmeldung im Schulleitermodus und für den KI-Modus',

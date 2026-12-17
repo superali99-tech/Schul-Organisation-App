@@ -116,6 +116,8 @@ App.def('/today', () => {
     const txt = (p.text || '').replace(/\s+/g, ' ');
     out.push(`<div class="banner lead-banner" data-act="post-open" data-id="${p.id}">${icon('megaphone')}<div><b>Mitteilung der Schulleitung${p.title ? ': ' + esc(p.title) : ''}</b><br><span class="text2">${esc(txt.slice(0, 140))}${txt.length > 140 ? ' …' : ''}</span>${p.requireAck ? '<div class="mt"><span class="badge red">Bitte lesen & bestätigen</span></div>' : ''}</div></div>`);
   });
+  const kx = typeof KidsHub !== 'undefined' && S.kidsHub ? (S.kidsHub.inbox || []).filter((x) => !x.seen) : [];
+  if (kx.length) { const x = kx[0]; const s = stu(x.sid); out.push(`<div class="banner sub-banner" data-act="kx-open" data-id="${x.id}">${icon('mail')}<div><b>${kx.length === 1 ? 'Neue Entschuldigung' : kx.length + ' neue Entschuldigungen'}</b><br><span class="text2">${esc(s ? sName(s) : x.name)} (${esc(cName(x.classId))}) · ${esc(excuseRange(x))}</span><div class="mt"><span class="badge acc">Tippen zum Ansehen</span></div></div></div>`); }
   const chatN = Team.on() ? chatUnreadTotal() : 0;
   if (chatN) out.push(`<div class="banner sub-banner" data-nav="/chat">${icon('message-circle')}<div><b>${plural(chatN, 'neue Chat-Nachricht', 'neue Chat-Nachrichten')}</b><br><span class="text2">Tippe hier, um den Chat zu öffnen.</span></div></div>`);
   const subN = Team.on() ? SubNotice.pending() : [];

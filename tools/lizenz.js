@@ -5,7 +5,11 @@
      node tools/lizenz.js neu --privat schulplan-lizenz-PRIVAT.json --schule "Astrid-Lindgren-Schule" --ort "Musterstadt"
      (optional: --nr SP-2026-0001  --datum 2026-12-17)
 
-   Schlüssel prüfen:
+   Pro-Schlüssel für das Abo Schulplan Pro erzeugen (nach jedem Zahlungseingang, gilt bis zum Ende des bezahlten Zeitraums):
+     node tools/lizenz.js pro --privat schulplan-lizenz-PRIVAT.json --name "Anna Muster" --bis 2027-01-31
+     (optional: --nr SPP-2026-0001)
+
+   Schlüssel prüfen (Schullizenz SPL1-… oder Pro SPP1-…):
      node tools/lizenz.js pruefen SPL1-...
 
    Neues Schlüsselpaar (nur falls der geheime Schlüssel verloren ging – alte Lizenzschlüssel werden dann ungültig,
@@ -47,8 +51,26 @@ async function create() {
   console.log('✓ Geprüft: Die App wird diesen Schlüssel annehmen.');
 }
 
+async function createPro() {
+  const file = arg('privat');
+  const name = arg('name').trim();
+  const until = arg('bis').trim();
+  if (!file || !name || !/^\d{4}-\d{2}-\d{2}$/.test(until)) throw new Error('Bitte --privat <Datei>, --name "Vor- und Nachname" und --bis JJJJ-MM-TT angeben');
+  const jwk = JSON.parse(fs.readFileSync(file, 'utf8')).privat;
+  const key = await subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const date = new Date().toISOString().slice(0, 10);
+  const nr = arg('nr') || `SPP-${date.slice(0, 4)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+  const payload = { v: 1, t: 'pro', n: name, no: nr, u: until, d: date };
+  const data = b64u(Buffer.from(JSON.stringify(payload), 'utf8'));
+  const sig = await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(data, 'utf8'));
+  const lic = `SPP1-${data}.${b64u(sig)}`;
+  console.log(`\nPro-Schlüssel für ${name} · Nr. ${nr} · gültig bis ${until}:\n\n${lic}\n`);
+  if (!(await verify(lic))) throw new Error('Der Schlüssel passt nicht zum öffentlichen Schlüssel der App – falsche Datei?');
+  console.log('✓ Geprüft: Die App wird diesen Schlüssel annehmen.');
+}
+
 async function verify(lic) {
-  const m = /^SPL1-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(lic || '').replace(/\s+/g, ''));
+  const m = /^SP[LP]1-([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(String(lic || '').replace(/\s+/g, ''));
   if (!m) return null;
   const pub = await subtle.importKey('jwk', publicKeyFromApp(), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
   const ok = await subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, fromB64u(m[2]), Buffer.from(m[1], 'utf8'));
@@ -70,6 +92,7 @@ async function keypair() {
 (async () => {
   const cmd = process.argv[2];
   if (cmd === 'neu') await create();
+  else if (cmd === 'pro') await createPro();
   else if (cmd === 'pruefen') { const p = await verify(process.argv[3]); console.log(p ? '✓ Gültig: ' + JSON.stringify(p) : '✗ Ungültig'); process.exitCode = p ? 0 : 1; }
   else if (cmd === 'schluesselpaar') await keypair();
   else console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]);

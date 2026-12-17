@@ -1,0 +1,359 @@
+/* Rechtstexte von Schulplan – eine Quelle für App und Website:
+   Nutzungsbedingungen, Datenschutzerklärung, AGB für die Schullizenz, AGB für Schulplan Pro, Impressum.
+   Die Website liest diese Datei beim Bauen (module.exports am Ende). */
+'use strict';
+
+// Fassung der Texte. Bei jeder inhaltlichen Änderung neues Datum eintragen –
+// dann bittet die App alle Nutzer:innen beim nächsten Start erneut um Zustimmung.
+var LEGAL_VERSION = '2026-12-17.2';
+var LEGAL_STAND = '17. Dezember 2026';
+
+// ------------------------------------------------------------------------------------------
+// ANGABEN DES ANBIETERS – vor dem Verkauf der Schullizenz vollständig ausfüllen.
+// Pflicht nach § 5 DDG: Name, ladungsfähige Anschrift (kein Postfach) und E-Mail-Adresse.
+// Eine eigene E-Mail-Adresse nur für Schulplan und eine Impressums-Anschrift (Dienstleister)
+// sind erlaubt. Solange etwas fehlt, zeigen App und Website „[…]“ und Bestellungen sind gesperrt.
+// ------------------------------------------------------------------------------------------
+var SELLER = {
+  name: '',          // Vor- und Nachname bzw. Firma (z. B. „Max Mustermann – Schulplan“)
+  street: '',        // Straße und Hausnummer
+  city: '',          // Postleitzahl und Ort
+  country: 'Deutschland',
+  email: '',         // E-Mail-Adresse für Kontakt und Bestellungen (Pflicht)
+  phone: '',         // Telefon – Pflicht für den Verkauf von Schulplan Pro an Verbraucher (Art. 246a § 1 EGBGB), sonst freiwillig
+  vatId: '',         // Umsatzsteuer-Identifikationsnummer, falls vorhanden
+  vatMode: '',       // 'kleinunternehmer' (§ 19 UStG) oder 'regelbesteuert' (19 % USt.)
+  authority: '',     // Datenschutz-Aufsichtsbehörde am Wohn-/Geschäftssitz (z. B. „Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen“)
+};
+// Schullizenz: Preis und Zahlungsziel
+var SHOP = { price: 300, payDays: 14, deliveryDays: 5, supportMonths: 12 };
+// Schulplan Pro: Monats-Abo für Lehrkräfte (auch Verbraucher). Preis inkl. USt.
+// checkoutUrl: optional – Bestellseite eines Zahlungsanbieters (z. B. Stripe Payment Link für das Abo).
+// cancelUrl:   optional – Kundenportal des Zahlungsanbieters (Kündigung mit sofortiger Bestätigung).
+var PRO_SHOP = { name: 'Schulplan Pro', price: 19.99, period: 'Monat', trialDays: 7, payDays: 14, keyDevices: 5, checkoutUrl: '', cancelUrl: '' };
+
+var GITHUB_REPO = 'https://github.com/superali99-tech/Schul-Organisation-App';
+
+function lgEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function lgPh(v, label) { return v ? lgEsc(v) : `<span class="ph">[${label}]</span>`; }
+function sellerReady() { return !!(SELLER.name && SELLER.street && SELLER.city && SELLER.email && (SELLER.vatMode === 'kleinunternehmer' || SELLER.vatMode === 'regelbesteuert')); }
+function sellerAddress() {
+  return `${lgPh(SELLER.name, 'Name des Anbieters')}<br>${lgPh(SELLER.street, 'Straße und Hausnummer')}<br>${lgPh(SELLER.city, 'PLZ und Ort')}<br>${lgEsc(SELLER.country)}`;
+}
+function sellerMail() { return SELLER.email ? `<a href="mailto:${lgEsc(SELLER.email)}">${lgEsc(SELLER.email)}</a>` : lgPh('', 'E-Mail-Adresse'); }
+function priceText() { return `${SHOP.price} €`; }
+function proReady() { return sellerReady() && !!SELLER.phone; }
+function proPriceLegal() { return `${PRO_SHOP.price.toFixed(2).replace('.', ',')} € pro ${PRO_SHOP.period}`; }
+function vatText(price = SHOP.price) {
+  if (SELLER.vatMode === 'kleinunternehmer') return 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.';
+  if (SELLER.vatMode === 'regelbesteuert') return `Der Preis enthält 19 % Umsatzsteuer (${(price - price / 1.19).toFixed(2).replace('.', ',')} €).`;
+  return lgPh('', 'Hinweis zur Umsatzsteuer – vor dem Verkaufsstart ergänzen');
+}
+
+/** Alle Texte. ctx = 'app' (Links innerhalb der App) oder 'web' (Links zwischen den Seiten der Website). */
+function legalDocs(ctx) {
+  const web = { terms: 'nutzungsbedingungen.html', privacy: 'datenschutz.html', agb: 'agb.html', agbpro: 'agb-pro.html', imprint: 'impressum.html', licenses: 'lizenz.html' };
+  const L = (doc, text, hash) => (ctx === 'web'
+    ? `<a href="${web[doc]}${hash ? '#' + hash : ''}">${text}</a>`
+    : `<a class="lk" data-legal="${doc}">${text}</a>`);
+  const X = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  const draft = sellerReady() ? '' : '<div class="legal-draft"><b>Entwurf:</b> Die Angaben des Anbieters in eckigen Klammern werden vor dem Verkaufsstart der Schullizenz ergänzt.</div>';
+  const GH_PRIVACY = 'https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement';
+
+  // =========================================================================================
+  const terms = {
+    title: 'Nutzungsbedingungen',
+    lead: `Die Regeln für die Nutzung von Schulplan. Stand: ${LEGAL_STAND}.`,
+    sections: [
+      ['geltung', '1. Geltungsbereich und Anbieter', `${draft}
+        <p>Diese Nutzungsbedingungen gelten für die App <b>Schulplan</b> (Android, Windows, macOS, Linux und Web-App), für die Demo-Version <b>Schulplan Demo</b>, für die App <b>Schulplan Kids</b> für Schüler:innen und Eltern und für die Website von Schulplan. Anbieter ist:</p>
+        <p>${sellerAddress()}<br>E-Mail: ${sellerMail()}</p>
+        <p>Für den Kauf einer Schullizenz gelten zusätzlich die ${L('agb', 'AGB für die Schullizenz')}, für das Abo Schulplan Pro die ${L('agbpro', 'AGB für Schulplan Pro')}. Wie mit Daten umgegangen wird, steht in der ${L('privacy', 'Datenschutzerklärung')}.</p>
+        <p>Mit dem Antippen von „Zustimmen“ in der App erklärst du dich mit diesen Bedingungen einverstanden. Ohne Zustimmung kann die App nicht genutzt werden. Deine bereits eingegebenen Daten bleiben in diesem Fall auf deinem Gerät; du kannst sie jederzeit exportieren.</p>`],
+      ['leistung', '2. Was Schulplan ist', `
+        <ul>
+          <li><b>Standardversion:</b> kostenlos, ohne Konto, ohne Werbung. Alle Daten werden auf deinem Gerät gespeichert.</li>
+          <li><b>Demo-Version:</b> kostenlos zum Ausprobieren, mit eingeschränkten Funktionen. Sie lässt sich mit dem Lizenzschlüssel einer Schullizenz vollständig freischalten.</li>
+          <li><b>Schullizenz:</b> kostenpflichtig, nur für Schulen, Schulträger, Fördervereine und Unternehmen – nicht für Verbraucher. Einzelheiten in den ${L('agb', 'AGB')}.</li>
+          <li><b>Schulplan Pro:</b> kostenpflichtiges Monats-Abo (${proPriceLegal()}) mit zusätzlichen Funktionen für Lehrkräfte. Du kannst es vorher ${PRO_SHOP.trialDays} Tage kostenlos testen; die Testphase endet von selbst. Einzelheiten, Widerrufsbelehrung und Kündigung stehen in den ${L('agbpro', 'AGB für Schulplan Pro')}.</li>
+          <li><b>Schulplan Kids:</b> kostenlose App für Schüler:innen und Eltern. Sie zeigt nur, was Lehrkräfte ausdrücklich freigeben, und kann Entschuldigungen an Lehrkräfte schicken. In Schulplan Kids kann man nichts anlegen oder ändern, was bei der Lehrkraft gespeichert ist.</li>
+        </ul>
+        <p>Schulplan ist ein Werkzeug zur persönlichen Unterrichtsorganisation. Es ersetzt keine Systeme, deren Nutzung deine Schule oder dein Dienstherr vorschreibt (z. B. ein amtliches Klassenbuch oder die Schulverwaltung). Ein Anspruch auf bestimmte Funktionen, ständige Verfügbarkeit, Support oder Updates besteht bei der kostenlosen Nutzung nicht.</p>
+        <p>Der <b>KI-Modus</b> des Assistenten funktioniert nur mit einem eigenen API-Schlüssel bei Anthropic. Dafür schließt du einen eigenen Vertrag mit Anthropic und trägst die Kosten selbst. Die <b>Schulplan KI</b> von Schulplan Pro arbeitet dagegen ohne API und ohne Internet direkt auf deinem Gerät.</p>
+        <p>Antworten des Assistenten und der Schulplan KI werden automatisch erzeugt und können falsch sein. Prüfe wichtige Ergebnisse selbst.</p>`],
+      ['lizenz', '3. Nutzungsrecht', `
+        <p>Du erhältst das einfache, nicht übertragbare und unentgeltliche Recht, Schulplan auf eigenen und dienstlichen Geräten zu installieren und für schulische Zwecke zu nutzen – auch an der ganzen Schule. Für die Funktionen von Schulplan Pro gelten zusätzlich die ${L('agbpro', 'AGB für Schulplan Pro')}.</p>
+        <p><b>Erlaubt</b> ist außerdem, die unveränderten Installationsdateien kostenlos an Kolleg:innen und andere Schulen weiterzugeben sowie den öffentlich einsehbaren Quellcode zu lesen und für eigene Zwecke anzupassen.</p>
+        <p><b>Nicht erlaubt</b> ist es,</p>
+        <ul>
+          <li>Schulplan oder Teile davon zu verkaufen oder gegen Entgelt anzubieten,</li>
+          <li>veränderte Versionen unter dem Namen „Schulplan“ oder mit dem Schulplan-Symbol zu verbreiten,</li>
+          <li>Urheber- und Lizenzhinweise zu entfernen – auch die der verwendeten Software,</li>
+          <li>Lizenz- oder Pro-Schlüssel an andere weiterzugeben oder die Prüfung der Schlüssel, die Testphase oder andere Freischaltungen zu umgehen.</li>
+        </ul>
+        <p>In Schulplan steckt Software anderer Projekte; für sie gelten deren ${L('licenses', 'Lizenzen')}.</p>`],
+      ['pflichten', '4. Deine Pflichten – vor allem bei Schülerdaten', `
+        <p>Für die Daten, die du in Schulplan einträgst, bist du bzw. deine Schule datenschutzrechtlich verantwortlich. Der Anbieter hat keinen Zugriff auf diese Daten. Du verpflichtest dich,</p>
+        <ul>
+          <li>vor der Verarbeitung von Schülerdaten auf privaten Geräten die Erlaubnis deiner Schulleitung einzuholen, soweit dein Bundesland oder deine Schule das verlangt,</li>
+          <li>nur Daten zu erfassen, die du für Unterricht und Bewertung brauchst, und sie nach Ablauf der Aufbewahrungsfristen zu löschen,</li>
+          <li>dein Gerät mit Bildschirmsperre und die App mit der PIN-Sperre zu schützen und exportierte Sicherungen sicher aufzubewahren,</li>
+          <li>keine Daten von Personen zu erfassen, für die du dienstlich nicht zuständig bist,</li>
+          <li>im Kollegium nur Angehörige deiner Schule einzuladen, am Schwarzen Brett keine Schülerdaten zu veröffentlichen und respektvoll zu schreiben,</li>
+          <li>im KI-Modus Schülerdaten nur zu übermitteln, wenn deine Schule das erlaubt, und keine besonderen Kategorien personenbezogener Daten (z. B. Gesundheitsdaten) zu übermitteln,</li>
+          <li>in Schulplan Kids nur Inhalte freizugeben, die du nach den Vorgaben deiner Schule an Schüler:innen und Eltern weitergeben darfst, jedem Kind nur seinen eigenen Verbindungscode zu geben und einen Code sofort zu erneuern, wenn er in falsche Hände geraten ist,</li>
+          <li>den Schulleitermodus nur zu nutzen, wenn du zur Schulleitung gehörst oder von ihr beauftragt bist, und das voreingestellte Passwort sofort zu ändern.</li>
+        </ul>
+        <p>Rechtswidrige Inhalte und jede Nutzung, die gegen Gesetze oder Vorgaben deiner Schule verstößt, sind untersagt.</p>`],
+      ['kids', '5. Schulplan Kids', `
+        <p>Schulplan Kids ist für Schüler:innen und ihre Eltern. <b>Kinder unter 16 Jahren nutzen die App nur mit Erlaubnis ihrer Eltern</b>, am besten gemeinsam mit ihnen.</p>
+        <ul>
+          <li>Schulplan Kids zeigt nur, was deine Lehrkräfte freigeben. Verbindlich sind immer die Angaben der Schule, zum Beispiel Zeugnis, Vertretungsplan oder Aushang.</li>
+          <li>Deinen Verbindungscode bekommst nur du. Gib ihn nicht weiter – mit ihm kann man deine Noten sehen. Ist er in falsche Hände geraten, bitte deine Lehrkraft um einen neuen.</li>
+          <li>Entschuldigungen dürfen nur Erziehungsberechtigte oder volljährige Schüler:innen schicken, und nur mit wahren Angaben.</li>
+          <li>Eine Entschuldigung über Schulplan Kids ersetzt nicht die Regeln deiner Schule. Verlangt die Schule eine unterschriebene Entschuldigung oder ein ärztliches Attest, gilt das weiterhin.</li>
+        </ul>`],
+      ['sicherung', '6. Datensicherung', `<p>Schulplan speichert alle Daten lokal auf deinem Gerät. Für regelmäßige Sicherungen bist du selbst verantwortlich (<i>Einstellungen → Datensicherung</i>). Beim Löschen der App oder der Browserdaten können Daten ohne Sicherung verloren gehen.</p>`],
+      ['aenderungen-app', '7. Updates und Änderungen der App', `<p>Neue Versionen werden über die Update-Funktion angeboten. Funktionen können geändert, ergänzt oder eingestellt werden. Für die Schullizenz und für Schulplan Pro gelten die Zusagen in den jeweiligen AGB.</p>`],
+      ['haftung', '8. Gewährleistung und Haftung', `
+        <p>Schulplan wird für die kostenlose Nutzung so bereitgestellt, wie es ist. Trotz sorgfältiger Entwicklung können Fehler auftreten, etwa bei Durchschnitten oder Notenschlüsseln. Prüfe wichtige Ergebnisse – insbesondere Zeugnisnoten – selbst.</p>
+        <p>Bei der unentgeltlichen Nutzung haftet der Anbieter nur für Vorsatz und grobe Fahrlässigkeit sowie für arglistig verschwiegene Mängel. Unberührt bleibt die Haftung nach zwingenden gesetzlichen Vorschriften, insbesondere nach dem Produkthaftungsgesetz und für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit. Für die Schullizenz und für Schulplan Pro gelten die Haftungsregeln der jeweiligen AGB (${L('agb', 'Schullizenz')}, ${L('agbpro', 'Schulplan Pro')}).</p>`],
+      ['bedingungen', '9. Änderungen dieser Bedingungen', `<p>Diese Bedingungen können geändert werden, etwa wenn neue Funktionen hinzukommen oder sich die Rechtslage ändert. Die App zeigt geänderte Bedingungen beim nächsten Start an und bittet erneut um Zustimmung. Stimmst du nicht zu, kannst du die App nicht weiter nutzen; deine Daten kannst du vorher exportieren.</p>`],
+      ['schluss', '10. Schlussbestimmungen', `<p>Es gilt das Recht der Bundesrepublik Deutschland. Bist du Verbraucher:in, gilt diese Rechtswahl nur, soweit dir dadurch nicht der Schutz zwingender Vorschriften des Staates entzogen wird, in dem du deinen gewöhnlichen Aufenthalt hast. Fragen richtest du an ${sellerMail()}.</p>`],
+    ],
+  };
+
+  // =========================================================================================
+  const privacy = {
+    title: 'Datenschutzerklärung',
+    lead: `Wie Schulplan, Schulplan Demo, Schulplan Kids, Schulplan Pro, die Schullizenz und die Website mit personenbezogenen Daten umgehen. Stand: ${LEGAL_STAND}.`,
+    sections: [
+      ['kurz', 'Kurz gesagt', `
+        <ul class="checklist">
+          <li>Alles, was du in Schulplan einträgst, bleibt <b>auf deinem Gerät</b>. Der Anbieter erhält diese Daten nicht.</li>
+          <li><b>Kein Konto</b>, <b>keine Werbung</b>, <b>kein Tracking</b>, keine Analyse- oder Absturzberichte.</li>
+          <li>Die App prüft über GitHub, ob es Updates gibt. Den <b>KI-Modus</b> und <b>Videoanrufe</b> nutzt du nur, wenn du sie selbst einschaltest bzw. startest.</li>
+          <li>Im Kollegium und mit <b>Schulplan Kids</b> geteilte Daten sind <b>Ende-zu-Ende verschlüsselt</b>. Es gibt keinen Server – der Anbieter sieht nichts davon.</li>
+          <li>Die <b>Schulplan KI</b> von Schulplan Pro arbeitet ohne Internet. Die Testphase braucht keine Daten; erst beim Abo verarbeitet der Anbieter Bestell- und Zahlungsdaten.</li>
+          <li>Bestellt eine Schule die Schullizenz, verarbeitet der Anbieter die Bestelldaten, um Rechnung und Lizenzschlüssel zu schicken.</li>
+          <li>Die Website setzt <b>keine Cookies</b> und lädt nichts von Drittanbietern.</li>
+        </ul>`],
+      ['verantwortlich', '1. Verantwortlicher', `${draft}
+        <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) für die Website, für Bestellungen der Schullizenz und für Anfragen an den Anbieter ist:</p>
+        <p>${sellerAddress()}<br>E-Mail: ${sellerMail()}</p>
+        <p>Ein Datenschutzbeauftragter ist nicht benannt, weil dafür keine gesetzliche Pflicht besteht.</p>
+        <p><b>Wichtig:</b> Für die Daten, die du in der App verarbeitest (z. B. über Schüler:innen), bist du bzw. deine Schule verantwortlich – nicht der Anbieter. Der Anbieter hat darauf keinen Zugriff; ein Vertrag zur Auftragsverarbeitung (Art. 28 DSGVO) ist deshalb nicht nötig.</p>`],
+      ['app', '2. Daten in der App', `
+        <p>In Schulplan verwaltest du zum Beispiel deinen Namen, deine Schule, Klassen, Stundenplan, Termine, Aufgaben und Notizen sowie Daten zu Schüler:innen (Namen, Geburtstage, Kontaktdaten der Erziehungsberechtigten, Merkmale, Noten, Fehlzeiten, Beobachtungen, Gesprächsnotizen).</p>
+        <p>Diese Daten werden <b>ausschließlich lokal</b> im geschützten Speicher der App bzw. des Browsers gespeichert und nicht an den Anbieter übertragen. Sie verlassen dein Gerät nur, wenn du es selbst auslöst: beim Export einer Sicherung, als CSV- oder Kalenderdatei, beim Drucken, beim Teilen, im Kollegium oder im KI-Modus.</p>
+        <p>Auch deine <b>Zustimmungen</b> (zu den Nutzungsbedingungen, für das Kollegium, den Schulleitermodus und den KI-Modus – jeweils mit Fassung und Datum) speichert die App nur auf deinem Gerät.</p>`],
+      ['updates', '3. Update-Prüfung über GitHub', `
+        <p>Die App ruft beim Start, nach längeren Pausen und etwa zweimal täglich eine kleine Versionsdatei ab und lädt auf deinen Wunsch eine neue Version herunter. Die Dateien liegen bei <b>GitHub, Inc.</b> (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA) unter raw.githubusercontent.com.</p>
+        <p>Dabei werden technisch notwendige Verbindungsdaten an GitHub übermittelt: deine IP-Adresse, Datum und Uhrzeit, die abgerufene Datei und eine Kennung des Programms. Daten aus der App werden <b>nicht</b> übertragen. Rechtsgrundlage ist das berechtigte Interesse, dir eine sichere und aktuelle App bereitzustellen (Art. 6 Abs. 1 lit. f DSGVO). GitHub verarbeitet Daten auch in den USA und gibt an, nach dem EU-US Data Privacy Framework zertifiziert zu sein. Mehr in der ${X(GH_PRIVACY, 'Datenschutzerklärung von GitHub')}.</p>`],
+      ['kollegium', '4. Kollegium', `
+        <p>Gründest du ein Schulteam oder trittst du einem bei, teilst du mit den Mitgliedern dieses Teams: dein Profil (Name, Anrede, Kürzel, Funktion, Fächer und – falls angegeben – dienstliche E-Mail und Telefon), Beiträge am Schwarzen Brett, gemeinsame Termine, Vertretungen, Abwesenheitsmeldungen, Lesebestätigungen, Umfragen und Stimmen, Aufträge und Rückmeldungen, Raumbuchungen, den Aufsichtsplan, Schulvorgaben, Klassenlisten, die du bewusst teilst, sowie Chat-Nachrichten und Storys. Noten, Fehlzeiten, Beobachtungen, Notizen und dein Klassenbuch werden <b>nicht</b> geteilt.</p>
+        <p>Alle Team-Daten sind mit AES-256-GCM verschlüsselt; Chat-Nachrichten zusätzlich je Empfänger. Den Schlüssel erhalten nur eingeladene Personen. Die verschlüsselten Dateien überträgst du über Wege, die du selbst wählst (z. B. Messenger, E-Mail oder einen Cloud-Ordner); diese Dienste können die Inhalte nicht lesen. Nachrichten werden nach 30 Tagen, Storys nach 24 Stunden gelöscht.</p>
+        <p>Rechtsgrundlage für die Weitergabe deiner eigenen Angaben ist deine Einwilligung beim Gründen bzw. Beitreten (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit widerrufen, indem du das Team verlässt; bereits verteilte Daten bleiben bei den anderen Mitgliedern, bis sie dort gelöscht werden.</p>`],
+      ['kidsteilen', '5. Schulplan Kids – Teilen mit Schüler:innen', `
+        <p>Lehrkräfte können ausgewählte Inhalte einer Klasse mit der App <b>Schulplan Kids</b> teilen. Was geteilt wird, legst du je Klasse fest. Möglich sind Stundenplan und Vertretungen, Hausaufgaben, Unterrichtsthemen und -inhalte, Unterrichtseinheiten, Prüfungen und Termine (für alle Kinder der Klasse) sowie Noten, Notendurchschnitt, Fehlzeiten und Beobachtungen (jeweils nur für das einzelne Kind). Notizen, Gesprächsnotizen, Merkmale, Kontaktdaten und Daten anderer Kinder werden nie geteilt.</p>
+        <p>Jedes Kind bekommt einen eigenen Verbindungscode (QR-Code) mit seinem Namen, der Klasse, deinem Namen, der Schule und den Schlüsseln. Updates verschickst du als verschlüsselte und digital signierte Datei (AES-256-GCM) auf einem Weg, den du wählst – etwa Messenger, E-Mail oder Lernplattform. Die Inhalte der Klasse kann jedes Kind der Klasse entschlüsseln, persönliche Inhalte nur das jeweilige Kind. Der Anbieter und die Übertragungsdienste können die Inhalte nicht lesen.</p>
+        <p><b>Verantwortlich</b> für diese Weitergabe ist deine Schule bzw. du. Ob und welche Noten, Fehlzeiten und Beobachtungen Schüler:innen und Eltern erhalten dürfen, regeln das Schulrecht deines Landes und die Vorgaben deiner Schule (Art. 6 Abs. 1 lit. c bzw. e DSGVO). Kläre das vorher mit deiner Schulleitung.</p>
+        <p><b>Entschuldigungen</b> aus Schulplan Kids enthalten den Namen des Kindes, die Klasse, den Zeitraum, freiwillig einen Grund (z. B. „Krankheit“) und eine Nachricht sowie den Namen des Elternteils. Sie sind verschlüsselt, nur du kannst sie öffnen, und sie werden nur in deiner App gespeichert. Übernimmst du eine Entschuldigung, trägt die App die Fehlzeit als entschuldigt ein. Lösche Entschuldigungen, sobald du sie nicht mehr brauchst.</p>`],
+      ['ki', '6. KI-Modus des Assistenten', `
+        <p>Standardmäßig arbeitet der Assistent offline und überträgt nichts. Schaltest du den <b>KI-Modus</b> ein, hinterlegst einen eigenen API-Schlüssel und willigst ausdrücklich ein, sendet die App deine Fragen direkt von deinem Gerät an die Claude-API von <b>Anthropic</b> (Anthropic, PBC, San Francisco, USA; mit welchem Anthropic-Unternehmen du den API-Vertrag schließt, steht in deinem Vertrag). Übertragen werden: deine Frage, dein Name, deine Schule, Datum und Uhrzeit sowie die Einträge, die der Assistent zur Antwort nachschlägt (z. B. Termine, Aufgaben, Hausaufgaben, Notizen, Stundenplan). Namen und Geburtstage von Schüler:innen nur, wenn du „Schülerdaten freigeben“ einschaltest. Noten, Fehlzeiten und Beobachtungen werden nie übertragen.</p>
+        <p>Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO); die Übermittlung in die USA stützt sich auf deine ausdrückliche Einwilligung (Art. 49 Abs. 1 lit. a DSGVO) und die Bedingungen deines API-Vertrags mit Anthropic. Dabei besteht das Risiko, dass US-Behörden auf Daten zugreifen und dir nicht dieselben Rechtsbehelfe wie in der EU zustehen. Du kannst die Einwilligung jederzeit widerrufen, indem du den KI-Modus ausschaltest. Der API-Schlüssel bleibt nur auf deinem Gerät. Der Anbieter von Schulplan erhält keine dieser Daten.</p>
+        <p>Die <b>Schulplan KI</b> von Schulplan Pro ist davon unabhängig: Sie arbeitet ohne API und ohne Internet und überträgt nichts.</p>`],
+      ['video', '7. Videoanrufe', `<p>Startest du im Chat einen Videoanruf, öffnet die App einen Link zu einem Videoraum im Browser. Voreingestellt ist der öffentliche Server <b>meet.jit.si</b> (betrieben von 8x8, Inc., USA); du kannst einen anderen Server eintragen. Für den Anruf gelten die Datenschutzbestimmungen des jeweiligen Betreibers. „Anrufen“ öffnet die Telefon-App deines Geräts.</p>`],
+      ['demo', '8. Demo-Version und Lizenzschlüssel', `<p>Die Demo-Version verarbeitet Daten wie die Standardversion – nur lokal. Gibst du einen Lizenzschlüssel ein, prüft die App ihn <b>ohne Internetverbindung</b> anhand einer digitalen Signatur. Der Schlüssel enthält den Namen der Schule, eine Lizenznummer und das Ausstellungsdatum und wird nur auf deinem Gerät gespeichert.</p>`],
+      ['bestellung', '9. Bestellung der Schullizenz', `
+        <p>Bestellt eine Schule die Schullizenz, schickt sie dem Anbieter eine E-Mail (die App bereitet sie im E-Mail-Programm vor). Dabei verarbeitet der Anbieter: Name und Rechnungsanschrift der Schule bzw. des Schulträgers, Name der Ansprechperson, dienstliche E-Mail-Adresse, freiwillig Telefonnummer und Bestellzeichen, sowie den Zahlungseingang.</p>
+        <p><b>Zwecke:</b> Bearbeitung der Bestellung, Rechnung, Zusendung des Lizenzschlüssels und Support. <b>Rechtsgrundlagen:</b> Vertrag bzw. vorvertragliche Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO) und gesetzliche Aufbewahrungspflichten (Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit § 147 AO und § 14b UStG). Ist die Bestellperson nicht selbst Vertragspartner, stützt sich die Verarbeitung ihrer Kontaktdaten auf das berechtigte Interesse an der Vertragsabwicklung (Art. 6 Abs. 1 lit. f DSGVO).</p>
+        <p><b>Empfänger:</b> das Kreditinstitut des Anbieters (Zahlungseingang), gegebenenfalls Steuerberatung und Finanzbehörden sowie der E-Mail-Anbieter des Anbieters als Auftragsverarbeiter.</p>
+        <p><b>Speicherdauer:</b> Rechnungen und Buchungsbelege 8 Jahre, sonstige geschäftliche Korrespondenz 6 Jahre, jeweils ab Ende des Kalenderjahres; übrige Daten werden gelöscht, sobald sie für die Vertragsabwicklung und Gewährleistung nicht mehr nötig sind. Ohne diese Angaben kann keine Lizenz verkauft werden.</p>`],
+      ['pro', '10. Schulplan Pro', `
+        <p><b>Testphase:</b> Die ${PRO_SHOP.trialDays}-tägige Testphase startet und endet nur auf deinem Gerät. Dabei werden keine Daten an den Anbieter übertragen und keine Zahlungsdaten abgefragt.</p>
+        <p><b>Abo:</b> Schließt du das Abo ab, verarbeitet der Anbieter deinen Namen, deine E-Mail-Adresse, deine Rechnungsanschrift, Bestell- und Zahlungsdaten (Rechnungen, Zahlungseingang) sowie deine Erklärungen mit Datum und Uhrzeit – etwa die Zustimmung zum sofortigen Beginn, eine Kündigung oder einen Widerruf.</p>
+        <p><b>Zwecke:</b> Vertragsschluss und -abwicklung, Rechnung, Zusendung des Pro-Schlüssels, Bearbeitung von Kündigung und Widerruf, Support. <b>Rechtsgrundlagen:</b> Vertrag (Art. 6 Abs. 1 lit. b DSGVO) und gesetzliche Aufbewahrungspflichten (Art. 6 Abs. 1 lit. c DSGVO in Verbindung mit § 147 AO und § 14b UStG).</p>
+        <p><b>Empfänger:</b> das Kreditinstitut des Anbieters, gegebenenfalls ein Zahlungsdienstleister, über den du bezahlst (dafür gelten zusätzlich dessen Datenschutzhinweise), Steuerberatung und Finanzbehörden sowie der E-Mail-Anbieter des Anbieters als Auftragsverarbeiter.</p>
+        <p><b>Speicherdauer:</b> Rechnungen und Buchungsbelege 8 Jahre, Geschäftsbriefe 6 Jahre, jeweils ab Ende des Kalenderjahres; übrige Daten bis zum Ende des Vertrags und der Gewährleistung.</p>
+        <p><b>Pro-Schlüssel:</b> Er enthält deinen Namen, eine Nummer und das Ablaufdatum und wird ohne Internetverbindung anhand einer digitalen Signatur geprüft.</p>
+        <p><b>Schulplan KI:</b> Sie arbeitet vollständig auf deinem Gerät. Wenn du ihr zeigst, was du gemeint hast, lernt sie daraus; diese Beispiele bleiben in der App.</p>`],
+      ['kidsapp', '11. Schulplan Kids – die App für Schüler:innen und Eltern', `
+        <p><b>Für Kinder in einfachen Worten:</b> Schulplan Kids speichert alles nur auf deinem Handy oder Tablet. Deine Noten und Pläne kommen verschlüsselt von deinen Lehrkräften. Niemand sonst kann sie lesen – auch wir nicht. Wenn du jünger als 16 bist, nutze die App zusammen mit deinen Eltern.</p>
+        <p>Schulplan Kids verarbeitet den Vornamen, den du eingibst, die Verbindungen zu deinen Lehrkräften (Name des Kindes, Klasse, Name der Lehrkraft, Schule, Schlüssel), die Inhalte, die deine Lehrkräfte freigeben, gesendete Entschuldigungen und deine Einstellungen. Alles wird <b>nur auf dem Gerät</b> gespeichert; der Anbieter erhält nichts davon. Für die Update-Prüfung gilt Abschnitt 3.</p>
+        <p>Updates bekommst du als Datei oder Code von deiner Lehrkraft. Entschuldigungen verschickst du selbst über einen Weg, den du auswählst, etwa Messenger oder E-Mail. Für diese Dienste gelten deren Datenschutzbestimmungen. Den verschlüsselten Teil können sie nicht lesen, den Begleittext mit Name, Klasse und Zeitraum aber schon.</p>
+        <p>Kinder unter 16 Jahren nutzen Schulplan Kids mit Einwilligung ihrer Eltern. Unter <i>Mehr</i> kannst du einzelne Verbindungen oder alle Daten löschen; beim Deinstallieren werden alle Daten gelöscht.</p>`],
+      ['kontakt', '12. Kontakt per E-Mail', `<p>Schreibst du dem Anbieter, werden deine E-Mail-Adresse, dein Name und der Inhalt der Nachricht verarbeitet, um die Anfrage zu beantworten (Art. 6 Abs. 1 lit. b bzw. f DSGVO). Die Daten werden gelöscht, wenn die Anfrage erledigt ist und keine Aufbewahrungspflicht besteht.</p>`],
+      ['website', '13. Website und Web-App', `
+        <p>Die Website und die Web-App werden über <b>GitHub Pages</b> (GitHub, Inc.) ausgeliefert. Beim Aufruf verarbeitet GitHub technisch notwendige Daten – insbesondere IP-Adresse, Datum und Uhrzeit, die aufgerufene Seite und Browserangaben –, um die Seite auszuliefern und vor Angriffen zu schützen (Art. 6 Abs. 1 lit. f DSGVO). Siehe ${X(GH_PRIVACY, 'Datenschutzerklärung von GitHub')}.</p>
+        <p>Die Website setzt keine Cookies und nutzt keine Analyse- oder Werbedienste; Schriften und Bilder liegen auf der Website selbst. Ein kleines Skript erkennt im Browser dein Betriebssystem, um den passenden Download hervorzuheben – dabei wird nichts gespeichert oder übertragen.</p>
+        <p>Die <b>Web-App</b> speichert deine Eingaben nur im Speicher deines Browsers (Local Storage und Offline-Speicher). Das ist für die von dir gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Löschst du die Website-Daten im Browser, werden auch diese Daten gelöscht.</p>`],
+      ['berechtigungen', '14. Berechtigungen der App', `
+        <ul>
+          <li><b>Internet:</b> Update-Prüfung und Download; KI-Modus nur, wenn du ihn einschaltest.</li>
+          <li><b>Benachrichtigungen, Wecker &amp; Erinnerungen, Autostart:</b> pünktliche Erinnerungen, auch nach einem Neustart.</li>
+          <li><b>Kamera:</b> nur zum Scannen von QR-Codes (Einladungen ins Kollegium, Verbindungscodes für Schulplan Kids); es werden keine Bilder gespeichert.</li>
+          <li><b>Mikrofon:</b> Lautstärke-Ampel (nichts wird aufgenommen) und Sprachnachrichten im Chat (nur während du aufnimmst).</li>
+          <li><b>Apps installieren:</b> nur, um ein heruntergeladenes Update zu installieren.</li>
+        </ul>
+        <p>Kamera und Mikrofon werden erst angefragt, wenn du die Funktion nutzt. Du kannst jede Berechtigung in den Geräte-Einstellungen widerrufen.</p>`],
+      ['speicherdauer', '15. Speicherung und Löschung in der App', `
+        <ul>
+          <li>Daten bleiben gespeichert, bis du sie löschst (z. B. <i>Einstellungen → Alle Daten löschen</i> oder beim Schuljahreswechsel).</li>
+          <li>Die App legt täglich eine Sicherung auf dem Gerät an und behält die letzten 14 Tage.</li>
+          <li>Unter Android werden beim Deinstallieren alle App-Daten gelöscht; unter Windows, macOS und Linux bleibt der Datenordner erhalten, bis du ihn löschst.</li>
+          <li>Die App ist von der automatischen Cloud-Sicherung von Android ausgeschlossen.</li>
+        </ul>`],
+      ['rechte', '16. Deine Rechte', `
+        <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21). Einwilligungen kannst du jederzeit mit Wirkung für die Zukunft widerrufen (Art. 7 Abs. 3). Für Daten in der App übst du diese Rechte direkt auf deinem Gerät aus (ansehen, ändern, exportieren, löschen); im Übrigen genügt eine E-Mail an ${sellerMail()}.</p>
+        <p>Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), insbesondere in dem Bundesland, in dem du wohnst oder arbeitest. Zuständig für den Anbieter ist: ${lgPh(SELLER.authority, 'Aufsichtsbehörde am Sitz des Anbieters')}.</p>
+        <p>Es findet keine automatisierte Entscheidungsfindung und kein Profiling statt. Schulplan richtet sich an Lehrkräfte und Schulen. Schulplan Kids richtet sich an Schüler:innen und Eltern; Kinder unter 16 Jahren nutzen es mit Einwilligung ihrer Eltern.</p>`],
+      ['aenderungen', '17. Änderungen', `<p>Ändern sich Funktionen oder die Rechtslage, wird diese Erklärung angepasst. Die App zeigt die neue Fassung beim nächsten Start an. Stand: ${LEGAL_STAND}.</p>`],
+    ],
+  };
+
+  // =========================================================================================
+  const agb = {
+    title: 'AGB für die Schullizenz',
+    lead: `Allgemeine Geschäftsbedingungen für den Kauf der Schulplan-Schullizenz. Stand: ${LEGAL_STAND}.`,
+    sections: [
+      ['p1', '§ 1 Geltungsbereich, nur für Schulen und Unternehmen', `${draft}
+        <p>(1) Diese AGB gelten für alle Verträge über die Schulplan-Schullizenz zwischen ${lgPh(SELLER.name, 'Name des Anbieters')}, ${lgPh(SELLER.street, 'Straße')}, ${lgPh(SELLER.city, 'PLZ und Ort')} („Anbieter“) und dem Kunden.</p>
+        <p>(2) Das Angebot richtet sich <b>ausschließlich</b> an Unternehmer im Sinne des § 14 BGB, juristische Personen des öffentlichen Rechts und öffentlich-rechtliche Sondervermögen – insbesondere Schulen, Schulträger und Fördervereine. <b>Verbraucher (§ 13 BGB) können keine Schullizenz erwerben.</b> Ein Widerrufsrecht für Verbraucher besteht daher nicht.</p>
+        <p>(3) Abweichende Bedingungen des Kunden gelten nur, wenn der Anbieter ihnen in Textform zustimmt.</p>`],
+      ['p2', '§ 2 Vertragsgegenstand', `
+        <p>(1) Gegenstand ist das Recht, die Demo-Version „Schulplan Demo“ mit einem Lizenzschlüssel für die ganze Schule vollständig freizuschalten (Schullizenz), sowie die in Absatz 3 genannten Leistungen.</p>
+        <p>(2) <b>Hinweis:</b> Schulplan ist zusätzlich als <b>kostenlose Standardversion</b> erhältlich, die bereits alle Funktionen enthält. Die Schullizenz ist für Schulen gedacht, die Schulplan offiziell einführen und die Leistungen nach Absatz 3 nutzen möchten.</p>
+        <p>(3) Die Schullizenz umfasst: (a) einen Lizenzschlüssel, der die Demo-Version auf allen Geräten der Schule ohne Neuinstallation und ohne Datenverlust freischaltet und den Namen der Schule anzeigt, (b) eine Rechnung für den Schulhaushalt, (c) eine Lizenzbescheinigung als PDF und (d) Unterstützung per E-Mail bei Einrichtung und Nutzung für ${SHOP.supportMonths} Monate ab Lieferung (§ 9).</p>
+        <p>(4) Der Funktionsumfang ergibt sich aus der Beschreibung in der App und auf der Website zum Zeitpunkt der Bestellung.</p>`],
+      ['p3', '§ 3 Vertragsschluss', `
+        <p>(1) Die Darstellung in der App und auf der Website ist kein bindendes Angebot. Mit dem Absenden der Bestellung (E-Mail an ${sellerMail()}, von der App vorbereitet) gibt der Kunde ein Angebot auf Abschluss des Vertrags ab.</p>
+        <p>(2) Der Vertrag kommt zustande, wenn der Anbieter die Bestellung in Textform bestätigt oder die Rechnung schickt, spätestens mit Zusendung des Lizenzschlüssels. Der Anbieter kann Bestellungen ablehnen, insbesondere wenn nicht erkennbar ist, dass der Kunde Unternehmer oder öffentliche Einrichtung ist.</p>
+        <p>(3) Die Vertragssprache ist Deutsch. Der Vertragstext wird nicht gesondert gespeichert; der Kunde erhält die Bestellbestätigung bzw. Rechnung mit diesen AGB in Textform.</p>`],
+      ['p4', '§ 4 Preis und Zahlung', `
+        <p>(1) Die Schullizenz kostet <b>${priceText()} je Schule</b>, einmalig. ${vatText()}</p>
+        <p>(2) Die Zahlung erfolgt per Überweisung nach Rechnung, zahlbar innerhalb von ${SHOP.payDays} Tagen ohne Abzug. Es gelten die gesetzlichen Regeln zum Zahlungsverzug (§§ 286, 288 BGB).</p>`],
+      ['p5', '§ 5 Lieferung', `<p>Der Lizenzschlüssel und die Lizenzbescheinigung werden per E-Mail an die angegebene Adresse geschickt, in der Regel innerhalb von ${SHOP.deliveryDays} Werktagen nach Zahlungseingang; bei Schulen und Schulträgern auf Wunsch schon nach Vertragsschluss. Der Kunde prüft die Funktion des Schlüssels unverzüglich und meldet Probleme per E-Mail.</p>`],
+      ['p6', '§ 6 Nutzungsrechte', `
+        <p>(1) Der Kunde erhält ein einfaches, zeitlich unbefristetes, nicht übertragbares Recht, den Lizenzschlüssel für Lehrkräfte und Mitarbeitende <b>einer Schule</b> zu nutzen. Eine Schule ist eine organisatorisch selbständige Schule mit eigener Schul- bzw. Dienststellennummer, einschließlich ihrer Außenstellen.</p>
+        <p>(2) Die Weitergabe des Lizenzschlüssels an andere Schulen oder Dritte ist nicht erlaubt. Der Schlüssel schaltet auch künftige Versionen der Demo-Version frei, solange der Anbieter sie bereitstellt; ein Anspruch auf Weiterentwicklung oder bestimmte Updates besteht nicht.</p>
+        <p>(3) Im Übrigen gelten die ${L('terms', 'Nutzungsbedingungen')}.</p>`],
+      ['p7', '§ 7 Pflichten des Kunden', `<p>Der Kunde sorgt für geeignete Geräte (aktuelles Android, Windows, macOS, Linux oder einen aktuellen Browser), für regelmäßige Datensicherungen und dafür, dass die Nutzung mit den Datenschutzvorgaben der Schule und des Landes vereinbar ist. Der Anbieter erhält keinen Zugriff auf die in der App gespeicherten Daten; ein Vertrag zur Auftragsverarbeitung ist nicht erforderlich.</p>`],
+      ['p8', '§ 8 Mängel', `
+        <p>(1) Es gelten die gesetzlichen Mängelrechte mit folgender Maßgabe: Der Anbieter beseitigt Mängel nach seiner Wahl durch Fehlerbehebung, eine neue Programmversion oder einen neuen Lizenzschlüssel. Schlägt dies fehl, kann der Kunde vom Vertrag zurücktreten oder den Preis mindern.</p>
+        <p>(2) Mängelansprüche verjähren in zwölf Monaten ab Lieferung des Lizenzschlüssels. Das gilt nicht bei Vorsatz, grober Fahrlässigkeit, Arglist, Übernahme einer Garantie und für Schadensersatz wegen Verletzung des Lebens, des Körpers oder der Gesundheit.</p>`],
+      ['p9', '§ 9 Support', `<p>Unterstützung erfolgt per E-Mail an ${sellerMail()} für ${SHOP.supportMonths} Monate ab Lieferung. Anfragen werden in angemessener Frist beantwortet; bestimmte Reaktionszeiten werden nicht zugesagt.</p>`],
+      ['p10', '§ 10 Haftung', `
+        <p>(1) Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung des Lebens, des Körpers oder der Gesundheit, nach dem Produkthaftungsgesetz und im Umfang einer übernommenen Garantie.</p>
+        <p>(2) Bei leichter Fahrlässigkeit haftet der Anbieter nur bei Verletzung einer wesentlichen Vertragspflicht (einer Pflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags erst ermöglicht und auf deren Einhaltung der Kunde regelmäßig vertrauen darf), begrenzt auf den vertragstypischen, vorhersehbaren Schaden.</p>
+        <p>(3) Für Datenverlust haftet der Anbieter nur in Höhe des Aufwands, der bei ordnungsgemäßer und regelmäßiger Datensicherung durch den Kunden zur Wiederherstellung nötig gewesen wäre.</p>`],
+      ['p11', '§ 11 Datenschutz', `<p>Wie der Anbieter Bestelldaten verarbeitet, steht in der ${L('privacy', 'Datenschutzerklärung', 'bestellung')}.</p>`],
+      ['p12', '§ 12 Schlussbestimmungen', `<p>(1) Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. (2) Ist der Kunde Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand der Sitz des Anbieters. (3) Sollte eine Bestimmung unwirksam sein, bleibt der Vertrag im Übrigen wirksam (§ 306 BGB).</p>`],
+    ],
+  };
+
+  // =========================================================================================
+  const tel = lgPh(SELLER.phone, 'Telefonnummer');
+  const agbpro = {
+    title: 'AGB für Schulplan Pro',
+    lead: `Allgemeine Geschäftsbedingungen für das Abo Schulplan Pro, mit Widerrufsbelehrung und Muster-Widerrufsformular. Stand: ${LEGAL_STAND}.`,
+    sections: [
+      ['q1', '§ 1 Geltungsbereich und Anbieter', `${draft}
+        <p>(1) Diese AGB gelten für alle Verträge über das Abo <b>Schulplan Pro</b> zwischen ${lgPh(SELLER.name, 'Name des Anbieters')}, ${lgPh(SELLER.street, 'Straße und Hausnummer')}, ${lgPh(SELLER.city, 'PLZ und Ort')}, Telefon: ${tel}, E-Mail: ${sellerMail()} („Anbieter“, „wir“) und dir. Schulplan Pro können Verbraucher:innen (§ 13 BGB) und Unternehmer:innen (§ 14 BGB) abschließen, zum Beispiel Lehrkräfte für sich selbst.</p>
+        <p>(2) Ergänzend gelten die ${L('terms', 'Nutzungsbedingungen')}. Wie wir mit Daten umgehen, steht in der ${L('privacy', 'Datenschutzerklärung', 'pro')}.</p>`],
+      ['q2', '§ 2 Leistung', `
+        <p>(1) Schulplan Pro schaltet in der Vollversion von Schulplan zusätzliche Funktionen frei: die <b>Schulplan KI</b> (ein Assistent, der ohne API und ohne Internet direkt auf deinem Gerät arbeitet), die <b>Vorlagen-Bibliothek</b> (Elternbriefe, Checklisten, Rückmeldungen), den <b>Methoden-Koffer</b>, die Auswertung <b>Mein Schuljahr</b> und <b>Premium-Farbwelten</b>. Maßgeblich ist die Beschreibung in der App zum Zeitpunkt der Bestellung.</p>
+        <p>(2) Alle Funktionen der kostenlosen Vollversion bleiben kostenlos. Schulplan Pro ist ein digitales Produkt (digitale Inhalte). Es wird mit einem persönlichen Pro-Schlüssel freigeschaltet, den die App ohne Internetverbindung anhand einer digitalen Signatur prüft. Alle Pro-Funktionen arbeiten lokal auf deinem Gerät; wir erhalten keine Daten aus der App.</p>
+        <p>(3) <b>Voraussetzungen und Kompatibilität:</b> Schulplan (Vollversion) ab Version 2.9 unter Android ab Version 7, Windows 10 oder 11, macOS, Linux oder als Web-App in einem aktuellen Browser. In Schulplan Demo und Schulplan Kids ist Pro nicht verfügbar.</p>
+        <p>(4) Die Antworten der Schulplan KI werden automatisch erzeugt und können unvollständig oder falsch sein. Prüfe wichtige Ergebnisse – etwa Noten, Fristen und Briefe – selbst.</p>`],
+      ['q3', '§ 3 Kostenlose Testphase', `
+        <p>(1) Du kannst Schulplan Pro einmal ${PRO_SHOP.trialDays} Tage kostenlos testen. Die Testphase startest du in der App; sie braucht keine Anmeldung und keine Zahlungsdaten.</p>
+        <p>(2) Die Testphase <b>endet automatisch</b>. Sie verlängert sich nicht und geht nicht in ein kostenpflichtiges Abo über – kündigen musst du nichts. Du kannst sie jederzeit vorzeitig beenden.</p>`],
+      ['q4', '§ 4 Vertragsschluss', `
+        <p>(1) Die Darstellung von Schulplan Pro in der App und auf der Website ist noch kein bindendes Angebot.</p>
+        <p>(2) In der App gibst du unter <i>Mehr → Schulplan Pro → abonnieren</i> deine Daten ein, wählst, ob die Leistung sofort beginnen soll, und siehst vor dem Absenden eine Übersicht mit Leistung, Gesamtpreis, Laufzeit, Kündigung und Zahlung. Bis dahin kannst du deine Eingaben jederzeit korrigieren oder den Vorgang abbrechen. Mit dem Button <b>„Zahlungspflichtig abonnieren“</b> bereitet die App deine Bestellung als E-Mail vor; mit dem Absenden dieser E-Mail gibst du ein verbindliches Angebot ab. Verweist die App auf die Bestellseite eines Zahlungsdienstleisters, gibst du dein Angebot dort über den entsprechend beschrifteten Bestellbutton ab.</p>
+        <p>(3) Der Vertrag kommt zustande, wenn wir deine Bestellung per E-Mail bestätigen, spätestens mit Zusendung des Pro-Schlüssels. Die Bestätigung enthält den Vertragsinhalt, diese AGB und die Widerrufsbelehrung (§ 312f BGB).</p>
+        <p>(4) Vertragssprache ist Deutsch. Wir speichern den Vertragstext und schicken ihn dir mit der Bestätigung. Die aktuellen AGB kannst du jederzeit in der App und auf der Website abrufen.</p>`],
+      ['q5', '§ 5 Preis und Zahlung', `
+        <p>(1) Schulplan Pro kostet <b>${proPriceLegal()}</b>. Das ist der Gesamtpreis. ${vatText(PRO_SHOP.price)} Weitere Kosten fallen nicht an.</p>
+        <p>(2) Der Preis ist monatlich im Voraus fällig. Du zahlst per Überweisung nach Rechnung innerhalb von ${PRO_SHOP.payDays} Tagen oder über einen Zahlungsdienstleister, wenn die App ihn anbietet.</p>
+        <p>(3) Nach jedem Zahlungseingang erhältst du einen Pro-Schlüssel, der bis zum Ende des bezahlten Zeitraums gilt. Zahlst du trotz Mahnung nicht, dürfen wir die Verlängerung des Pro-Schlüssels aussetzen, bis die Zahlung eingeht.</p>`],
+      ['q6', '§ 6 Laufzeit und Kündigung', `
+        <p>(1) Das Abo läuft zunächst einen Monat ab Beginn der Leistung (Zusendung des Pro-Schlüssels) und verlängert sich danach jeweils um einen weiteren Monat, wenn du nicht kündigst.</p>
+        <p>(2) Du kannst <b>jederzeit ohne Frist zum Ende des laufenden Monats</b> kündigen – am einfachsten in der App über <b>„Verträge hier kündigen“</b> (<i>Mehr → Schulplan Pro</i> oder <i>Einstellungen</i>) oder auf der Website. Eine Kündigung per E-Mail an ${sellerMail()} oder per Brief ist ebenfalls möglich. Wir bestätigen dir den Eingang und das Vertragsende unverzüglich per E-Mail.</p>
+        <p>(3) Wir können mit einer Frist von einem Monat zum Monatsende kündigen. Das Recht beider Seiten zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.</p>
+        <p>(4) Nach Vertragsende sind die Pro-Funktionen gesperrt. Deine Daten bleiben unverändert auf deinem Gerät; Texte aus Vorlagen, die du übernommen hast, kannst du weiter nutzen.</p>`],
+      ['q7', '§ 7 Pro-Schlüssel und Nutzungsrecht', `
+        <p>(1) Du erhältst für die Dauer des Abos das einfache, nicht übertragbare Recht, die Pro-Funktionen auf bis zu ${PRO_SHOP.keyDevices} eigenen Geräten zu nutzen.</p>
+        <p>(2) Der Pro-Schlüssel ist persönlich. Du darfst ihn nicht an andere weitergeben oder veröffentlichen. Er enthält deinen Namen, eine Nummer und das Ablaufdatum.</p>`],
+      ['widerruf', '§ 8 Widerrufsbelehrung', `
+        <p class="muted small">Verbraucher:innen haben das folgende Widerrufsrecht. Die Belehrung steht im gesetzlichen Wortlaut.</p>
+        <h4>Widerrufsrecht</h4>
+        <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
+        <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+        <p>Um Ihr Widerrufsrecht auszuüben, müssen Sie uns (${lgPh(SELLER.name, 'Name')}, ${lgPh(SELLER.street, 'Straße und Hausnummer')}, ${lgPh(SELLER.city, 'PLZ und Ort')}, Telefon: ${tel}, E-Mail: ${sellerMail()}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist. Sie können das Muster-Widerrufsformular oder eine andere eindeutige Erklärung auch in der App Schulplan über die Funktion „Vertrag hier widerrufen“ (<i>Mehr → Schulplan Pro</i>) elektronisch ausfüllen und übermitteln. Machen Sie von dieser Möglichkeit Gebrauch, so werden wir Ihnen unverzüglich (z. B. per E-Mail) eine Bestätigung über den Eingang eines solchen Widerrufs übermitteln.</p>
+        <p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.</p>
+        <h4>Folgen des Widerrufs</h4>
+        <p>Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.</p>
+        <h4>Vorzeitiges Erlöschen des Widerrufsrechts</h4>
+        <p>Das Widerrufsrecht erlischt bei einem Vertrag über die Bereitstellung von nicht auf einem körperlichen Datenträger befindlichen digitalen Inhalten, wenn wir mit der Vertragserfüllung begonnen haben, nachdem Sie ausdrücklich zugestimmt haben, dass wir mit der Vertragserfüllung vor Ablauf der Widerrufsfrist beginnen, Ihre Kenntnis davon bestätigt haben, dass Sie durch Ihre Zustimmung mit Beginn der Vertragserfüllung Ihr Widerrufsrecht verlieren, und wir Ihnen eine Bestätigung des Vertrags (§ 312f BGB) zur Verfügung gestellt haben.</p>
+        <p class="muted small">– Ende der Widerrufsbelehrung –</p>
+        <p>Stimmst du dem sofortigen Beginn nicht zu, schicken wir den Pro-Schlüssel nach Ablauf der Widerrufsfrist; der erste Abo-Monat beginnt dann mit der Zusendung.</p>`],
+      ['formular', '§ 9 Muster-Widerrufsformular', `
+        <div class="legal-form">
+        <p class="muted small">(Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)</p>
+        <p>– An ${lgPh(SELLER.name, 'Name')}, ${lgPh(SELLER.street, 'Straße und Hausnummer')}, ${lgPh(SELLER.city, 'PLZ und Ort')}, E-Mail: ${SELLER.email ? lgEsc(SELLER.email) : lgPh('', 'E-Mail-Adresse')}:</p>
+        <p>– Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/die Erbringung der folgenden Dienstleistung (*)</p>
+        <p>– Bestellt am (*)/erhalten am (*)</p>
+        <p>– Name des/der Verbraucher(s)</p>
+        <p>– Anschrift des/der Verbraucher(s)</p>
+        <p>– Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier)</p>
+        <p>– Datum</p>
+        <p class="muted small">(*) Unzutreffendes streichen.</p></div>`],
+      ['q10', '§ 10 Mängel, Aktualisierungen und Änderungen', `
+        <p>(1) Es gelten die gesetzlichen Mängelrechte; für Verbraucher:innen insbesondere die Vorschriften über digitale Produkte (§§ 327 ff. BGB).</p>
+        <p>(2) Während der Laufzeit stellen wir die Aktualisierungen bereit, die für den Erhalt der Vertragsmäßigkeit erforderlich sind, einschließlich Sicherheitsaktualisierungen, und informieren dich darüber über die Update-Funktion der App (§ 327f BGB).</p>
+        <p>(3) Darüber hinaus dürfen wir Schulplan Pro während der Laufzeit ändern, wenn es dafür einen triftigen Grund gibt – etwa die Anpassung an neue technische Umgebungen oder eine geänderte Rechtslage, mehr Sicherheit oder neue Funktionen. Dir entstehen dadurch keine zusätzlichen Kosten, und wir informieren dich klar und verständlich über die Änderung. Beeinträchtigt eine Änderung deinen Zugang oder die Nutzung mehr als nur unerheblich, informieren wir dich rechtzeitig vorher per E-Mail über ihre Merkmale und ihren Zeitpunkt. Du kannst den Vertrag dann innerhalb von 30 Tagen unentgeltlich beenden; die Frist beginnt mit dem Zugang der Information, bei einer späteren Änderung mit der Änderung (§ 327r BGB).</p>`],
+      ['q11', '§ 11 Haftung', `
+        <p>(1) Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei Verletzung des Lebens, des Körpers oder der Gesundheit, nach dem Produkthaftungsgesetz und im Umfang einer übernommenen Garantie.</p>
+        <p>(2) Bei leichter Fahrlässigkeit haften wir nur bei Verletzung einer wesentlichen Vertragspflicht (einer Pflicht, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags erst ermöglicht und auf deren Einhaltung du regelmäßig vertrauen darfst), begrenzt auf den vertragstypischen, vorhersehbaren Schaden.</p>
+        <p>(3) Die gesetzlichen Rechte bei Mängeln digitaler Produkte (§§ 327 ff. BGB) bleiben unberührt.</p>`],
+      ['q12', '§ 12 Streitbeilegung', '<p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>'],
+      ['q13', '§ 13 Schlussbestimmungen', `<p>(1) Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Bist du Verbraucher:in, gilt diese Rechtswahl nur, soweit dir dadurch nicht der Schutz zwingender Vorschriften des Staates entzogen wird, in dem du deinen gewöhnlichen Aufenthalt hast.</p><p>(2) Sollte eine Bestimmung unwirksam sein, bleibt der Vertrag im Übrigen wirksam (§ 306 BGB).</p>`],
+    ],
+  };
+
+  // =========================================================================================
+  const imprint = {
+    title: 'Impressum',
+    lead: 'Angaben nach § 5 Digitale-Dienste-Gesetz (DDG).',
+    sections: [
+      ['anbieter', 'Anbieter', `${draft}<p>${sellerAddress()}</p>`],
+      ['kontakt', 'Kontakt', `<p>E-Mail: ${sellerMail()}${SELLER.phone ? `<br>Telefon: ${lgEsc(SELLER.phone)}` : ''}</p>`],
+      ['steuer', 'Umsatzsteuer', `<p>${SELLER.vatId ? `Umsatzsteuer-Identifikationsnummer nach § 27a UStG: ${lgEsc(SELLER.vatId)}` : (SELLER.vatMode === 'kleinunternehmer' ? 'Kleinunternehmer nach § 19 UStG.' : lgPh('', 'USt-IdNr., falls vorhanden – sonst entfällt dieser Abschnitt'))}</p>`],
+      ['streit', 'Verbraucherstreitbeilegung', '<p>Der Anbieter ist nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>'],
+      ['quellcode', 'Quellcode', `<p>Der Quellcode von Schulplan ist öffentlich einsehbar: ${X(GITHUB_REPO, 'github.com/superali99-tech/Schul-Organisation-App')}.</p>`],
+    ],
+  };
+
+  return { terms, privacy, agb, agbpro, imprint };
+}
+
+// Kurzfassung für den Zustimmungsdialog
+var LEGAL_SUMMARY = [
+  'Deine Daten bleiben auf deinem Gerät – kein Konto, keine Werbung, kein Tracking.',
+  'Die App prüft über GitHub, ob es Updates gibt; dabei wird nur deine IP-Adresse übertragen.',
+  'Für Schülerdaten bist du bzw. deine Schule verantwortlich – kläre die Nutzung mit deiner Schulleitung.',
+  'KI-Modus, Kollegium und Videoanrufe nutzt du nur, wenn du sie selbst einschaltest – dafür fragen wir dich gesondert.',
+];
+// Kurzfassung für Schulplan Kids
+var LEGAL_SUMMARY_KIDS = [
+  'Alles bleibt auf deinem Gerät – kein Konto, keine Werbung, kein Tracking.',
+  'Deine Noten und Pläne kommen verschlüsselt von deinen Lehrkräften. Niemand sonst kann sie lesen – auch wir nicht.',
+  'Bist du jünger als 16? Dann nutze Schulplan Kids zusammen mit deinen Eltern.',
+  'Entschuldigungen schicken nur Eltern oder volljährige Schüler:innen – mit wahren Angaben.',
+];
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { LEGAL_VERSION, LEGAL_STAND, SELLER, SHOP, PRO_SHOP, legalDocs, sellerReady, proReady, priceText, proPriceLegal, vatText, LEGAL_SUMMARY, LEGAL_SUMMARY_KIDS };
+}

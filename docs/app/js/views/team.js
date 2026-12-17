@@ -439,7 +439,7 @@ const Team = {
     });
   },
 
-  async scan() {
+  async scan(hint = 'Halte die Kamera auf den Einladungs-QR-Code.') {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { UI.toast('Kamera nicht verfügbar – bitte „Code einfügen" nutzen', { type: 'err' }); return; }
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); } catch (e) { UI.toast('Kein Kamerazugriff – bitte Berechtigung erlauben', { type: 'err' }); return; }
@@ -449,7 +449,7 @@ const Team = {
     const stop = () => { done = true; cancelAnimationFrame(raf); stream.getTracks().forEach((tr) => tr.stop()); };
     const m = UI.open({
       title: 'QR-Code scannen', full: true, cls: 'scan-modal',
-      body: `<div class="scan"><video playsinline muted></video><div class="scan-frame"></div><p>Halte die Kamera auf den Einladungs-QR-Code.</p></div><canvas hidden></canvas>`,
+      body: `<div class="scan"><video playsinline muted></video><div class="scan-frame"></div><p>${esc(hint)}</p></div><canvas hidden></canvas>`,
       onClose: stop,
       onMount: (el) => {
         const video = el.querySelector('video');
@@ -606,6 +606,8 @@ App.onIncoming = async (text) => {
   if (!text) return;
   if (Lock.active) { setTimeout(() => App.onIncoming(text), 1500); return; }
   UI.closeAll();
+  if (typeof Kids !== 'undefined' && Kids.on()) { Kids.incoming(text); return; }
+  if (/SPE1\./.test(text) && typeof KidsHub !== 'undefined') { KidsHub.importExcuses(text); return; }
   if (/SO1J\./.test(text)) { Team.acceptForm(text); return; }
   if (/SO1I\./.test(text)) { Team.acceptInvite(text); return; }
   if (/^\d{4,6}$/.test(text)) { Team.acceptForm('', `„${esc(text)}" ist die <b>PIN</b>. Für den Beitritt brauchst du zusätzlich die Einladungs-Nachricht.`); return; }

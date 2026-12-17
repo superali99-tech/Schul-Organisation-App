@@ -287,7 +287,7 @@ function defaultData() {
 }
 
 const Store = {
-  key: 'schulorga-data',
+  key: typeof EDITION !== 'undefined' && EDITION !== 'full' ? 'schulorga-data-' + EDITION : 'schulorga-data',
   _listeners: [],
   load() {
     let raw = null;

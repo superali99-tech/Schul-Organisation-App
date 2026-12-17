@@ -468,13 +468,14 @@ async function assistSend(text) {
         ans = offline ? { ...offline, html: offline.html + '<br><span class="muted small">(offline beantwortet – keine Verbindung zum KI-Dienst)</span>' } : { html: esc(aiErrorText(e)) };
       }
     } else ans = await offlineAnswer(text);
+    if (!ans && typeof Pro !== 'undefined' && Pro.active()) ans = await ProAI.answer(text);
   } catch (e) { console.error(e); ans = { html: 'Da ist etwas schiefgelaufen: ' + esc(e.message || e) }; }
   if (!ans) {
     ans = Assist.conf().mode === 'ki' && Assist.key() && !Consent.ok('ai')
       ? { html: 'Für den KI-Modus brauche ich noch deine Einwilligung zur Übermittlung an Anthropic (Einstellungen oben rechts). Diese Befehle verstehe ich auch offline:', chips: OFFLINE_HELP.slice(0, 4) }
       : Assist.conf().mode === 'ki' && !Assist.key()
       ? { html: 'Für freie Fragen brauche ich im KI-Modus noch deinen API-Schlüssel (Einstellungen oben rechts). Diese Befehle verstehe ich auch offline:', chips: OFFLINE_HELP.slice(0, 4) }
-      : { html: 'Das habe ich offline nicht verstanden. Probier zum Beispiel:' + (Assist.conf().mode !== 'ki' ? ' <span class="muted">(Für freie Fragen kannst du in den Einstellungen den KI-Modus einschalten.)</span>' : ''), chips: OFFLINE_HELP.slice(0, 4) };
+      : { html: 'Das habe ich offline nicht verstanden. Probier zum Beispiel:' + (typeof Pro !== 'undefined' && Pro.avail() ? ` <span class="muted">Mit <a class="lk" data-nav="/pro">Schulplan Pro</a> verstehe ich auch freie Sätze – ohne API-Schlüssel, ${PRO_SHOP.trialDays} Tage gratis testen.</span>` : Assist.conf().mode !== 'ki' ? ' <span class="muted">(Für freie Fragen kannst du in den Einstellungen den KI-Modus einschalten.)</span>' : ''), chips: OFFLINE_HELP.slice(0, 4) };
   }
   Assist.busy = false;
   Assist.say(ans.html, 'bot', { chips: ans.chips });
@@ -484,9 +485,9 @@ async function assistSend(text) {
 App.def('/assistant', () => {
   const c = Assist.conf();
   const ki = Assist.aiReady();
-  if (!Assist.log.length) Assist.log.push({ role: 'bot', html: `Hallo${teacherName() ? ' ' + esc(teacherName()) : ''}! 👋 Ich bin dein Schulplan-Assistent. ${ki ? 'Der <b>KI-Modus</b> ist an – frag mich alles rund um deinen Schulalltag.' : 'Ich verstehe kurze Befehle – auch <b>ohne Internet</b>.'}`, chips: OFFLINE_HELP.slice(0, 4) });
+  if (!Assist.log.length) Assist.log.push({ role: 'bot', html: `Hallo${teacherName() ? ' ' + esc(teacherName()) : ''}! 👋 Ich bin dein Schulplan-Assistent. ${ki ? 'Der <b>KI-Modus</b> ist an – frag mich alles rund um deinen Schulalltag.' : typeof Pro !== 'undefined' && Pro.active() ? '<b>Schulplan KI</b> ist an: Ich verstehe freie Sätze, werte Noten aus und schreibe Elternbriefe – ohne API und ohne Internet.' : 'Ich verstehe kurze Befehle – auch <b>ohne Internet</b>.'}`, chips: OFFLINE_HELP.slice(0, 4) });
   return {
-    title: 'Assistent', sub: ki ? 'KI-Modus · ' + (AI_MODELS.find((m) => m.v === c.model) || AI_MODELS[0]).l.split(' – ')[0] : 'Offline-Modus', tab: 'today', icon: 'sparkles', cls: 'as-view',
+    title: 'Assistent', sub: ki ? 'KI-Modus · ' + (AI_MODELS.find((m) => m.v === c.model) || AI_MODELS[0]).l.split(' – ')[0] : typeof Pro !== 'undefined' && Pro.active() ? 'Schulplan KI · ohne API' : 'Offline-Modus', tab: 'today', icon: 'sparkles', cls: 'as-view',
     html: `<div id="as-log" class="as-log"></div>
       <form class="as-input" onsubmit="return false"><input id="as-text" placeholder="${ki ? 'Frag mich etwas oder gib einen Auftrag …' : 'z. B. Erinnere mich morgen um 7 an die Kopien'}" autocomplete="off" enterkeyhint="send">
       <button type="submit" class="btn btn-primary btn-icon" aria-label="Senden">${icon('send')}</button></form>`,

@@ -244,6 +244,7 @@ function navBadges() {
       || (typeof openJobsForMe === 'function' && openJobsForMe().length > 0)
       || (typeof chatUnreadTotal === 'function' && chatUnreadTotal() > 0);
   }
+  if (typeof KidsHub !== 'undefined' && KidsHub.unread()) news = true;
   btn.classList.toggle('has-dot', news);
 }
 
@@ -251,6 +252,7 @@ function navBadges() {
 (function boot() {
   Store.load();
   applyTheme();
+  if (typeof Kids !== 'undefined' && Kids.on()) { Kids.boot(); return; }
   if (S.settings.secure) Native.call('setSecure', true);
   applyLeaderClass();
   // Navigationssymbole
