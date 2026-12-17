@@ -1,51 +1,55 @@
 {
-  "versionCode": 32,
-  "versionName": "3.1.0",
+  "versionCode": 33,
+  "versionName": "4.0.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Nachrichten an Schulplan Kids: an die ganze Klasse oder an einzelne Kinder, mit Sendezeit und „gilt bis“",
-    "Kinder können dir jetzt auch Nachrichten schicken – du legst fest, wann (Sprechzeiten)",
-    "Erinnerung, wenn Neues für eine Klasse noch nicht gesendet wurde – Uhrzeit einstellbar",
-    "Schulleitermodus, Schulplan Pro und Schulplan Kids stehen jetzt in den Einstellungen unter „Erweiterungen“",
-    "Etwas moderneres Design: weichere Ecken und sanfte Tiefe"
+    "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App, dein Konto bleibt nur auf deinem Gerät",
+    "Deine Daten bleiben erhalten: Name und Schule sind schon eingetragen",
+    "Einstellungen → Konto: Angaben ändern, abmelden oder Konto löschen",
+    "Neu: die Schulplan Pro-App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen",
+    "Schulplan Pro: Tabelle „Free und Pro im Vergleich“",
+    "Texte passen jetzt sauber in ihre Kästchen"
   ],
   "desktop": {
-    "version": "3.1.0",
+    "version": "4.0.0",
     "date": "2026-12-17",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Nachrichten an Schulplan Kids: an die ganze Klasse oder an einzelne Kinder, mit Sendezeit und „gilt bis“",
-      "Kinder können dir jetzt auch Nachrichten schicken – du legst fest, wann (Sprechzeiten)",
-      "Erinnerung, wenn Neues für eine Klasse noch nicht gesendet wurde – Uhrzeit einstellbar",
-      "Schulleitermodus, Schulplan Pro und Schulplan Kids stehen jetzt in den Einstellungen unter „Erweiterungen“",
-      "Etwas moderneres Design: weichere Ecken und sanfte Tiefe"
+      "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App, dein Konto bleibt nur auf deinem Gerät",
+      "Deine Daten bleiben erhalten: Name und Schule sind schon eingetragen",
+      "Einstellungen → Konto: Angaben ändern, abmelden oder Konto löschen",
+      "Neu: die Schulplan Pro-App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen",
+      "Schulplan Pro: Tabelle „Free und Pro im Vergleich“",
+      "Texte passen jetzt sauber in ihre Kästchen"
     ]
   },
   "mac": {
-    "version": "3.1.0",
+    "version": "4.0.0",
     "date": "2026-12-17",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Nachrichten an Schulplan Kids: an die ganze Klasse oder an einzelne Kinder, mit Sendezeit und „gilt bis“",
-      "Kinder können dir jetzt auch Nachrichten schicken – du legst fest, wann (Sprechzeiten)",
-      "Erinnerung, wenn Neues für eine Klasse noch nicht gesendet wurde – Uhrzeit einstellbar",
-      "Schulleitermodus, Schulplan Pro und Schulplan Kids stehen jetzt in den Einstellungen unter „Erweiterungen“",
-      "Etwas moderneres Design: weichere Ecken und sanfte Tiefe"
+      "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App, dein Konto bleibt nur auf deinem Gerät",
+      "Deine Daten bleiben erhalten: Name und Schule sind schon eingetragen",
+      "Einstellungen → Konto: Angaben ändern, abmelden oder Konto löschen",
+      "Neu: die Schulplan Pro-App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen",
+      "Schulplan Pro: Tabelle „Free und Pro im Vergleich“",
+      "Texte passen jetzt sauber in ihre Kästchen"
     ]
   },
   "linux": {
-    "version": "3.1.0",
+    "version": "4.0.0",
     "date": "2026-12-17",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Nachrichten an Schulplan Kids: an die ganze Klasse oder an einzelne Kinder, mit Sendezeit und „gilt bis“",
-      "Kinder können dir jetzt auch Nachrichten schicken – du legst fest, wann (Sprechzeiten)",
-      "Erinnerung, wenn Neues für eine Klasse noch nicht gesendet wurde – Uhrzeit einstellbar",
-      "Schulleitermodus, Schulplan Pro und Schulplan Kids stehen jetzt in den Einstellungen unter „Erweiterungen“",
-      "Etwas moderneres Design: weichere Ecken und sanfte Tiefe"
+      "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App, dein Konto bleibt nur auf deinem Gerät",
+      "Deine Daten bleiben erhalten: Name und Schule sind schon eingetragen",
+      "Einstellungen → Konto: Angaben ändern, abmelden oder Konto löschen",
+      "Neu: die Schulplan Pro-App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen",
+      "Schulplan Pro: Tabelle „Free und Pro im Vergleich“",
+      "Texte passen jetzt sauber in ihre Kästchen"
     ]
   }
 }

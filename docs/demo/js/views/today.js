@@ -296,8 +296,11 @@ App.def('/today', () => {
       <button class="btn btn-sm btn-white" data-nav="/team">Los</button></div>`);
   }
 
+  // Schulplan Pro-App: Pro-Zentrale direkt unter der Begrüßung
+  const pro = typeof ProApp !== 'undefined' && ProApp.on();
+  if (pro) out.splice(1, 0, ProApp.zentrale());
   return {
-    title: 'Schulplan', sub: st.school || 'Dein Schulplaner', tab: 'today', icon: 'graduation-cap',
+    title: pro ? 'Schulplan Pro' : 'Schulplan', sub: st.school || 'Dein Schulplaner', tab: 'today', icon: pro ? 'gem' : 'graduation-cap',
     actions: [{ icon: 'search', nav: '/search', label: 'Suche' }],
     html: out.join(''),
   };

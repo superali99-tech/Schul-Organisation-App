@@ -123,7 +123,7 @@ function buildReminders() {
 let lastReminderJSON = null;
 const syncReminders = debounce(() => {
   if (!Native.has) return;
-  const json = JSON.stringify(buildReminders());
+  const json = typeof Account !== 'undefined' && Account.needed() ? '[]' : JSON.stringify(buildReminders());
   if (json === lastReminderJSON) return; // nur bei Änderungen neu planen
   lastReminderJSON = json;
   Native.call('syncReminders', json);
@@ -194,7 +194,7 @@ function buildWidgetData() {
 let lastWidgetJSON = null;
 const syncWidgets = debounce(() => {
   if (!Native.has) return;
-  const json = JSON.stringify(buildWidgetData());
+  const json = typeof Account !== 'undefined' && Account.needed() ? AUTH_EMPTY_WIDGET() : JSON.stringify(buildWidgetData());
   if (json === lastWidgetJSON) return;
   lastWidgetJSON = json;
   Native.call('updateWidgets', json);
@@ -271,8 +271,13 @@ function navBadges() {
 (function boot() {
   Store.load();
   applyTheme();
-  if (typeof Kids !== 'undefined' && Kids.on()) { Kids.boot(); return; }
+  const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else bootMain(); };
+  // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
+  if (typeof Account !== 'undefined') Account.ensure(run); else run();
+}());
+function bootMain() {
   if (S.settings.secure) Native.call('setSecure', true);
+  if (typeof ProApp !== 'undefined' && ProApp.on()) ProApp.init();
   applyLeaderClass();
   // Navigationssymbole
   const navIcons = { 'nav-today': 'house', 'nav-tt': 'calendar-days', 'nav-cl': 'users', 'nav-cal': 'calendar', 'nav-more': 'layout-grid' };
@@ -289,8 +294,8 @@ function navBadges() {
   App.render();
   setTimeout(() => Native.call('appReady'), 0);
   // Nach einem Update oder geänderten Rechtstexten: Zustimmung einholen; Lizenz erneut prüfen
-  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); }, 120);
-  Lock.maybeLock(true);
+  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); if (typeof ProApp !== 'undefined' && ProApp.on()) ProLicense.recheck(); }, 120);
+  if (!Lock.unlockedOnce) Lock.maybeLock(true);
   const incoming = Native.has ? Native.call('getIncoming') : '';
   if (incoming) setTimeout(() => App.onIncoming(incoming), 400);
   else if (!S.settings.onboarded) setTimeout(showOnboarding, 300);
@@ -307,4 +312,4 @@ function navBadges() {
     Update.check(true);
     askNotificationsOnce();
   }, 1200);
-}());
+}

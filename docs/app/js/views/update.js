@@ -5,6 +5,15 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.0.0', items: [
+    'Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Bestätigungscode erscheint direkt in der App, danach Vorname, Nachname und Schule. Dein Konto bleibt nur auf deinem Gerät',
+    'Schulplan Kids: Anmeldung für Schüler:innen und Eltern – mit Vorname, Nachname und freiwillig der Klasse',
+    'Einstellungen → Konto: Angaben ändern, E-Mail-Adresse oder Telefonnummer wechseln, abmelden oder das Konto löschen',
+    'Neu: die Schulplan Pro-App – eine eigene App mit Lizenzschlüssel, Pro-Zentrale, Arbeitszeit-Erfassung, Klassenarbeiten-Planer, Korrekturen und Auswertungen',
+    'Schulplan Pro: übersichtliche Tabelle „Free und Pro im Vergleich“ mit Häkchen',
+    'Texte passen jetzt sauber in ihre Kästchen – auch „Gesendete Entschuldigung“ und lange Wörter auf kleinen Handys',
+    'Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB für Schulplan Pro (Anmeldung und Pro-App)',
+  ] },
   { v: '3.1.0', items: [
     'Neu: Nachrichten an Schulplan Kids – an die ganze Klasse oder an einzelne Kinder, mit Art (Info, Unterricht, Hausaufgabe, Klassenarbeit, Termin, Ausfall), Sendezeit und „gilt bis“',
     'Kinder und Eltern können der Lehrkraft jetzt auch Nachrichten schicken – sofort oder geplant; im Postfach antwortest du mit einem Tipp',

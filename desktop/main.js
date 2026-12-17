@@ -420,6 +420,8 @@ const sync = {
     } catch (e) { return '[]'; }
   },
   readBackup: (name) => { try { if (/[\\/]|\.\./.test(name)) return ''; return fs.readFileSync(path.join(BACKUPS(), name), 'utf8'); } catch (e) { return ''; } },
+  // „Konto löschen“: automatische Sicherungen auf diesem Gerät mitlöschen
+  clearBackups: () => { try { for (const n of fs.readdirSync(BACKUPS())) fs.unlinkSync(path.join(BACKUPS(), n)); return true; } catch (e) { return false; } },
   isSystemDark: () => nativeTheme.shouldUseDarkColors,
   notificationsAllowed: () => true,
   appVersion: () => app.getVersion(),

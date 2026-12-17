@@ -2,7 +2,7 @@
 'use strict';
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
-const syncFns = ['loadData', 'saveData', 'listBackups', 'readBackup', 'isSystemDark', 'notificationsAllowed', 'appVersion', 'versionCode', 'getLaunchRoute', 'getIncoming', 'syncInfo', 'installDownloaded', 'widgetEnabled'];
+const syncFns = ['loadData', 'saveData', 'listBackups', 'readBackup', 'isSystemDark', 'notificationsAllowed', 'appVersion', 'versionCode', 'getLaunchRoute', 'getIncoming', 'syncInfo', 'installDownloaded', 'widgetEnabled', 'clearBackups'];
 const asyncFns = ['saveFile', 'shareFile', 'shareText', 'shareApk', 'print', 'syncReminders', 'requestNotificationPermission', 'setBarColors', 'setPageBackground', 'vibrate', 'keepScreenOn', 'setSecure', 'toast', 'exitApp', 'appReady', 'updateWidgets', 'setUpdateUrls', 'checkUpdate', 'startUpdate', 'syncPick', 'syncClear', 'syncRead', 'syncWrite', 'toggleWidget', 'widgetClose', 'widgetPin', 'openRoute', 'notifyNow'];
 
 const api = { isDesktop: true };

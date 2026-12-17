@@ -11,7 +11,9 @@ function buildDemoData() {
 function fillDemo(d) {
   const td = today();
   const ws = weekStart(td);
-  d.settings = { ...d.settings, teacher: 'Schneider', title: 'Frau', school: 'Astrid Lindgren Schule', onboarded: true, lastBackup: new Date().toISOString() };
+  const now = new Date().toISOString();
+  d.settings = { ...d.settings, teacher: 'Schneider', title: 'Frau', school: 'Astrid Lindgren Schule', onboarded: true, lastBackup: now };
+  d.settings.account = { id: uid(), method: 'email', email: 'julia.schneider@example.org', phone: '', first: 'Julia', last: 'Schneider', title: 'Frau', school: 'Astrid Lindgren Schule', createdAt: now, verifiedAt: now, signedIn: true, lastAt: now };
   const sub = (name, short, color) => { const s = { id: uid(), name, short, color }; d.subjects.push(s); return s; };
   const M = sub('Mathematik', 'M', '#2563eb');
   const P = sub('Physik', 'Ph', '#0891b2');

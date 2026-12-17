@@ -198,7 +198,7 @@ App.def('/pro', () => {
   if (s === 'trial') h += `<button class="btn btn-ghost btn-block" data-act="pro-end-trial">Testphase vorzeitig beenden</button>`;
   h += `</div>`;
   h += `<div class="section-title">${icon('list-checks')}So funktioniert's</div><ol class="up-steps">
-    <li><b>Testen:</b> ${PRO_SHOP.trialDays} Tage alle Pro-Funktionen – ohne Anmeldung und ohne Zahlungsdaten.</li>
+    <li><b>Testen:</b> ${PRO_SHOP.trialDays} Tage alle Pro-Funktionen – ohne Bestellung und ohne Zahlungsdaten.</li>
     <li><b>Abonnieren:</b> ${esc(proPriceText())}. Du bekommst eine Rechnung per E-Mail und zahlst per Überweisung.</li>
     <li><b>Freischalten:</b> Nach Zahlungseingang kommt dein Pro-Schlüssel per E-Mail – einfügen, fertig.</li>
     <li><b>Kündigen:</b> Jederzeit zum Ende des bezahlten Monats – über „Verträge hier kündigen", ohne Frist.</li></ol>
@@ -265,7 +265,7 @@ A['pro-buy'] = () => {
 App.def('/pro/kuendigen', () => {
   const p = Pro.avail() ? Pro.st() : {};
   const h = `<div class="card"><h3 style="margin-top:0">${icon('calendar-x')}${PRO_SHOP.name} kündigen</h3>
-    <p class="text2 small">Hier kündigst du dein Abo – ohne Anmeldung und ohne Frist zum Ende des bezahlten Monats. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
+    <p class="text2 small">Hier kündigst du dein Abo – ohne Kundenkonto und ohne Frist zum Ende des bezahlten Monats. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
     ${p.trialEnd && !p.ok ? `<div class="banner">${icon('info')}<div>Du nutzt nur die kostenlose Testphase? Die endet automatisch – kündigen musst du nichts.</div></div>` : ''}
     <form class="form" id="kd-form" onsubmit="return false">
       <div class="field"><span>Art der Kündigung *</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="kind" value="ordentlich" checked><span>Ordentlich</span></label><label class="seg-o"><input type="radio" name="kind" value="außerordentlich"><span>Außerordentlich</span></label></div></div>

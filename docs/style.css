@@ -257,3 +257,24 @@ tr:last-child td { border-bottom: 0; }
 .legal-draft { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: rgba(217, 119, 6, .12); font-size: .92rem; }
 .prose.legal section h2 { scroll-margin-top: 90px; }
 @media (prefers-color-scheme: dark) { .ph { color: #fbbf24; } }
+
+/* 4.0: Free und Pro im Vergleich */
+.cmp-wrap { margin-top: 28px; }
+.cmp-title { font-size: 1.15rem; margin: 0 0 12px; }
+.cmp { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.cmp-t { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.cmp-t th, .cmp-t td { padding: 12px 14px; border-top: 1px solid var(--line); text-align: center; vertical-align: middle; }
+.cmp-t thead th { border-top: 0; font-size: .92rem; }
+.cmp-t thead th small { display: block; font-weight: 500; color: var(--muted); font-size: .78rem; }
+.cmp-t th:first-child, .cmp-t td:first-child { text-align: left; }
+.cmp-t td b { display: block; font-weight: 650; }
+.cmp-t td small { display: block; color: var(--muted); font-size: .84rem; margin-top: 2px; }
+.cmp-t .cmp-g th { background: var(--surface-2, var(--paper)); font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: left; padding: 8px 14px; }
+.cmp-t .cmp-pro { background: var(--accent-soft); }
+.cmp-t thead .cmp-pro { color: var(--accent); }
+.cmp-y, .cmp-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.cmp-y { background: var(--accent-soft); color: var(--accent); }
+.cmp-t .cmp-pro .cmp-y { background: var(--accent); color: var(--accent-ink); }
+.cmp-n { color: var(--muted); }
+.cmp-y svg, .cmp-n svg { width: 15px; height: 15px; }
+@media (max-width: 480px) { .cmp-t th, .cmp-t td { padding: 10px 8px; } .cmp-t { font-size: .88rem; } .cmp-t td small { font-size: .8rem; } }

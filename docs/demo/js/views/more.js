@@ -19,6 +19,7 @@ App.def('/more', () => {
     <button class="duo" data-nav="/assistant"><span class="duo-ic" style="--dc:#8b5cf6">${icon('sparkles')}</span><span class="sp"><b>Assistent</b><small>${Assist.aiReady() ? 'KI-Modus aktiv' : 'Erstellen, erinnern, fragen'}</small></span></button>
   </div>
   ${Leader.active() || KidsHub.unread() ? `<div class="more-shortcuts">${Leader.active() ? `<button class="more-sc" data-nav="/leader">${icon('crown')}<span><b>Cockpit</b><small>Schulleitung</small></span></button>` : ''}${KidsHub.unread() ? `<button class="more-sc" data-nav="/kids">${icon('smile')}<span><b>${KIDS_NAME}</b><small>${plural(KidsHub.unread(), 'neue Nachricht', 'neue Nachrichten')}</small></span><i class="more-sc-dot"></i></button>` : ''}</div>` : ''}
+  ${typeof ProApp !== 'undefined' && ProApp.on() ? ProApp.moreSection(tile) : ''}
   <div class="section-title">Organisation</div>
   <div class="tiles">
     ${tile('/tasks', 'list-todo', 'Aufgaben', '#4f46e5', openTasks ? { v: openTasks, cls: overdue ? 'red' : 'acc' } : null)}

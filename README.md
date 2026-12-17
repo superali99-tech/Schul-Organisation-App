@@ -1,6 +1,6 @@
 # Schulplan – Der Organisations-Planer für Lehrkräfte der Astrid Lindgren Schule
 
-Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. Sie arbeitet komplett **offline**, die Daten bleiben **auf dem Gerät**, und es gibt keine Werbung und kein Konto.
+Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. Sie arbeitet komplett **offline**, die Daten bleiben **auf dem Gerät**, und es gibt keine Werbung. Angemeldet wird mit E-Mail-Adresse oder Telefonnummer – das Konto bleibt nur auf dem Gerät.
 
 📦 **Android:** [`release/Schulplan.apk`](release/Schulplan.apk) (Android 7.0 oder neuer)  
 🖥️ **Windows:** [`release/Schulplan-Setup.exe`](release/Schulplan-Setup.exe) (Windows 10/11, 64 Bit)  
@@ -8,9 +8,12 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 🍎 **Mac:** [`Schulplan-Mac-AppleSilicon.zip`](release/Schulplan-Mac-AppleSilicon.zip) (M1/M2/M3/M4) · [`Schulplan-Mac-Intel.zip`](release/Schulplan-Mac-Intel.zip) (ältere Macs) – macOS 11 oder neuer  
 🐧 **Linux:** [`Schulplan-Linux.deb`](release/Schulplan-Linux.deb) (Ubuntu, Linux Mint, Debian) · [`Schulplan-Linux.AppImage`](release/Schulplan-Linux.AppImage) (alle anderen, 64 Bit)  
 📱 **iPhone/iPad (IPA):** selbst bauen aus [`ios/`](ios/README.md) – oder die Web-App in Safari „Zum Home-Bildschirm“  
-🧒 **Schulplan Kids (für Schüler:innen und Eltern):** [`release/Schulplan-Kids.apk`](release/Schulplan-Kids.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/kids/
+🧒 **Schulplan Kids (für Schüler:innen und Eltern):** [`release/Schulplan-Kids.apk`](release/Schulplan-Kids.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/kids/  
+💎 **Schulplan Pro-App (mit Lizenzschlüssel):** [`release/Schulplan-Pro.apk`](release/Schulplan-Pro.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/pro/
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
+
+**Neu in 4.0:** Anmeldung mit E-Mail-Adresse oder Telefonnummer und Code direkt in der App – in Schulplan, Schulplan Kids und der Pro-App; das Konto bleibt nur auf dem Gerät · Einstellungen → Konto (ändern, abmelden, löschen) · die neue **Schulplan Pro-App** mit Lizenzschlüssel, Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen · Tabelle „Free und Pro im Vergleich“ · Texte passen sauber in ihre Kästchen.
 
 **Neu in 3.1:** Nachrichten an Schulplan Kids – an alle oder einzelne Kinder, mit Sendezeit und „gilt bis“ · Kinder und Eltern schreiben der Lehrkraft zurück (Sprechzeiten einstellbar) · Erinnerung, wenn Neues für die Klasse noch nicht gesendet ist · Widgets und eigene Benachrichtigungs-Zeiten in Schulplan Kids · Schulleitermodus, Schulplan Pro und Schulplan Kids in den Einstellungen unter „Erweiterungen“ · etwas moderneres Design.
 
@@ -108,6 +111,7 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 ## Schulplan Pro
 
 - **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die kostenlose Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“ und Premium-Farbwelten. **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
+- **Schulplan Pro-App:** eigene App (Kennung `app.schulorga.lehrer.pro`, Android und Web-App unter `docs/pro/`) mit allem aus Schulplan und Pro – plus Pro-Zentrale, Arbeitszeit-Erfassung (mit CSV-Export), Klassenarbeiten-Planer (Konflikte, freie Termine), Korrekturen und Auswertungen. Freigeschaltet wird sie mit einem Lizenzschlüssel; in der App steht nur ein Prüfwert (PBKDF2), nie der Schlüssel selbst. Auch gültige Pro-Schlüssel (`SPP1-…`) schalten sie frei. Bauen: `./gradlew assembleProRelease`, Web: `node tools/build-webapp.js --pro`.
 - **Bestellen:** In der App unter *Einstellungen → Schulplan Pro*. Der Bestellknopf ist erst aktiv, wenn in `js/legal.js` die Anbieterdaten (`SELLER`, inkl. **Telefonnummer**) eingetragen sind – oder in `PRO_SHOP.checkoutUrl` eine Bezahlseite (z. B. Stripe-Checkout). In der iPhone-App wird der Kauf nicht angeboten (App-Store-Regeln).
 - **Pro-Schlüssel** (gelten bis zu einem Datum, Verlängerung jeden Monat): `node tools/lizenz.js pro --privat <geheime-Datei> --name "Name" --bis 2027-01-31` oder im `tools/lizenz-generator.html`.
 - **Kündigen und widerrufen:** *Verträge hier kündigen* und *Vertrag hier widerrufen* in der App und auf der Website (`docs/kuendigen.html`), jeweils mit Bestätigung samt Datum und Uhrzeit. Mit einem Zahlungsanbieter kann `PRO_SHOP.cancelUrl` auf dessen Kundenportal zeigen.
@@ -205,7 +209,7 @@ Alle Team-Daten sind Ende-zu-Ende verschlüsselt (AES-256-GCM). Den Schlüssel h
 
 ## Datenschutz
 
-* Alle Daten liegen nur im privaten App-Speicher auf dem Gerät. Das Internet wird für die **Update-Prüfung** genutzt (Abruf von `release/version.json`); dabei werden keine Schul- oder Schülerdaten übertragen.
+* Alle Daten liegen nur im privaten App-Speicher auf dem Gerät – auch das Konto (E-Mail-Adresse oder Telefonnummer, Name). Den Anmeldecode erzeugt und zeigt die App selbst; es wird keine E-Mail und keine SMS verschickt. Das Internet wird für die **Update-Prüfung** genutzt (Abruf von `release/version.json`); dabei werden keine Schul- oder Schülerdaten übertragen.
 * Nur wenn du ihn selbst einschaltest, sendet der **KI-Modus** des Assistenten deine Fragen und die dafür nötigen Einträge an die Claude-API von Anthropic (Schülerdaten nur mit ausdrücklicher Freigabe). **Videoanrufe** laufen über den gewählten Jitsi-Server.
 * Für Android-Cloud-Backups ist die App gesperrt. Gesichert wird nur, was du selbst exportierst.
 * Bitte beachte die Vorgaben deines Bundeslandes zur Verarbeitung von Schülerdaten auf privaten Geräten. Die PIN-Sperre ist empfohlen.

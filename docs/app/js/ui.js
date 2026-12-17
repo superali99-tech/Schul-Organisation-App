@@ -32,6 +32,33 @@ function shiftHue(hex, deg, dl = 0) {
 const rgba = (hex, a) => { const [r, g, b] = hexToRgb(hex || '#64748b'); return `rgba(${r},${g},${b},${a})`; };
 function attrs(o) { return Object.entries(o).filter(([, v]) => v != null && v !== false).map(([k, v]) => (v === true ? k : `${k}="${esc(v)}"`)).join(' '); }
 
+// ------------------------------------------------------------------ Silbentrennung
+// Lange Wörter in Kacheln und Kennzahlen bekommen weiche Trennstellen, damit sie auf schmalen Handys
+// in ihrem Kästchen bleiben („Benach-richtigungen“ statt über den Rand hinaus).
+const HY_WORDS = ('Ab-we-sen-heit Ab-we-sen-hei-ten Ab-we-sen-heits-ta-ge Ar-beits-pha-sen Ar-beits-zeit Arzt-ter-min Auf-sich-ten Auf-sichts-plan Au-to-ma-tisch Aus-wer-tung Aus-wer-tun-gen '
+  + 'Be-nach-rich-ti-gung Be-nach-rich-ti-gun-gen Be-ob-ach-tun-gen Da-ten-schutz Da-ten-si-che-rung Durch-schnitt Ein-stel-lun-gen El-tern-ge-sprä-che Ent-schul-di-gung Ent-schul-di-gun-gen '
+  + 'Er-wei-te-run-gen Farb-wel-ten Fehl-stun-den Fehl-zei-ten Ge-räusch-pe-gel Ge-wich-tung Haus-auf-ga-ben Jah-res-pla-nung Klas-sen-ar-beit Klas-sen-ar-bei-ten Klas-sen-buch Klas-sen-fahrt '
+  + 'Klas-sen-lei-tung Klas-sen-lis-te Kor-rek-tu-ren Laut-stär-ke Leis-tungs-nachw Leis-tungs-nach-weis Leis-tungs-nach-wei-se Li-zenz-schlüs-sel Ma-the-ma-tik Me-tho-den-kof-fer Mit-tei-lung '
+  + 'Mit-tei-lun-gen Mit-ter-nacht Nach-rich-ten No-ten-rech-ner No-ten-schlüs-sel No-ten-über-sicht Pau-sen-auf-sicht Raum-bu-chung Rück-mel-dun-gen Schnell-ak-tio-nen Schul-lei-ter-mo-dus '
+  + 'Schul-lei-tung Schul-vor-ga-ben Sitz-ord-nung Son-nen-un-ter-gang Stun-den-plan Stun-den-uhr Un-ter-richt Un-ter-richts-pla-nung Un-ter-richts-rei-hen Un-ter-richts-the-men Ver-bin-dun-gen '
+  + 'Ver-spä-tun-gen Ver-tre-tung Ver-tre-tun-gen Ver-wal-tung Vor-be-rei-tung Wo-chen-stun-den Zeug-nis-kon-fe-renz Zeug-nis-no-ten Zu-falls-aus-wahl Zu-falls-zah-len do-ku-men-tiert '
+  + 'ent-schul-digt kor-ri-gie-ren un-ent-schul-digt').split(' ');
+const HY_MAP = new Map(HY_WORDS.map((w) => [w.replace(/-/g, ''), w.replace(/-/g, '\u00AD')]));
+const HY_SEL = '.tile, .stat-l, .theme-o small, .k-excuse-btn b, .more-sc, .bento-stats span, .k-new-tile span, .lead-stats span, .cmp-t td > b, .pro-feat h4';
+function hyphenate(root) {
+  if (!root || !root.querySelectorAll) return;
+  for (const el of root.querySelectorAll(HY_SEL)) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = w.nextNode())) {
+      const t = n.nodeValue;
+      if (t.length < 10 || t.includes('\u00AD')) continue;
+      const r = t.replace(/[A-Za-zÄÖÜäöüß]{10,}/g, (x) => HY_MAP.get(x) || x);
+      if (r !== t) n.nodeValue = r;
+    }
+  }
+}
+
 // ------------------------------------------------------------------ Router / App
 const App = {
   routes: [],
@@ -73,6 +100,7 @@ const App = {
   },
   handleBack() {
     if (Lock.active) return false;
+    if (typeof Auth !== 'undefined' && Auth.active && !UI.stack.length) return Auth.back();
     return this.back();
   },
   refresh() { this.render(false); },
@@ -105,6 +133,7 @@ const App = {
     this._dir = '';
     if (typeof navBadges === 'function') { try { navBadges(); } catch (e) { /* egal */ } }
     main.innerHTML = v.html || '';
+    hyphenate(main);
     // FAB
     const fab = $('#fab');
     if (v.fab) {

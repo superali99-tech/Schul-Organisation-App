@@ -21,19 +21,55 @@ const PRO_THEMES = [
 ];
 PRO_THEMES.forEach((t) => { if (!THEMES.some((x) => x.v === t.v)) THEMES.push(t); });
 
+// Vergleich Free / Pro – wie in Shops: eine Zeile je Funktion, Häkchen je Tarif
+const PRO_COMPARE = [
+  ['In Free und Pro'],
+  ['Stundenplan, Klassen, Noten & Anwesenheit', 1, 1],
+  ['Kalender, Aufgaben, Hausaufgaben & Notizen', 1, 1],
+  ['Kollegium, Chat & Vertretungen', 1, 1],
+  ['Erinnerungen & Widgets', 1, 1],
+  ['Schulplan Kids: Updates & Nachrichten', 1, 1],
+  ['Assistent mit festen Befehlen', 1, 1],
+  ['Nur mit Pro'],
+  ['Schulplan KI – ohne API', 0, 1, 'Freie Sätze, Elternbriefe und Zeugnisbemerkungen – direkt auf dem Gerät'],
+  ['Vorlagen-Bibliothek', 0, 1, 'Elternbriefe, Checklisten und Texte'],
+  ['Methoden-Koffer', 0, 1, 'Methoden mit Ablauf, Dauer und Sozialform'],
+  ['Mein Schuljahr in Zahlen', 0, 1, 'Auswertung über alle Klassen'],
+  ['Premium-Farbwelten', 0, 1, 'Aurora, Gold und Nordlicht'],
+  ['Schulplan Pro-App', 0, 1, 'Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen'],
+  ['Laufend neue Inhalte', 0, 1, 'Neue Vorlagen und Methoden mit den Updates'],
+];
+function proCompareTable() {
+  const ck = (v) => (v ? `<span class="cmp-y" role="img" aria-label="enthalten">${icon('check')}</span>` : `<span class="cmp-n" role="img" aria-label="nicht enthalten">${icon('minus')}</span>`);
+  const price = PRO_SHOP.price.toFixed(2).replace('.', ',');
+  return `<div class="card pad0 cmp"><table class="cmp-t">
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Free<small>0 €</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €/${esc(PRO_SHOP.period)}</small></th></tr></thead>
+    <tbody>${PRO_COMPARE.map(([t, f, p, d]) => (f === undefined
+      ? `<tr class="cmp-g"><th scope="rowgroup" colspan="3">${esc(t)}</th></tr>`
+      : `<tr><td><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</td><td>${ck(f)}</td><td class="cmp-pro">${ck(p)}</td></tr>`)).join('')}</tbody>
+  </table></div>`;
+}
+
 function proOpen(url) { if (Native.has) location.href = url; else window.open(url, '_blank', 'noopener'); }
 function proPriceText() { return `${PRO_SHOP.price.toFixed(2).replace('.', ',')} € pro ${PRO_SHOP.period}`; }
 
 // ------------------------------------------------------------------ Status, Test und Schlüssel
 const Pro = {
-  avail() { return typeof EDITION === 'undefined' || EDITION === 'full'; },
+  avail() { return typeof EDITION === 'undefined' || EDITION === 'full' || EDITION === 'pro'; },
+  // Eigene App „Schulplan Pro“: freigeschaltet mit Lizenzschlüssel (ProLicense), ohne Testphase und Kauf in der App
+  app() { return typeof EDITION !== 'undefined' && EDITION === 'pro'; },
   st() { if (!S.settings.pro || typeof S.settings.pro !== 'object') S.settings.pro = {}; return S.settings.pro; },
-  trialActive() { const p = Pro.st(); return !!(p.trialEnd && today() < p.trialEnd); },
+  trialActive() { if (Pro.app()) return false; const p = Pro.st(); return !!(p.trialEnd && today() < p.trialEnd); },
   trialLeft() { const p = Pro.st(); return p.trialEnd ? Math.max(0, daysBetween(today(), p.trialEnd)) : 0; },
-  keyActive() { const p = Pro.st(); return !!(p.ok && (p.master || (p.until && today() <= p.until))); },
+  keyActive() {
+    if (Pro.app()) return typeof ProLicense !== 'undefined' && ProLicense.ok();
+    const p = Pro.st();
+    return !!(p.ok && (p.master || (p.until && today() <= p.until)));
+  },
   active() { return Pro.avail() && (Pro.keyActive() || Pro.trialActive()); },
   status() {
     const p = Pro.st();
+    if (Pro.app()) return Pro.keyActive() ? 'pro' : 'expired';
     if (Pro.keyActive()) return 'pro';
     if (Pro.trialActive()) return 'trial';
     if (p.ok && p.until) return 'expired';
@@ -42,6 +78,7 @@ const Pro = {
   },
   label() {
     const p = Pro.st();
+    if (Pro.app()) return typeof ProLicense !== 'undefined' ? ProLicense.label() : '';
     return { pro: p.master ? 'Dauerhaft aktiv' : `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
   },
   startTrial() {
@@ -89,7 +126,7 @@ const Pro = {
   apply() {
     document.body.classList.toggle('is-pro', Pro.active());
     const th = THEMES.find((t) => t.v === S.settings.themeColor);
-    if (th && th.pro && !Pro.active()) { S.settings.themeColor = 'indigo'; save(); applyTheme(); }
+    if (th && th.pro && !Pro.active() && !Pro.app()) { S.settings.themeColor = 'indigo'; save(); applyTheme(); }
   },
   moreTile() {
     if (!Pro.avail()) return '';
@@ -125,6 +162,7 @@ const Pro = {
 // ------------------------------------------------------------------ Seiten
 App.def('/pro', () => {
   if (!Pro.avail()) return { title: PRO_SHOP.name, html: UI.empty('gem', `${PRO_SHOP.name} gibt es in der Vollversion von Schulplan.`) };
+  if (Pro.app() && typeof ProApp !== 'undefined') return ProApp.page();
   const s = Pro.status();
   const p = Pro.st();
   const canBuy = (typeof proReady === 'function' && proReady()) || !!PRO_SHOP.checkoutUrl;
@@ -140,7 +178,8 @@ App.def('/pro', () => {
   if (s === 'trial-ended') h += `<div class="banner">${icon('info')}<div><b>Deine Testphase ist vorbei</b><br><span class="text2">Alles aus der kostenlosen Vollversion kannst du weiter nutzen. Pro-Funktionen gibt es mit dem Abo.</span></div></div>`;
   if (p.cancel) h += `<div class="banner">${icon('calendar-x')}<div><b>Kündigung gesendet am ${esc(new Date(p.cancel.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }))}</b><br><span class="text2">Zum ${esc(p.cancel.when)}. Die Bestätigung bekommst du per E-Mail.</span></div></div>`;
   // Funktionen
-  h += `<div class="section-title">${icon('sparkles')}Das bekommst du</div><div class="pro-grid">${PRO_FEATURES.map(([ic, t, d]) => `<div class="pro-f"><span>${icon(ic)}</span><b>${esc(t)}</b><small>${esc(d)}</small></div>`).join('')}</div>`;
+  h += `<div class="section-title">${icon('sparkles')}Free und Pro im Vergleich</div>${proCompareTable()}`;
+  h += `<div class="card pro-appcard"><div class="pro-appcard-ic">${icon('smartphone')}</div><div class="sp"><b>Die Schulplan Pro-App</b><span>Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit deinem Pro-Schlüssel freischalten.</span><button class="btn btn-soft btn-sm" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button></div></div>`;
   if (Pro.active()) {
     h += `<div class="section-title">${icon('layout-grid')}Deine Pro-Seiten</div><div class="card pad0"><div class="list">
       ${setItem('bot', 'Schulplan KI', 'Assistent ohne API öffnen', 'data-nav="/assistant"')}
@@ -159,7 +198,7 @@ App.def('/pro', () => {
   if (s === 'trial') h += `<button class="btn btn-ghost btn-block" data-act="pro-end-trial">Testphase vorzeitig beenden</button>`;
   h += `</div>`;
   h += `<div class="section-title">${icon('list-checks')}So funktioniert's</div><ol class="up-steps">
-    <li><b>Testen:</b> ${PRO_SHOP.trialDays} Tage alle Pro-Funktionen – ohne Anmeldung und ohne Zahlungsdaten.</li>
+    <li><b>Testen:</b> ${PRO_SHOP.trialDays} Tage alle Pro-Funktionen – ohne Bestellung und ohne Zahlungsdaten.</li>
     <li><b>Abonnieren:</b> ${esc(proPriceText())}. Du bekommst eine Rechnung per E-Mail und zahlst per Überweisung.</li>
     <li><b>Freischalten:</b> Nach Zahlungseingang kommt dein Pro-Schlüssel per E-Mail – einfügen, fertig.</li>
     <li><b>Kündigen:</b> Jederzeit zum Ende des bezahlten Monats – über „Verträge hier kündigen", ohne Frist.</li></ol>
@@ -226,7 +265,7 @@ A['pro-buy'] = () => {
 App.def('/pro/kuendigen', () => {
   const p = Pro.avail() ? Pro.st() : {};
   const h = `<div class="card"><h3 style="margin-top:0">${icon('calendar-x')}${PRO_SHOP.name} kündigen</h3>
-    <p class="text2 small">Hier kündigst du dein Abo – ohne Anmeldung und ohne Frist zum Ende des bezahlten Monats. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
+    <p class="text2 small">Hier kündigst du dein Abo – ohne Kundenkonto und ohne Frist zum Ende des bezahlten Monats. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
     ${p.trialEnd && !p.ok ? `<div class="banner">${icon('info')}<div>Du nutzt nur die kostenlose Testphase? Die endet automatisch – kündigen musst du nichts.</div></div>` : ''}
     <form class="form" id="kd-form" onsubmit="return false">
       <div class="field"><span>Art der Kündigung *</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="kind" value="ordentlich" checked><span>Ordentlich</span></label><label class="seg-o"><input type="radio" name="kind" value="außerordentlich"><span>Außerordentlich</span></label></div></div>

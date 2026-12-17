@@ -1,13 +1,11 @@
 {
-  "versionCode": 32,
-  "versionName": "3.1.0",
+  "versionCode": 33,
+  "versionName": "4.0.0",
   "date": "2026-12-17",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Nachrichten von deinen Lehrkräften – mit Hinweis, wenn etwas Neues da ist",
-    "Schreib deinen Lehrkräften eine Nachricht – sofort oder später",
-    "Widgets für den Startbildschirm: Stundenplan, Jetzt & als Nächstes, Hausaufgaben, Arbeiten & Termine",
-    "Benachrichtigungen selbst einstellen: Uhrzeiten, Ruhezeit, Erinnerungen vor Arbeiten",
-    "Etwas moderneres Design"
+    "Neu: Anmeldung mit E-Mail-Adresse oder Telefonnummer – der Code erscheint direkt in der App",
+    "Gib an, ob du Schüler:in oder Elternteil bist – Entschuldigungen tragen dann gleich deinen Namen",
+    "Texte passen jetzt sauber in ihre Kästchen, auch bei „Gesendete Entschuldigung“"
   ]
 }

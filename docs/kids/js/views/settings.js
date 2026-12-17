@@ -14,7 +14,7 @@ App.def('/settings', () => {
   const kidsU = typeof KidsHub !== 'undefined' ? KidsHub.unread() : 0;
   const kidsN = typeof KidsHub !== 'undefined' ? activeClasses().filter((c) => KidsHub.connected(c.id).length).length : 0;
   const lead = Leader.active();
-  const h = `${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
+  const h = `${typeof Account !== 'undefined' ? Account.settingsCard() : ''}${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
   <div class="section-title">Erweiterungen</div>
   <div class="card pad0 ext-card"><div class="list">
     ${typeof Pro !== 'undefined' ? Pro.settingsItem() : ''}
@@ -72,17 +72,24 @@ A['set-callbase'] = async () => {
 };
 A['set-profile'] = () => {
   const st = S.settings;
+  const acc = typeof Account !== 'undefined' ? Account.get() : null;
   UI.form({
     title: 'Profil & Schule',
     fields: [
-      { k: 'title', label: 'Anrede', type: 'select', half: true, opts: [{ v: '', l: '–' }, { v: 'Frau', l: 'Frau' }, { v: 'Herr', l: 'Herr' }] },
-      { k: 'teacher', label: 'Name', half: true, ph: 'z. B. Müller' },
+      { k: 'title', label: 'Anrede', type: 'select', opts: [{ v: '', l: '–' }, { v: 'Frau', l: 'Frau' }, { v: 'Herr', l: 'Herr' }] },
+      acc ? { k: 'first', label: 'Vorname', half: true, ph: 'z. B. Julia', req: true } : null,
+      { k: 'teacher', label: acc ? 'Nachname' : 'Name', half: !!acc, ph: 'z. B. Müller', req: !!acc },
       { k: 'school', label: 'Schule', ph: 'z. B. Astrid Lindgren Schule' },
       { k: 'short', label: 'Kürzel', ph: 'z. B. MÜL', half: true },
       { k: 'email', label: 'Dienst-E-Mail', type: 'email', half: true },
     ],
-    values: st,
-    onSave: (v) => { Object.assign(st, v); save(); App.refresh(); },
+    values: { ...st, first: acc ? acc.first : '' },
+    onSave: (v) => {
+      const { first, ...rest } = v;
+      Object.assign(st, rest);
+      if (acc) Object.assign(acc, { first: first || acc.first, last: rest.teacher || acc.last, title: rest.title, school: rest.school });
+      save(); App.refresh();
+    },
   });
 };
 A['set-year'] = () => {
@@ -496,10 +503,12 @@ A['set-reset'] = async () => {
   if (!(await UI.confirm('<b>Alle Daten</b> (Klassen, Schüler:innen, Noten, Termine …) unwiderruflich löschen?', { danger: true, ok: 'Weiter' }))) return;
   const txt = await UI.prompt('Zur Bestätigung „LÖSCHEN" eintippen', { ph: 'LÖSCHEN' });
   if ((txt || '').trim().toUpperCase() !== 'LÖSCHEN') { UI.toast('Abgebrochen'); return; }
+  const signed = typeof Account !== 'undefined' && Account.signedIn();
   Store.replace(defaultData());
+  if (signed) { Account.applyProfile(); S.settings.onboarded = true; Store.save.flush(); }
   applyTheme();
   App.navigate('/today', { root: true });
-  showOnboarding();
+  if (!signed) showOnboarding();
 };
 
 // ------------------------------------------------------------------ Über

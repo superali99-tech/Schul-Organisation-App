@@ -19,7 +19,7 @@ function lcB64(s) {
 
 // Geheime Hausschlüssel für Pro und Schullizenz: Im Code steht nur ein gesalzener PBKDF2-Fingerabdruck,
 // nie der Schlüssel selbst. Groß-/Kleinschreibung, Leerzeichen und Bindestriche spielen keine Rolle.
-const MASTER_KEYS = { pro: { s: '6GPQUmyraupNew-XjhV6oQ', h: 'EmZM4aqYQWIC5hjiF95lcrs26k9fNHyzsLg_Zep1fes' }, lic: { s: 'dw-iMQEI-hMf-2cBHvY35w', h: '9vyH1f4--dvuhVdI8kjViZmgWDxnZPfrrSoWVYOkPj8' } };
+const MASTER_KEYS = { pro: { s: '6GPQUmyraupNew-XjhV6oQ', h: 'EmZM4aqYQWIC5hjiF95lcrs26k9fNHyzsLg_Zep1fes' }, lic: { s: 'dw-iMQEI-hMf-2cBHvY35w', h: '9vyH1f4--dvuhVdI8kjViZmgWDxnZPfrrSoWVYOkPj8' }, app: { s: 'rw2rfyxCasGw-dkv5Cs6eQ', h: 'XrIo2mbmjy8JqlAJC_rWJunFirtOqZfEnU57VZnPbx8' } };
 async function masterKeyIs(kind, input) {
   const m = MASTER_KEYS[kind];
   const k = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -118,7 +118,16 @@ const Edition = {
   },
   apply() {
     document.body.classList.toggle('edition-demo', Edition.demo());
-    document.title = EDITION === 'demo' ? 'Schulplan Demo' : 'Schulplan';
+    document.body.classList.toggle('edition-pro', EDITION === 'pro');
+    document.title = { demo: 'Schulplan Demo', pro: 'Schulplan Pro' }[EDITION] || 'Schulplan';
+    if (EDITION === 'pro') {
+      // Schulplan Pro: Startseite heißt „Zentrale“
+      const n = document.getElementById('nav-today');
+      if (n) n.innerHTML = icon('layout-dashboard');
+      const l = document.querySelector('#bottomnav [data-tab="today"] .nav-l');
+      if (l) l.textContent = 'Zentrale';
+    }
+    if (typeof Pro !== 'undefined' && Pro.avail()) Pro.apply();
   },
   afterRender(path, main) {
     if (!Edition.demo()) return;

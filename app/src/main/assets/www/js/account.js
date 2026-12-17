@@ -199,6 +199,7 @@ const Auth = {
         <button class="btn btn-primary btn-block btn-lg" type="submit">${icon('key')}<span>Freischalten</span></button>
       </form>
       <ul class="au-list">${feats.map((t) => `<li>${icon('circle-check')}<span>${t}</span></li>`).join('')}</ul>
+      ${p.at || Account.get() ? `<div class="au-links"><button type="button" class="btn btn-ghost btn-sm" data-au="backup">${icon('download')}Daten sichern</button></div>` : ''}
       <p class="au-fine">Noch keinen Schlüssel? <a class="lk" href="mailto:${esc(SELLER.email)}?subject=${encodeURIComponent('Lizenz für Schulplan Pro')}">Lizenz anfragen</a> · Es gelten die <a class="lk" data-legal="agbpro">AGB von Schulplan Pro</a>.</p>`;
   },
   v_start() {
