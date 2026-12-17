@@ -9,32 +9,35 @@
     "Für Schulen: Schulplan Demo und Schullizenz – die Standardversion bleibt kostenlos"
   ],
   "desktop": {
-    "version": "2.7.4",
-    "date": "2026-11-28",
+    "version": "2.8.0",
+    "date": "2026-12-17",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
-      "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
+      "Nutzungsbedingungen und überarbeitete Datenschutzerklärung – einmalige Zustimmung nach dem Update",
+      "Zustimmung beim Kollegium, bei der Schulleiter-Anmeldung und für den KI-Modus; Einstellungen → Rechtliches",
+      "Für Schulen: Schulplan Demo und Schullizenz – die Standardversion bleibt kostenlos"
     ]
   },
   "mac": {
-    "version": "2.7.4",
-    "date": "2026-11-28",
+    "version": "2.8.0",
+    "date": "2026-12-17",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
-      "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
+      "Nutzungsbedingungen und überarbeitete Datenschutzerklärung – einmalige Zustimmung nach dem Update",
+      "Zustimmung beim Kollegium, bei der Schulleiter-Anmeldung und für den KI-Modus; Einstellungen → Rechtliches",
+      "Für Schulen: Schulplan Demo und Schullizenz – die Standardversion bleibt kostenlos"
     ]
   },
   "linux": {
-    "version": "2.7.4",
-    "date": "2026-11-28",
+    "version": "2.8.0",
+    "date": "2026-12-17",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Alle Farbringe bewegen sich – Knöpfe, Dialoge und Begrüßung",
-      "Bleibt flüssig; anhalten mit „Farbringe bewegen“ in den Einstellungen"
+      "Nutzungsbedingungen und überarbeitete Datenschutzerklärung – einmalige Zustimmung nach dem Update",
+      "Zustimmung beim Kollegium, bei der Schulleiter-Anmeldung und für den KI-Modus; Einstellungen → Rechtliches",
+      "Für Schulen: Schulplan Demo und Schullizenz – die Standardversion bleibt kostenlos"
     ]
   }
 }
