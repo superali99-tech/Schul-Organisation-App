@@ -49,7 +49,8 @@ const sw = `/* Schulplan Web-App – Offline-Speicher. Automatisch erzeugt (tool
 const CACHE = 'schulplan-${DEMO ? ED + '-' : ''}${version}';
 const FILES = ${JSON.stringify(list, null, 0)};
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // Frisch vom Server holen (nicht aus dem Browser-Zwischenspeicher), damit ein Update wirklich die neuen Dateien bekommt
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ${DEMO ? `k.startsWith('schulplan-${ED}-')` : "k.startsWith('schulplan-') && !k.startsWith('schulplan-demo-') && !k.startsWith('schulplan-kids-') && !k.startsWith('schulplan-pro-')"}).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
