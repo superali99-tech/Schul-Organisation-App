@@ -1,14 +1,13 @@
 {
-  "versionCode": 38,
-  "versionName": "4.4.0",
+  "versionCode": 39,
+  "versionName": "4.4.1",
   "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Pro.apk",
   "notes": [
+    "Nachrichten an Schüler:innen gehen jetzt ganz ohne Datei – automatisch oder als Link in der Klassen-Gruppe, per E-Mail an die Eltern oder als QR-Code",
+    "Neue Fassung der Datenschutzerklärung (Nachrichten als Link)",
     "Neu: die Design-KI im Designstudio – auch mit allen Pro-Vorlagen und Generatoren, offline ohne API",
     "Drucken ohne Schulplan-Wasserzeichen",
-    "Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten",
-    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB Schulplan Pro",
-    "Neu: das Designstudio mit allen Pro-Vorlagen – Arbeitsblätter, Pläne, Stundenpläne, Urkunden und mehr gestalten und drucken",
-    "Arbeitsblatt-Generatoren, QR-Codes, beliebig viele Seiten, eigene Vorlagen und Klassensatz (ein Blatt je Kind mit Namen)"
+    "Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten"
   ]
 }

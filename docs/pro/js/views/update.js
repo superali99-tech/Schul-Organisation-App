@@ -5,6 +5,14 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.4.1', items: [
+    'Nachrichten an Schüler:innen gehen jetzt ganz ohne Datei: Ist „Automatisch verteilen“ eingerichtet, kommen sie nach „Senden“ von selbst an – sonst teilst du einen Link in der Klassen-Gruppe, schickst ihn per E-Mail an die Eltern oder zeigst einen QR-Code',
+    'Der Link ist verschlüsselt und von dir unterschrieben: Nur Kinder deiner Klasse können die Nachricht öffnen, persönliche Nachrichten nur das jeweilige Kind. Der Nachrichtentext steht nie im Klartext darin',
+    'Bei jeder Nachricht siehst du, ob und wie sie gesendet wurde, und kannst sie jederzeit erneut senden',
+    'Neue Fassung der Datenschutzerklärung (Nachrichten als Link)',
+    'Schulplan Kids: Nachrichten deiner Lehrkraft öffnen sich mit einem Tippen auf den Link – oder du scannst den QR-Code bzw. fügst den Link unter Nachrichten ein',
+    'Schulplan Kids: neue Fassung der Datenschutzerklärung (Nachrichten als Link)',
+  ] },
   { v: '4.4.0', items: [
     'Neu: die Design-KI im Designstudio – beschreibe, was du brauchst („Arbeitsblatt über Igel für Klasse 3, grün“, „Einladung zum Elternabend am 12.3. um 19 Uhr“), und sie gestaltet es für dich. Sie läuft offline auf deinem Gerät, ohne Internet und ohne API',
     'Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“, „füge 2 Aufgaben hinzu“, „Seite kariert“), dazu „Verbessern“, „Verschönern“ und „Noch ein Vorschlag“. Alles lässt sich rückgängig machen, und selbst gestalten geht weiterhin',

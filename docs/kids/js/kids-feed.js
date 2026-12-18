@@ -211,6 +211,11 @@ const KidsFeed = {
       if (KidsFeed.again) { KidsFeed.again = false; KidsFeed.schedule(); }
     }
   },
+  // Sofort verteilen – wartet kurz, falls gerade schon geschrieben wird
+  async publishNow() {
+    for (let i = 0; i < 60 && KidsFeed.busy; i++) await new Promise((r) => setTimeout(r, 250));
+    return KidsFeed.publish(true);
+  },
   write(body) {
     return new Promise((res) => {
       const id = 'kfw' + Date.now() + Math.random().toString(36).slice(2, 6);

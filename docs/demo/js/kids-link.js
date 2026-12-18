@@ -5,6 +5,8 @@
    - Entschuldigung oder Nachricht vom Kind/von den Eltern an die Lehrkraft: SPE1.…  (mit dem Schlüssel des Kindes verschlüsselt)
    - Nachrichten der Lehrkraft an die ganze Klasse (Klassenteil) oder an einzelne Kinder (persönlicher Teil),
      mit Sendezeit und „gilt bis“ – die Kinder-App zeigt sie erst ab der Sendezeit und erinnert dann
+   - Nachricht als Link (ab 4.4.1): SPM1.… hinter „#“ im Link – verschlüsselt und unterschrieben wie das Update,
+     ganz ohne Datei. Mit „Automatisch verteilen“ geht sie zusätzlich von selbst über die Cloud-Datei raus.
    Kein Kind kann Daten anderer Kinder lesen. Private Notizen der Lehrkraft werden nie übertragen. */
 'use strict';
 
@@ -238,6 +240,119 @@ const KidsHub = {
     } catch (e) { console.error(e); UI.toast('Update konnte nicht erstellt werden', { type: 'err' }); }
   },
 
+  // ---------------------------------------------------------------- Nachrichten senden – ohne Datei
+  // Die Nachricht(en) als kurzer Code SPM1.… – verschlüsselt (für die Klasse bzw. für einzelne Kinder) und unterschrieben.
+  // Der Code steht im Link hinter „#“: Diesen Teil schickt der Browser nie an einen Server.
+  async msgCode(classId, list) {
+    const c = cls(classId);
+    const k = KidsHub.cls(classId, true);
+    const sign = await KidsHub.ensureSign();
+    const p = { schulplan: 'kids-msg', v: 1, h: KidsHub.hub().id, c: k.tag, at: Date.now(), cn: c.name, t: KidsHub.teacherName() };
+    // Adresse fürs automatische Verteilen – verschlüsselt, weil Links oft weitergeleitet werden (z. B. an Eltern)
+    if (typeof KidsFeed !== 'undefined') p.fe = await KCrypto.seal(k.ckey, { f: KidsFeed.link() || '' });
+    const all = list.filter((m) => !(m.to || []).length).map(KidsHub.msgOut);
+    if (all.length) p.d = await KCrypto.seal(k.ckey, { msg: all });
+    const per = {};
+    list.filter((m) => (m.to || []).length).forEach((m) => m.to.forEach((sid) => { if (k.students[sid]) (per[sid] = per[sid] || []).push(KidsHub.msgOut(m)); }));
+    if (Object.keys(per).length) {
+      p.s = {};
+      for (const [sid, ms] of Object.entries(per)) p.s[k.students[sid].tag] = await KCrypto.seal(k.students[sid].skey, { msg: ms });
+    }
+    p.sig = await Sig.sign(p, sign.priv);
+    return KCrypto.code('SPM1.', p);
+  },
+  openMail(href) { window.location.href = href; },
+  msgLink(code) { return (typeof UPD_SITE !== 'undefined' ? UPD_SITE : 'https://superali99-tech.github.io/Schul-Organisation-App/') + 'k/#' + code; },
+  // Begleittext: Betreff nur bei sichtbaren Nachrichten an die ganze Klasse – der Nachrichtentext selbst steht nie darin
+  msgText(classId, list, link) {
+    const c = cls(classId);
+    const soon = Date.now() + 60000;
+    const open = list.filter((m) => !(m.to || []).length && m.at <= soon);
+    const plan = list.filter((m) => m.at > soon);
+    const pers = list.filter((m) => (m.to || []).length && m.at <= soon);
+    const lines = [`📬 ${list.length === 1 ? 'Nachricht' : 'Nachrichten'} von ${KidsHub.teacherName()} an die Klasse ${c.name}${open.length ? ':' : ''}`];
+    open.slice(0, 3).forEach((m) => lines.push(`💬 ${kmsgType(m).l}: ${m.t}`));
+    if (pers.length) lines.push(pers.length === list.length ? 'Nur für einzelne Kinder – nur sie können sie öffnen.' : `Dazu ${plural(pers.length, 'Nachricht', 'Nachrichten')} für einzelne Kinder.`);
+    if (plan.length) lines.push(plan.length === 1 ? `Erscheint am ${kmsgTime(plan[0].at)}.` : `Dazu ${plural(plan.length, 'geplante Nachricht', 'geplante Nachrichten')}.`);
+    return `${lines.join('\n')}\n\nÖffnen in ${KIDS_NAME}:\n${link}`;
+  },
+  // E-Mail-Adressen der Eltern: ganze Klasse oder nur die der ausgewählten Kinder
+  msgMails(classId, list) {
+    const ids = list.some((m) => !(m.to || []).length) ? studentsOf(classId).map((x) => x.id) : [...new Set(list.flatMap((m) => m.to || []))];
+    return [...new Set(ids.map((id) => (stu(id) || {}).parentEmail).filter(Boolean))];
+  },
+  // Senden: automatisch (wenn eingerichtet) und/oder als Link – eine Datei braucht es nicht mehr
+  async sendMsg(classId, ids) {
+    const c = cls(classId);
+    const k = KidsHub.cls(classId);
+    const list = ((k && k.msgs) || []).filter((m) => ids.includes(m.id));
+    if (!c || !list.length) return;
+    const feedOn = typeof KidsFeed !== 'undefined' && !!KidsFeed.link();
+    if (feedOn) UI.toast('Wird gesendet …', { ms: 1500 });
+    const auto = feedOn ? await KidsFeed.publishNow() : false;
+    let code;
+    try { code = await KidsHub.msgCode(classId, list); } catch (e) { console.error(e); UI.toast('Die Nachricht konnte nicht verschlüsselt werden', { type: 'err' }); return; }
+    const link = KidsHub.msgLink(code);
+    const text = KidsHub.msgText(classId, list, link);
+    const m0 = list[0], tt = kmsgType(m0);
+    const soon = Date.now() + 60000;
+    const plan = list.every((m) => m.at > soon);
+    const anyAll = list.some((m) => !(m.to || []).length);
+    const mails = KidsHub.msgMails(classId, list);
+    const desk = !!window.SCHULPLAN_DESKTOP || (!Native.has && !navigator.share);
+    const mark = (how) => { list.forEach((m) => { m.sent = Date.now(); m.via = how; }); save(); if (App.path.startsWith('/kids')) App.refresh(); };
+    if (auto) mark('auto');
+    const who = (m) => (m.to || []).length ? (m.to.length === 1 && stu(m.to[0]) ? sName(stu(m.to[0])) : plural(m.to.length, 'Kind', 'Kinder')) : 'Ganze Klasse ' + c.name;
+    const prev = list.length === 1
+      ? `<div class="km-prev" style="--mc:${tt.c}"><span class="km-ic">${icon(tt.i)}</span><div><b>${esc(m0.t)}</b><small>${esc([tt.l, who(m0), m0.at > soon ? 'erscheint ' + kmsgTime(m0.at) : 'sofort', kmsgUntil(m0)].filter(Boolean).join(' · '))}</small></div></div>`
+      : `<div class="km-prev"><span class="km-ic">${icon('message-circle')}</span><div><b>${esc(plural(list.length, 'Nachricht', 'Nachrichten'))}</b><small>Klasse ${esc(c.name)}</small></div></div>`;
+    const row = (x, ic, t, sub, col) => `<button type="button" class="li" data-x="${x}"><div class="li-ic set-ic" style="--lc:${col}">${icon(ic)}</div><div class="li-main"><div class="li-t">${esc(t)}</div>${sub ? `<div class="li-s">${esc(sub)}</div>` : ''}</div>${icon('chevron-right', 'chev')}</button>`;
+    const ways = `<div class="card pad0 km-ways"><div class="list">
+        ${row('share', desk ? 'copy' : 'share-2', desk ? 'Nachricht mit Link kopieren' : 'In die Klassen-Gruppe teilen', desk ? 'Dann in WhatsApp, Signal, Teams oder eine E-Mail einfügen' : 'WhatsApp, Signal, Teams, E-Mail …', '#16a34a')}
+        ${row('mail', 'mail', mails.length ? `Per E-Mail an die Eltern (${mails.length})` : 'Per E-Mail', mails.length ? 'Adressen aus der Klassenliste, unsichtbar in Bcc' : 'Mit deinem E-Mail-Programm', '#0ea5e9')}
+        ${link.length <= 1500 ? row('qr', 'qr-code', 'QR-Code zeigen', 'Im Unterricht mit Schulplan Kids scannen', '#8b5cf6') : ''}
+        ${row('copy', 'link', 'Nur den Link kopieren', '', '#64748b')}
+      </div></div>`;
+    const safe = `<p class="muted small km-safe">${icon('lock')}<span>Verschlüsselt und von dir unterschrieben – nur ${anyAll ? 'Kinder deiner Klasse' : 'die ausgewählten Kinder'} können sie öffnen.</span></p>`;
+    let title, body;
+    if (auto) {
+      title = plan ? 'Geplant ✓' : 'Gesendet ✓';
+      body = `<div class="km-done">${icon('circle-check')}<div><b>${plan ? `Erscheint am ${esc(kmsgTime(m0.at))} bei den Kindern` : 'Die Kinder bekommen sie automatisch'}</b><span>Über „Automatisch verteilen“ – mit Benachrichtigung auf dem Handy. Eine Datei brauchst du nicht.</span></div></div>${prev}
+        <p class="text2 small km-how">Kinder, die das automatische Verteilen noch nicht haben, erreichst du zusätzlich per Link:</p>${ways}${safe}`;
+    } else {
+      title = 'Nachricht senden';
+      body = `${prev}${feedOn ? `<div class="banner warn">${icon('triangle-alert')}<div>Automatisch senden hat gerade nicht geklappt – ist die Cloud-Datei noch da? Teile die Nachricht diesmal per Link.</div></div>` : ''}
+        <p class="text2 small km-how">So kommt sie an – <b>ganz ohne Datei</b>: Teile den Link. Die Kinder tippen darauf und lesen die Nachricht in ${KIDS_NAME}.</p>${ways}
+        ${!feedOn && typeof KidsFeed !== 'undefined' && KidsFeed.supported() ? `<div class="banner km-tip">${icon('sparkles')}<div><b>Noch einfacher:</b> Einmal „Automatisch verteilen“ einrichten – dann kommt jede Nachricht von selbst bei den Kindern an, mit Benachrichtigung. <a class="lk" data-x="setup">Jetzt einrichten</a></div></div>` : ''}${safe}`;
+    }
+    UI.open({
+      title, body, cls: 'km-sheet',
+      foot: `<button class="btn btn-primary" data-x="ok">${icon('check')}Fertig</button><button class="btn btn-ghost" data-x="file">${icon('file-down')}Ganzes Update als Datei</button>`,
+      onMount: (el, mm) => {
+        el.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-x]');
+          if (!b) return;
+          const x = b.dataset.x;
+          if (x === 'ok') mm.close();
+          else if (x === 'share') { Files.share(`${KIDS_NAME} · Klasse ${c.name}`, text); mark('link'); }
+          else if (x === 'copy') { Files.copy(link); mark('link'); }
+          else if (x === 'mail') {
+            const subj = list.length === 1 && !(m0.to || []).length && m0.at <= soon ? `Klasse ${c.name}: ${m0.t}` : `Nachricht von ${KidsHub.teacherName()} – Klasse ${c.name}`;
+            const head = `mailto:?${mails.length ? 'bcc=' + encodeURIComponent(mails.join(',')) + '&' : ''}subject=${encodeURIComponent(subj)}&body=`;
+            let href = head + encodeURIComponent(text);
+            if (href.length > 1900) { Files.copy(text); href = head + encodeURIComponent('Die Nachricht mit dem Link ist kopiert – bitte hier einfügen.'); }
+            mark('mail');
+            KidsHub.openMail(href);
+          } else if (x === 'qr') {
+            mark('qr');
+            UI.open({ title: 'QR-Code für die Klasse', body: `<div class="qr-box km-qr">${qrSVG(link)}</div><p class="center small text2">In ${KIDS_NAME}: <b>Verbinden</b> → <b>QR-Code scannen</b>. Oder einfach mit der Handy-Kamera scannen.</p>` });
+          } else if (x === 'setup') { mm.close(); KidsFeed.setup(); }
+          else if (x === 'file') { mm.close(); KidsHub.sendUpdate(classId); }
+        });
+      },
+    });
+  },
+
   // ---------------------------------------------------------------- Nachricht an die Kinder schreiben
   msgForm(classId, pre = {}) {
     const ready = activeClasses().filter((c) => KidsHub.connected(c.id).length);
@@ -252,7 +367,7 @@ const KidsHub = {
     const later = new Date(Date.now() + 3600000);
     UI.form({
       title: `Nachricht an ${c.name}`,
-      submit: 'Speichern & senden',
+      submit: 'Senden',
       fields: [
         { k: 'who', label: 'An wen?', type: 'seg', opts: [{ v: 'all', l: 'Ganze Klasse', i: 'users' }, { v: 'some', l: 'Ausgewählte', i: 'user-check' }] },
         { k: 'to', label: `Kinder (${studs.length} verbunden)`, type: 'multi', opts: studs.map((s) => ({ v: s.id, l: sName(s) })), if: 'who=some' },
@@ -266,7 +381,7 @@ const KidsHub = {
         { type: 'section', label: 'Bis wann gilt sie?', i: 'calendar-clock' },
         { k: 'ud', label: 'Datum (optional)', type: 'date', half: true },
         { k: 'ut', label: 'Uhrzeit (optional)', type: 'time', half: true },
-        { type: 'html', html: `<p class="muted small" style="margin:2px 2px 0">Die Kinder sehen die Nachricht ab der Sendezeit und bekommen dann eine Benachrichtigung. Danach teilst du das Update wie gewohnt (z. B. in der Klassen-Gruppe). Nach dem „gilt bis“ verschwindet sie aus der Liste.</p>` },
+        { type: 'html', html: `<p class="muted small" style="margin:2px 2px 0">Die Kinder sehen die Nachricht ab der Sendezeit und bekommen dann eine Benachrichtigung. Gesendet wird ohne Datei: automatisch (wenn eingerichtet) oder als Link, z. B. in der Klassen-Gruppe. Nach dem „gilt bis“ verschwindet sie aus der Liste.</p>` },
       ],
       values: { who: pre.to && pre.to.length ? 'some' : 'all', to: pre.to || [], ty: pre.ty || 'info', t: pre.t || '', x: '', when: 'now', sd: iso(later), st: `${pad2(later.getHours())}:00`, ud: '', ut: '' },
       onSave: async (v) => {
@@ -282,10 +397,10 @@ const KidsHub = {
         if (v.ud && dateTimeMs(v.ud, v.ut || '23:59') <= at) { UI.toast('„Gilt bis“ muss nach der Sendezeit liegen', { type: 'err' }); return false; }
         const k = KidsHub.cls(classId, true);
         k.msgs = (k.msgs || []).filter((m) => kmsgEnd(m) ? kmsgEnd(m) > Date.now() - 60 * 86400000 : m.at > Date.now() - 90 * 86400000);
-        k.msgs.unshift({ id: uid(), ty: v.ty || 'info', t: v.t.trim(), x: (v.x || '').trim(), at, ud: v.ud || '', ut: v.ut || '', to, created: Date.now(), reply: pre.reply || '' });
+        const msg = { id: uid(), ty: v.ty || 'info', t: v.t.trim(), x: (v.x || '').trim(), at, ud: v.ud || '', ut: v.ut || '', to, created: Date.now(), reply: pre.reply || '' };
+        k.msgs.unshift(msg);
         save();
-        UI.toast(v.when === 'later' ? `Geplant für ${kmsgTime(at)} – jetzt das Update teilen` : 'Gespeichert – jetzt das Update teilen', { ms: 4000 });
-        setTimeout(() => KidsHub.sendUpdate(classId), 350);
+        setTimeout(() => KidsHub.sendMsg(classId, [msg.id]), 300);
         return true;
       },
     });
@@ -428,7 +543,7 @@ App.def('/kids', () => {
   html += `<div class="section-title">${icon('shield-check')}So bleibt es sicher</div><div class="card"><ul class="up-list">
     <li>Jedes Kind bekommt einen eigenen Code und sieht <b>nur die eigenen</b> Noten und Fehlzeiten.</li>
     <li>Alles ist Ende-zu-Ende verschlüsselt und von dir digital unterschrieben – niemand kann Updates fälschen.</li>
-    <li>Es gibt keinen Server: Du teilst Updates als Datei (z. B. in der Klassen-Gruppe oder per E-Mail) – oder automatisch über deine eigene Cloud. Auch dort liegt alles nur verschlüsselt.</li>
+    <li>Es gibt keinen Server: Nachrichten teilst du als Link, Updates als Datei (z. B. in der Klassen-Gruppe oder per E-Mail) – oder alles geht automatisch über deine eigene Cloud. Auch dort liegt alles nur verschlüsselt.</li>
     <li>Private Notizen, Beobachtungen und Gesprächsprotokolle werden nie übertragen.</li></ul></div>`;
   return { title: KIDS_NAME, tab: 'more', icon: 'smile', html };
 });
@@ -451,8 +566,9 @@ App.def('/kids/:classId', (p) => {
   const mrow = (m) => {
     const t = kmsgType(m);
     const who = (m.to || []).length ? (m.to.length === 1 ? (stu(m.to[0]) ? sName(stu(m.to[0])) : '1 Kind') : plural(m.to.length, 'Kind', 'Kinder')) : 'Ganze Klasse';
-    const state = m.at > nowMs ? `<span class="badge acc">${icon('clock')}${esc(kmsgTime(m.at))}</span>` : kmsgLive(m) ? '<span class="badge green">aktiv</span>' : '<span class="badge">abgelaufen</span>';
-    return `<div class="li"><div class="li-ic set-ic" style="--lc:${t.c}">${icon(t.i)}</div><div class="li-main"><div class="li-t">${esc(m.t)}</div><div class="li-s">${esc([t.l, who, kmsgUntil(m)].filter(Boolean).join(' · '))}</div><div class="row row-wrap" style="gap:4px;margin-top:4px">${state}</div></div><button class="btn btn-icon btn-ghost" data-act="kids-msg-del" data-c="${c.id}" data-id="${m.id}" aria-label="Löschen">${icon('trash-2')}</button></div>`;
+    const state = (m.at > nowMs ? `<span class="badge acc">${icon('clock')}${esc(kmsgTime(m.at))}</span>` : kmsgLive(m) ? '<span class="badge green">aktiv</span>' : '<span class="badge">abgelaufen</span>')
+      + (m.sent ? `<span class="badge">${icon(m.via === 'auto' ? 'cloud' : 'send')}${m.via === 'auto' ? 'automatisch gesendet' : 'gesendet'}</span>` : '');
+    return `<div class="li"><div class="li-ic set-ic" style="--lc:${t.c}">${icon(t.i)}</div><div class="li-main"><div class="li-t">${esc(m.t)}</div><div class="li-s">${esc([t.l, who, kmsgUntil(m)].filter(Boolean).join(' · '))}</div><div class="row row-wrap" style="gap:4px;margin-top:4px">${state}</div></div>${kmsgLive(m) ? `<button class="btn btn-icon btn-ghost" data-act="kids-msg-send" data-c="${c.id}" data-id="${m.id}" aria-label="Senden" title="Senden">${icon('send')}</button>` : ''}<button class="btn btn-icon btn-ghost" data-act="kids-msg-del" data-c="${c.id}" data-id="${m.id}" aria-label="Löschen">${icon('trash-2')}</button></div>`;
   };
   html += `<div class="section-title">${icon('message-circle')}Nachrichten an die Kinder</div>
     <div class="card pad0"><div class="list">${msgs.slice(0, 12).map(mrow).join('')}
@@ -476,6 +592,7 @@ A['kids-share'] = (el) => {
 };
 A['kids-send'] = (el) => KidsHub.sendUpdate(el.dataset.id);
 A['kids-msg'] = (el) => KidsHub.msgForm(el.dataset.id || '');
+A['kids-msg-send'] = (el) => KidsHub.sendMsg(el.dataset.c, [el.dataset.id]);
 // Von überall (Heute, Mehr, Einstellungen): Nachricht an Schüler:innen in Schulplan Kids
 A['kids-msg-go'] = () => {
   if (activeClasses().some((c) => KidsHub.connected(c.id).length)) { KidsHub.msgForm(''); return; }

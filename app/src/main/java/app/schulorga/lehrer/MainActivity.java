@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
         String action = intent.getAction();
         if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null) {
             Uri u = intent.getData();
-            if ("schulorga".equals(u.getScheme())) deliverIncoming(u.toString());
+            if ("schulorga".equals(u.getScheme()) || "schulplankids".equals(u.getScheme())) deliverIncoming(u.toString());
             else readIncomingUri(u);
         } else if (Intent.ACTION_SEND.equals(action)) {
             Uri stream = intent.getParcelableExtra(Intent.EXTRA_STREAM);

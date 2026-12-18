@@ -608,6 +608,7 @@ App.onIncoming = async (text) => {
   UI.closeAll();
   if (typeof Kids !== 'undefined' && Kids.on()) { Kids.incoming(text); return; }
   if (/SPE1\./.test(text) && typeof KidsHub !== 'undefined') { KidsHub.importExcuses(text); return; }
+  if (/SPM1\./.test(text)) { UI.toast('Das ist eine Nachricht an Schüler:innen – sie öffnet sich in Schulplan Kids.', { ms: 5000 }); return; }
   if (/SO1J\./.test(text)) { Team.acceptForm(text); return; }
   if (/SO1I\./.test(text)) { Team.acceptInvite(text); return; }
   if (/^\d{4,6}$/.test(text)) { Team.acceptForm('', `„${esc(text)}" ist die <b>PIN</b>. Für den Beitritt brauchst du zusätzlich die Einladungs-Nachricht.`); return; }
