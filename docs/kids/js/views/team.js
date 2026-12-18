@@ -615,6 +615,8 @@ App.onIncoming = async (text) => {
   try { obj = JSON.parse(text); } catch (e) { obj = null; }
   if (obj && obj.schulorga === 'team-invite' && obj.code) { Team.acceptForm(obj.code); return; }
   if (obj && obj.schulorga === 'team-update') { Team.importUpdate(obj); return; }
+  // Design aus dem Designstudio (von Kolleg:innen geteilt)
+  if (obj && obj.schulplan === 'design' && typeof Studio !== 'undefined' && Studio.avail()) { Studio.importObj(obj); return; }
   // Verschlüsselte Sicherung (Schulplan Pro) – öffnen geht auch ohne Pro
   if (obj && obj.schulplan === 'backup-enc' && typeof vaultOpen === 'function') {
     const d = await vaultOpen(obj);

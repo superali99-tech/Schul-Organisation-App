@@ -5,6 +5,14 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.3.0', items: [
+    'Neu: das Designstudio – Arbeitsblätter, Wochen- und Arbeitspläne, Stundenpläne, Terminübersichten, Elternbriefe, Urkunden, Plakate, Tischkärtchen und mehr gestalten, drucken oder als PDF speichern. Zu finden unter Mehr → Designstudio, auf der Startseite und in den Einstellungen',
+    '32 Vorlagen in vielen Farben, dazu Schriften, Symbole, Formen, Tabellen, Linien und Bilder; Rückgängig und Wiederholen; Platzhalter wie {Name}, {Klasse} und {Datum} werden beim Drucken ausgefüllt',
+    'Mit Schulplan Pro und in der Pro-App: 16 zusätzliche Pro-Vorlagen, Arbeitsblatt-Generatoren (Rechenaufgaben, Zahlenmauern, Wortsuche, Lückentext, Buchstabensalat – auf Wunsch mit Lösungsblatt), beliebig viele Seiten, QR-Codes, eigene Vorlagen und Klassensatz (ein Blatt je Kind mit Namen)',
+    'Nachricht an Schüler:innen jetzt gut sichtbar: Einstellungen → Erweiterungen, unter Mehr und auf der Startseite („An Kinder“)',
+    'Wichtig: Schulplan braucht ab dieser Version einen Lizenzschlüssel – die Schullizenz der Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern. Schulplan Kids und die Demo bleiben ohne Schlüssel',
+    'Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB (Lizenzschlüssel, Designstudio)',
+  ] },
   { v: '4.2.0', items: [
     'Schulplan Pro und die Pro-App: 12 neue Pro-Werkzeuge für Klassenleitung und Unterricht – zu finden unter Mehr → Pro-Werkzeuge',
     'Rücklauf-Listen (Zettel, Geld, Einverständnis – wer fehlt noch?), Förderpläne mit Zielen und Überprüfung, Bewertungsbögen mit Kriterien und automatischer Note',

@@ -18,6 +18,10 @@ App.def('/more', () => {
     <button class="duo" data-nav="/chat"><span class="duo-ic" style="--dc:#0ea5e9">${icon('message-circle')}</span><span class="sp"><b>Chat</b><small>${Team.on() ? (chatUnreadTotal() ? plural(chatUnreadTotal(), 'neue Nachricht', 'neue Nachrichten') : 'Kollegium, Gruppen, Storys') : 'Mit dem Kollegium'}</small></span>${Team.on() && chatUnreadTotal() ? `<span class="chat-badge">${chatUnreadTotal()}</span>` : ''}</button>
     <button class="duo" data-nav="/assistant"><span class="duo-ic" style="--dc:#8b5cf6">${icon('sparkles')}</span><span class="sp"><b>Assistent</b><small>${Assist.aiReady() ? 'KI-Modus aktiv' : 'Erstellen, erinnern, fragen'}</small></span></button>
   </div>
+  <div class="more-feat">
+    <button class="mf" data-nav="/studio"><span class="mf-ic" style="--dc:#ec4899">${icon('palette')}</span><b>Designstudio</b><small>Arbeitsblätter, Pläne, Urkunden gestalten und drucken</small><span class="badge acc mf-new">Neu</span></button>
+    <button class="mf" data-act="kids-msg-go"><span class="mf-ic" style="--dc:#16a34a">${icon('send')}</span><b>Nachricht an Schüler:innen</b><small>In ${KIDS_NAME} – an die Klasse oder einzelne Kinder</small></button>
+  </div>
   ${Leader.active() || KidsHub.unread() ? `<div class="more-shortcuts">${Leader.active() ? `<button class="more-sc" data-nav="/leader">${icon('crown')}<span><b>Cockpit</b><small>Schulleitung</small></span></button>` : ''}${KidsHub.unread() ? `<button class="more-sc" data-nav="/kids">${icon('smile')}<span><b>${KIDS_NAME}</b><small>${plural(KidsHub.unread(), 'neue Nachricht', 'neue Nachrichten')}</small></span><i class="more-sc-dot"></i></button>` : ''}</div>` : ''}
   ${typeof ProApp !== 'undefined' && ProApp.on() ? ProApp.moreSection(tile) : ''}
   ${typeof PP !== 'undefined' ? PP.moreSection(tile) : ''}

@@ -3,7 +3,7 @@
    - Abo: Pro-Schlüssel (SPP1-…) mit Ablaufdatum, offline über eine digitale Signatur geprüft (tools/lizenz.js pro)
    - Kündigen: „Verträge hier kündigen" (§ 312k BGB) in der App und auf der Website
    - Pro-Funktionen: Schulplan KI ohne API (läuft auf dem Gerät), Vorlagen-Bibliothek, Methoden-Koffer,
-     „Mein Schuljahr in Zahlen", 12 Pro-Werkzeuge (js/pro-plus.js, js/pro-plus2.js) und Premium-Farbwelten. Die kostenlose Vollversion bleibt vollständig erhalten. */
+     „Mein Schuljahr in Zahlen", 12 Pro-Werkzeuge (js/pro-plus.js, js/pro-plus2.js) und Premium-Farbwelten. Ein gültiger Pro-Schlüssel schaltet seit 4.3 auch die Vollversion frei (siehe AppLicense in js/account.js). */
 'use strict';
 
 const PRO_FEATURES = [
@@ -22,16 +22,18 @@ const PRO_THEMES = [
 ];
 PRO_THEMES.forEach((t) => { if (!THEMES.some((x) => x.v === t.v)) THEMES.push(t); });
 
-// Vergleich Free / Pro – wie in Shops: eine Zeile je Funktion, Häkchen je Tarif
+// Vergleich Schulplan / Pro – wie in Shops: eine Zeile je Funktion, Häkchen je Tarif
 const PRO_COMPARE = [
-  ['In Free und Pro'],
+  ['In Schulplan und Pro'],
   ['Stundenplan, Klassen, Noten & Anwesenheit', 1, 1],
   ['Kalender, Aufgaben, Hausaufgaben & Notizen', 1, 1],
   ['Kollegium, Chat & Vertretungen', 1, 1],
   ['Erinnerungen & Widgets', 1, 1],
   ['Schulplan Kids: Updates & Nachrichten', 1, 1],
   ['Assistent mit festen Befehlen', 1, 1],
+  ['Designstudio mit über 30 Vorlagen', 1, 1, 'Arbeitsblätter, Wochenpläne, Stundenpläne, Urkunden, Kärtchen – gestalten und drucken'],
   ['Nur mit Pro'],
+  ['Designstudio Pro', 0, 1, '16 Pro-Vorlagen, Generatoren für Rechenblätter und Rätsel, Klassensatz mit Namen, QR-Codes, eigene Vorlagen'],
   ['Schulplan KI – ohne API', 0, 1, 'Freie Sätze, Elternbriefe und Zeugnisbemerkungen – direkt auf dem Gerät'],
   ['Vorlagen-Bibliothek', 0, 1, 'Elternbriefe, Checklisten und Texte'],
   ['Methoden-Koffer', 0, 1, 'Methoden mit Ablauf, Dauer und Sozialform'],
@@ -56,7 +58,7 @@ function proCompareTable() {
   const ck = (v) => (v ? `<span class="cmp-y" role="img" aria-label="enthalten">${icon('check')}</span>` : `<span class="cmp-n" role="img" aria-label="nicht enthalten">${icon('minus')}</span>`);
   const price = PRO_SHOP.price.toFixed(2).replace('.', ',');
   return `<div class="card pad0 cmp"><table class="cmp-t">
-    <thead><tr><th scope="col">Funktion</th><th scope="col">Free<small>0 €</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €/${esc(PRO_SHOP.period)}</small></th></tr></thead>
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Schulplan<small>mit Lizenz</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €/${esc(PRO_SHOP.period)}</small></th></tr></thead>
     <tbody>${PRO_COMPARE.map(([t, f, p, d]) => (f === undefined
       ? `<tr class="cmp-g"><th scope="rowgroup" colspan="3">${esc(t)}</th></tr>`
       : `<tr><td><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</td><td>${ck(f)}</td><td class="cmp-pro">${ck(p)}</td></tr>`)).join('')}</tbody>
@@ -99,7 +101,7 @@ const Pro = {
     if (p.trialEnd) { UI.toast('Die Testphase wurde auf diesem Gerät schon genutzt', { type: 'err' }); return; }
     p.trialStart = today(); p.trialEnd = addDays(today(), PRO_SHOP.trialDays);
     save(); Pro.apply(); Native.call('vibrate', 60);
-    if (typeof Festive !== 'undefined' && Festive.play) { try { Festive.play('summer', null, true); } catch (e) { /* egal */ } }
+    if (typeof Festive !== 'undefined' && Festive.play && Festive.on()) { try { Festive.play('summer', null, true, 'Willkommen bei Schulplan Pro!'); } catch (e) { /* egal */ } }
     App.refresh();
     UI.toast(`Schulplan Pro ist ${PRO_SHOP.trialDays} Tage freigeschaltet – viel Spaß! 🎉`, { ms: 4500 });
   },
@@ -188,10 +190,10 @@ App.def('/pro', () => {
   if (s === 'pro' && p.master) h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist dauerhaft aktiv</b><br><span class="text2">Alle Pro-Funktionen sind auf diesem Gerät freigeschaltet.</span></div></div>`;
   else if (s === 'pro') h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist aktiv</b><br><span class="text2">Bezahlt bis ${esc(fmtDL(p.until))}${p.name ? ' · ' + esc(p.name) : ''}${p.no ? ' · Nr. ' + esc(p.no) : ''}. Den neuen Schlüssel für den nächsten Monat bekommst du nach Zahlungseingang per E-Mail.</span></div></div>`;
   if (s === 'expired') h += `<div class="banner warn">${icon('triangle-alert')}<div><b>Dein Pro-Zugang ist am ${esc(fmtD(p.until))} abgelaufen</b><br><span class="text2">Gib den neuen Pro-Schlüssel ein oder schließe das Abo erneut ab. Deine Daten bleiben vollständig erhalten.</span></div></div>`;
-  if (s === 'trial-ended') h += `<div class="banner">${icon('info')}<div><b>Deine Testphase ist vorbei</b><br><span class="text2">Alles aus der kostenlosen Vollversion kannst du weiter nutzen. Pro-Funktionen gibt es mit dem Abo.</span></div></div>`;
+  if (s === 'trial-ended') h += `<div class="banner">${icon('info')}<div><b>Deine Testphase ist vorbei</b><br><span class="text2">Alles aus der Vollversion kannst du mit deinem Lizenzschlüssel weiter nutzen. Pro-Funktionen gibt es mit dem Abo.</span></div></div>`;
   if (p.cancel) h += `<div class="banner">${icon('calendar-x')}<div><b>Kündigung gesendet am ${esc(new Date(p.cancel.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }))}</b><br><span class="text2">Zum ${esc(p.cancel.when)}. Die Bestätigung bekommst du per E-Mail.</span></div></div>`;
   // Funktionen
-  h += `<div class="section-title">${icon('sparkles')}Free und Pro im Vergleich</div>${proCompareTable()}`;
+  h += `<div class="section-title">${icon('sparkles')}Schulplan und Pro im Vergleich</div>${proCompareTable()}`;
   h += `<div class="card pro-appcard"><div class="pro-appcard-ic">${icon('smartphone')}</div><div class="sp"><b>Die Schulplan Pro-App</b><span>Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit deinem Pro-Schlüssel freischalten.</span><button class="btn btn-soft btn-sm" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button></div></div>`;
   if (Pro.active()) {
     h += `<div class="section-title">${icon('layout-grid')}Deine Pro-Seiten</div><div class="card pad0"><div class="list">
@@ -216,7 +218,7 @@ App.def('/pro', () => {
     <li><b>Abonnieren:</b> ${esc(proPriceText())}. Du bekommst eine Rechnung per E-Mail und zahlst per Überweisung.</li>
     <li><b>Freischalten:</b> Nach Zahlungseingang kommt dein Pro-Schlüssel per E-Mail – einfügen, fertig.</li>
     <li><b>Kündigen:</b> Jederzeit zum Ende des bezahlten Monats – über „Verträge hier kündigen", ohne Frist.</li></ol>
-    <div class="card"><p class="small text2" style="margin:0">Wichtig: Alle Funktionen der kostenlosen Vollversion bleiben kostenlos. Pro ergänzt nur neue Funktionen. Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro</a> mit Widerrufsbelehrung und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>.</p></div>
+    <div class="card"><p class="small text2" style="margin:0">Wichtig: Pro ergänzt nur neue Funktionen – alles aus der Vollversion bleibt dir mit deinem Lizenzschlüssel erhalten. Ein Pro-Schlüssel gilt zugleich als Lizenzschlüssel für Schulplan. Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro</a> mit Widerrufsbelehrung und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>.</p></div>
     <button class="btn btn-ghost btn-block danger mt" data-nav="/pro/kuendigen">${icon('calendar-x')}Verträge hier kündigen</button>
     <button class="btn btn-ghost btn-block" data-nav="/pro/widerrufen">${icon('undo-2')}Vertrag hier widerrufen</button>`;
   return { title: PRO_SHOP.name, tab: 'more', icon: 'gem', html: h };

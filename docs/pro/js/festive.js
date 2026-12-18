@@ -156,7 +156,7 @@ const Festive = {
     const k = this.themeFor(ev);
     if (k) setTimeout(() => this.play(k, ev), 250);
   },
-  play(kind, ev, force = false) {
+  play(kind, ev, force = false, msg = '') {
     if (!FX_SCENES[kind]) return;
     if (!force && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const old = document.querySelector('.fx');
@@ -166,7 +166,7 @@ const Festive = {
     el.setAttribute('role', 'presentation');
     const when = ev && ev.date ? fmtD(ev.date) + (ev.end && ev.end !== ev.date ? ' – ' + fmtD(ev.end) : '') : '';
     el.innerHTML = `<div class="fx-scene">${FX_SCENES[kind]()}</div>
-      <div class="fx-msg"><b>${esc(this.message(kind, ev))}</b>${when ? `<span>${esc(when)}</span>` : ''}</div>`;
+      <div class="fx-msg"><b>${esc(msg || this.message(kind, ev))}</b>${when ? `<span>${esc(when)}</span>` : ''}</div>`;
     document.body.appendChild(el);
     let done = false;
     const close = () => { if (done) return; done = true; el.classList.add('out'); setTimeout(() => el.remove(), 480); };

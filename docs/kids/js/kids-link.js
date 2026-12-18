@@ -476,6 +476,12 @@ A['kids-share'] = (el) => {
 };
 A['kids-send'] = (el) => KidsHub.sendUpdate(el.dataset.id);
 A['kids-msg'] = (el) => KidsHub.msgForm(el.dataset.id || '');
+// Von überall (Heute, Mehr, Einstellungen): Nachricht an Schüler:innen in Schulplan Kids
+A['kids-msg-go'] = () => {
+  if (activeClasses().some((c) => KidsHub.connected(c.id).length)) { KidsHub.msgForm(''); return; }
+  App.navigate('/kids');
+  setTimeout(() => UI.toast(`Verbinde zuerst Schüler:innen mit ${KIDS_NAME} – dann kannst du ihnen Nachrichten senden.`, { ms: 5000 }), 350);
+};
 A['kids-msg-del'] = async (el) => {
   const k = KidsHub.cls(el.dataset.c);
   if (!k || !(await UI.confirm('Diese Nachricht löschen? Beim nächsten Update verschwindet sie auch bei den Kindern.', { danger: true, ok: 'Löschen' }))) return;

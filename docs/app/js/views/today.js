@@ -209,6 +209,8 @@ App.def('/today', () => {
   out.push(`<div class="quick2">
     ${q('data-nav="/assistant"', 'sparkles', 'Assistent', '#8b5cf6')}
     ${q('data-nav="/chat"', 'message-circle', 'Chat', '#0ea5e9')}
+    ${typeof KidsHub !== 'undefined' ? q('data-act="kids-msg-go"', 'send', 'An Kinder', '#16a34a') : ''}
+    ${q('data-nav="/studio"', 'palette', 'Design', '#ec4899')}
     ${q('data-nav="/tool/random"', 'shuffle', 'Zufall', '#6366f1')}
     ${q('data-nav="/tool/timer"', 'timer', 'Timer', '#f97316')}
     ${q('data-act="task-add"', 'list-todo', 'Aufgabe', '#0ea5e9')}

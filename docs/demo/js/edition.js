@@ -84,12 +84,14 @@ const DEMO_LOCKS = [
   [/^\/talks(\/|$)/, 'Elterngespräche', 'handshake', 'Gesprächsprotokolle mit Vereinbarungen und Wiedervorlage'],
   [/^\/room(\/|$)/, 'Räume buchen', 'door-open', 'Computerraum, Aula und Fachräume buchen'],
   [/^\/tool\/(?!(random|timer)(\/|$))/, 'Alle Werkzeuge', 'shuffle', 'Gruppen, Lautstärke-Ampel, Notenrechner, Würfel, Stundenuhr und mehr'],
+  [/^\/studio(\/|$)/, 'Designstudio', 'palette', 'Arbeitsblätter, Wochenpläne, Stundenpläne, Urkunden und mehr gestalten und drucken – mit vielen Vorlagen'],
 ];
 const UPGRADE_FEATURES = [
   ['award', 'Noten, Leistungsnachweise & Notenspiegel'], ['user-check', 'Anwesenheit, Mitarbeit & Beobachtungen'],
   ['notebook-pen', 'Klassenbuch & Unterrichtsplanung'], ['users', 'Kollegium: Chat, Vertretungen, Aufsicht, Räume, Umfragen'],
   ['crown', 'Schulleitermodus mit Cockpit und Aufträgen'], ['sparkles', 'Assistent mit optionalem KI-Modus'],
   ['armchair', 'Sitzplan, Elterngespräche & alle Werkzeuge'], ['layers', 'Unbegrenzt Klassen und Schüler:innen'],
+  ['palette', 'Designstudio: Arbeitsblätter, Pläne & Urkunden'], ['printer', 'Über 30 Vorlagen zum Gestalten und Drucken'],
 ];
 
 const Edition = {
@@ -136,6 +138,13 @@ const Edition = {
     if (path === '/today' && !main.querySelector('.demo-strip')) {
       main.insertAdjacentHTML('afterbegin', `<button class="demo-strip" data-nav="/upgrade">${icon('crown')}<span><b>Schulplan Demo</b> · eingeschränkte Funktionen</span><em>Upgrade</em></button>`);
     }
+  },
+  // Lizenz der Vollversion (seit 4.3) – steht in den Einstellungen unter „Erweiterungen“
+  licenseSection() {
+    if (EDITION === 'full' && typeof AppLicense !== 'undefined') {
+      return `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">${setItem(AppLicense.ok() ? 'badge-check' : 'key', 'Lizenz für Schulplan', AppLicense.label(), 'data-act="acc-license"', AppLicense.ok() ? '<span class="badge pro-b">Aktiv</span>' : '')}</div></div>`;
+    }
+    return '';
   },
   settingsSection() {
     if (EDITION !== 'demo') return '';
@@ -194,7 +203,7 @@ App.def('/upgrade', () => {
       <li>${icon('badge-check')}Lizenzbescheinigung mit dem Namen eurer Schule</li>
       <li>${icon('mail')}Hilfe per E-Mail bei Einrichtung und Nutzung (${SHOP.supportMonths} Monate)</li>
       <li>${icon('refresh-cw')}Updates der Demo-Version bleiben freigeschaltet</li></ul></div>`;
-  h += `<div class="banner">${icon('info')}<div><b>Gut zu wissen:</b> Schulplan gibt es auch als <b>kostenlose Standardversion</b> mit allen Funktionen. Die Schullizenz ist für Schulen gedacht, die Schulplan offiziell einführen möchten – mit Rechnung, Lizenzbescheinigung und Support.</div></div>`;
+  h += `<div class="banner">${icon('info')}<div><b>Gut zu wissen:</b> Mit dem Schlüssel der Schullizenz schalten alle Lehrkräfte eurer Schule die Demo-Version <b>und</b> die Vollversion von Schulplan frei – mit Rechnung, Lizenzbescheinigung und Support.</div></div>`;
   h += `<div class="section-title">${icon('list-checks')}So funktioniert's</div><ol class="up-steps">
       <li><b>Bestellen</b><span>Formular ausfüllen – die App bereitet die E-Mail an uns vor.</span></li>
       <li><b>Rechnung bezahlen</b><span>Ihr bekommt die Rechnung per E-Mail und überweist innerhalb von ${SHOP.payDays} Tagen.</span></li>

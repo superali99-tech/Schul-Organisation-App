@@ -101,6 +101,7 @@ const App = {
   handleBack() {
     if (Lock.active) return false;
     if (typeof Auth !== 'undefined' && Auth.active && !UI.stack.length) return Auth.back();
+    if (typeof Studio !== 'undefined' && Studio.isOpen() && !UI.stack.length) return Studio.back();
     return this.back();
   },
   refresh() { this.render(false); },
@@ -637,12 +638,22 @@ const Files = {
 };
 
 const Print = {
-  show(title, html, { landscape = false } = {}) {
+  // raw: fertige Seiten ohne Kopfzeile und ohne Rand (Designstudio), page z. B. 'A4 landscape'
+  show(title, html, { landscape = false, raw = false, page = '' } = {}) {
     const st = S.settings;
     const el = $('#print-area');
-    el.className = landscape ? 'landscape' : '';
-    el.innerHTML = `<div class="p-head"><div class="p-title">${esc(title)}</div><div class="p-meta">${esc([st.school, st.teacher, 'Stand: ' + fmtD(today())].filter(Boolean).join(' · '))}</div></div>${html}`;
-    if (Native.has) Native.call('print', 'Schulplan – ' + title);
+    el.className = raw ? 'raw' : landscape ? 'landscape' : '';
+    let css = document.getElementById('print-page-css');
+    if (raw) {
+      if (!css) { css = document.createElement('style'); css.id = 'print-page-css'; document.head.appendChild(css); }
+      css.textContent = `@media print { @page { size: ${/^[A-Za-z0-9 ]+$/.test(page) ? page : 'A4'}; margin: 0; } }`;
+      el.innerHTML = html;
+    } else {
+      if (css) css.remove();
+      el.innerHTML = `<div class="p-head"><div class="p-title">${esc(title)}</div><div class="p-meta">${esc([st.school, st.teacher, 'Stand: ' + fmtD(today())].filter(Boolean).join(' · '))}</div></div>${html}`;
+    }
+    if (Native.has && raw && typeof window.Android.printPage === 'function') Native.call('printPage', 'Schulplan – ' + title, page || 'A4 portrait');
+    else if (Native.has) Native.call('print', 'Schulplan – ' + title);
     else { setTimeout(() => window.print(), 50); }
   },
   done() { $('#print-area').innerHTML = ''; },
