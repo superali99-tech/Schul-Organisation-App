@@ -115,6 +115,7 @@ Studio.panelHTML = (tool) => {
         ${pg.pat && pg.pat !== 'none' ? `<div class="sp-row sp-pad"><button class="st-swb" data-sa="pcol" data-k="pc"><i style="--c:${stCol(pg.pc || '@l', th)}"></i>Musterfarbe</button><div class="seg sp-seg sp-mini">${[5, 8, 10].map((g) => `<button class="${stN(pg.pg, pg.pat === 'lines' ? 9 : 5) === g ? 'on' : ''}" data-sa="pset" data-k="pg" data-num="1" data-v="${g}">${g} mm</button>`).join('')}</div></div>` : ''}
         <div class="sp-sub">Rahmen</div><div class="chips sp-chips">${ST_FRAMES.map(([k, l]) => `<button class="chip${(pg.fr || 'none') === k ? ' on' : ''}" data-sa="pset" data-k="fr" data-v="${k}">${l}</button>`).join('')}</div>
         ${pg.fr && pg.fr !== 'none' ? `<div class="sp-row sp-pad"><button class="st-swb" data-sa="pcol" data-k="fc"><i style="--c:${stCol(pg.fc || '@a', th)}"></i>Rahmenfarbe</button></div>` : ''}
+        <div class="sp-sub">Wasserzeichen</div><div class="sp-list"><button class="sp-btn" data-sa="wm-toggle" aria-pressed="${stWmOn()}">${icon('stamp')}<span><b>Schulplan-Logo unten rechts</b><small>${stWmOn() ? (Studio.pro() ? 'An – antippen zum Ausschalten' : 'Ausschalten mit Schulplan Pro') : 'Aus – antippen zum Einschalten'}</small></span>${Studio.pro() ? `<i class="sp-tg${stWmOn() ? ' on' : ''}"></i>` : icon('gem', 'sp-lk')}</button></div>
         <div class="sp-sub">Seiten${!Studio.pro() ? ` <span class="small text2">(bis ${ST_FREE_PAGES}, mehr mit Pro)</span>` : ''}</div>
         <div class="sp-pages">${d.pages.map((p, i) => `<div class="sp-pgi${i === Studio.pi ? ' on' : ''}"><button class="sp-pgn" data-sa="page-go" data-v="${i}">Seite ${i + 1}<small>${plural(p.els.length, 'Element', 'Elemente')}</small></button>
           <button class="st-ib" data-sa="page-up" data-v="${i}" aria-label="Nach oben"${i ? '' : ' disabled'}>${icon('arrow-up')}</button><button class="st-ib" data-sa="page-down" data-v="${i}" aria-label="Nach unten"${i < d.pages.length - 1 ? '' : ' disabled'}>${icon('arrow-down')}</button>
@@ -134,7 +135,8 @@ Studio.panelHTML = (tool) => {
         <div class="sp-sub">Drucken & Vorlagen</div><div class="sp-list">
           <button class="sp-btn" data-sa="classset">${icon('users')}<span><b>Klassensatz mit Namen</b><small>Ein Blatt je Kind – mit {Name}</small></span>${pro ? '' : icon('gem', 'sp-lk')}</button>
           <button class="sp-btn" data-sa="savetpl">${icon('layout-template')}<span><b>Als eigene Vorlage speichern</b><small>Immer wieder verwenden</small></span>${pro ? '' : icon('gem', 'sp-lk')}</button>
-          <button class="sp-btn" data-sa="add-qr">${icon('qr-code')}<span><b>QR-Code einfügen</b><small>Link zu Video, Lernapp, Lösung</small></span>${pro ? '' : icon('gem', 'sp-lk')}</button></div>
+          <button class="sp-btn" data-sa="add-qr">${icon('qr-code')}<span><b>QR-Code einfügen</b><small>Link zu Video, Lernapp, Lösung</small></span>${pro ? '' : icon('gem', 'sp-lk')}</button>
+          <button class="sp-btn" data-sa="wm-toggle" aria-pressed="${!stWmOn()}">${icon('stamp')}<span><b>${stWmOn() ? 'Ohne Wasserzeichen drucken' : 'Wasserzeichen ist aus'}</b><small>${stWmOn() ? 'Schulplan-Logo unten rechts entfernen' : 'Antippen, um es wieder anzuzeigen'}</small></span>${pro ? `<i class="sp-tg${stWmOn() ? '' : ' on'}"></i>` : icon('gem', 'sp-lk')}</button></div>
         ${pro ? '' : `<div class="sp-pad"><button class="btn btn-primary btn-block" data-sa="pro-info">${icon('gem')}Schulplan Pro ansehen</button></div>`}`;
     default: return '';
   }
