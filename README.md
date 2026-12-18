@@ -13,6 +13,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 4.3:** Das **Designstudio** – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Terminübersichten, Elternbriefe, Urkunden, Plakate und mehr gestalten und drucken: 32 Vorlagen, Farben, Schriften, Symbole und Tabellen. Mit Schulplan Pro und in der Pro-App kommen 16 Pro-Vorlagen, fünf Arbeitsblatt-Generatoren (Rechnen, Zahlenmauer, Wortsuche, Lückentext, Buchstabensalat), beliebig viele Seiten, QR-Codes, eigene Vorlagen und der Klassensatz dazu · **Nachricht an Schüler:innen** gut sichtbar unter Einstellungen → Erweiterungen · **Wichtig:** Schulplan braucht ab 4.3 einen **Lizenzschlüssel** (Schullizenz der Schule, Pro-Schlüssel oder Pro-App-Schlüssel); die Daten bleiben erhalten. Schulplan Kids und die Demo bleiben ohne Schlüssel.
+
 **Neu in 4.2:** **12 Pro-Werkzeuge** für Klassenleitung und Unterricht – im Abo Schulplan Pro und in der Pro-App: Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung (AES-256, Wiederherstellen auch ohne Pro).
 
 **Neu in 4.1:** Schulplan Kids bekommt Neues jetzt **automatisch – mit echter Benachrichtigung** (neue Hausaufgabe, nächste Stunde, Ausfall, Klassenarbeit, Nachricht, neue Note). Die Lehrkraft richtet dafür einmal eine verschlüsselte Datei in ihrer eigenen Cloud ein (Google Drive, OneDrive, Dropbox, Nextcloud) – ohne Server.
@@ -114,7 +116,7 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 
 ## Schulplan Pro
 
-- **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die kostenlose Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“, Premium-Farbwelten und **12 Pro-Werkzeuge** (*Mehr → Pro-Werkzeuge*: Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf, verschlüsselte Sicherung). **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
+- **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“, Premium-Farbwelten und **12 Pro-Werkzeuge** (*Mehr → Pro-Werkzeuge*: Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf, verschlüsselte Sicherung). **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
 - **Schulplan Pro-App:** eigene App (Kennung `app.schulorga.lehrer.pro`, Android und Web-App unter `docs/pro/`) mit allem aus Schulplan und Pro – plus Pro-Zentrale, Arbeitszeit-Erfassung (mit CSV-Export), Klassenarbeiten-Planer (Konflikte, freie Termine), Korrekturen und Auswertungen. Freigeschaltet wird sie mit einem Lizenzschlüssel; in der App steht nur ein Prüfwert (PBKDF2), nie der Schlüssel selbst. Auch gültige Pro-Schlüssel (`SPP1-…`) schalten sie frei. Bauen: `./gradlew assembleProRelease`, Web: `node tools/build-webapp.js --pro`.
 - **Bestellen:** In der App unter *Einstellungen → Schulplan Pro*. Der Bestellknopf ist erst aktiv, wenn in `js/legal.js` die Anbieterdaten (`SELLER`, inkl. **Telefonnummer**) eingetragen sind – oder in `PRO_SHOP.checkoutUrl` eine Bezahlseite (z. B. Stripe-Checkout). In der iPhone-App wird der Kauf nicht angeboten (App-Store-Regeln).
 - **Pro-Schlüssel** (gelten bis zu einem Datum, Verlängerung jeden Monat): `node tools/lizenz.js pro --privat <geheime-Datei> --name "Name" --bis 2027-01-31` oder im `tools/lizenz-generator.html`.
@@ -126,7 +128,8 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 - **Schullizenz:** 300 € je Schule, einmalig, nur für Schulen, Schulträger, Fördervereine und Unternehmen. Bestellung in der Demo unter *Einstellungen → Upgrade*: Die App bereitet eine E-Mail vor, Bezahlung per Rechnung und Überweisung.
 - **Lizenzschlüssel** werden offline über eine digitale Signatur geprüft. Erzeugen mit `node tools/lizenz.js neu --privat <geheime-Datei> --schule "Name der Schule"` oder ohne Kommandozeile mit `tools/lizenz-generator.html` (im Browser öffnen; druckt auch die Lizenzbescheinigung).
 - Die **geheime Schlüsseldatei** (`schulplan-lizenz-PRIVAT.json`) gehört niemals ins Repository (`.gitignore` schützt davor). Geht sie verloren, können keine neuen Schlüssel erzeugt werden.
-- Die Standardversion bleibt kostenlos; darauf weisen Upgrade-Seite, Website und AGB hin.
+- **Seit 4.3 braucht auch Schulplan (Vollversion) einen Lizenzschlüssel:** den Schlüssel der Schullizenz, einen Pro-Schlüssel aus dem Abo oder den Schlüssel der Pro-App. Beim Start erscheint *Schulplan freischalten*; bisherige Nutzer:innen geben den Schlüssel nach dem Update einmal ein – ihre Daten bleiben erhalten und lassen sich vorher sichern. Den Stand zeigt *Einstellungen → Lizenz*. Geprüft wird offline (Signatur bzw. Prüfwert), in der App steht nie ein Schlüssel selbst.
+- **Schulplan Kids** und **Schulplan Demo** bleiben kostenlos und brauchen keinen Schlüssel; darauf weisen Upgrade-Seite, Website und AGB hin.
 
 ## Aufträge der Schulleitung
 
@@ -204,6 +207,7 @@ Alle Team-Daten sind Ende-zu-Ende verschlüsselt (AES-256-GCM). Den Schlüssel h
 | **Elterngespräche** | Protokolle mit Teilnehmenden, Vereinbarungen und Wiedervorlage, druckbar mit Unterschriftenfeld |
 | **Chat** | Einzel- und Gruppenchats im Kollegium, Emojis, Reaktionen, Fotos, Sprachnachrichten, Storys, Anruf und Videoanruf per Link, Ende-zu-Ende verschlüsselt |
 | **Assistent** | Befehle in Alltagssprache (offline), optional KI-Modus mit Claude zum Erstellen, Bearbeiten und Löschen |
+| **Designstudio** | Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Terminübersichten, Elternbriefe, Urkunden, Kärtchen und Plakate gestalten und drucken (auch als PDF): 32 Vorlagen, Text, Formen, Symbole, Bilder, Tabellen, Linien, Daten aus Schulplan, Platzhalter wie {Name} und {Klasse}, Rückgängig/Wiederholen. Mit Pro: 16 weitere Vorlagen, fünf Generatoren mit Lösungsblatt, QR-Codes, mehr als zwei Seiten, eigene Vorlagen und Klassensatz |
 | **Werkzeuge** | Zufallsauswahl (ohne Wiederholung, Abwesende ausgeschlossen), Gruppen bilden (gemischt), Timer & Stoppuhr, **Lautstärke-Ampel** (Mikrofon), Ampel, Notenschlüssel-Rechner, Notenrechner, Würfel/Münze/Zufallszahl, Stundenuhr |
 | **Statistik** | Leistung je Klasse, Anwesenheitsquoten, gefährdete Schüler:innen |
 | **Erinnerungen** | Benachrichtigungen für Prüfungen, Termine, Aufgaben, Wiedervorlagen und optional vor jeder Stunde |

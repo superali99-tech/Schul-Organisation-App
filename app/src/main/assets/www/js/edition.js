@@ -139,10 +139,14 @@ const Edition = {
       main.insertAdjacentHTML('afterbegin', `<button class="demo-strip" data-nav="/upgrade">${icon('crown')}<span><b>Schulplan Demo</b> · eingeschränkte Funktionen</span><em>Upgrade</em></button>`);
     }
   },
-  settingsSection() {
+  // Lizenz der Vollversion (seit 4.3) – steht in den Einstellungen unter „Erweiterungen“
+  licenseSection() {
     if (EDITION === 'full' && typeof AppLicense !== 'undefined') {
       return `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">${setItem(AppLicense.ok() ? 'badge-check' : 'key', 'Lizenz für Schulplan', AppLicense.label(), 'data-act="acc-license"', AppLicense.ok() ? '<span class="badge pro-b">Aktiv</span>' : '')}</div></div>`;
     }
+    return '';
+  },
+  settingsSection() {
     if (EDITION !== 'demo') return '';
     const l = License.get();
     if (License.active()) return `<div class="section-title">Schullizenz</div><div class="card pad0"><div class="list">${setItem('badge-check', 'Schullizenz aktiv', `Lizenziert für ${l.school}${l.no ? ' · Nr. ' + l.no : ''}`, 'data-nav="/upgrade"')}</div></div>`;
@@ -199,7 +203,7 @@ App.def('/upgrade', () => {
       <li>${icon('badge-check')}Lizenzbescheinigung mit dem Namen eurer Schule</li>
       <li>${icon('mail')}Hilfe per E-Mail bei Einrichtung und Nutzung (${SHOP.supportMonths} Monate)</li>
       <li>${icon('refresh-cw')}Updates der Demo-Version bleiben freigeschaltet</li></ul></div>`;
-  h += `<div class="banner">${icon('info')}<div><b>Gut zu wissen:</b> Schulplan gibt es auch als <b>kostenlose Standardversion</b> mit allen Funktionen. Die Schullizenz ist für Schulen gedacht, die Schulplan offiziell einführen möchten – mit Rechnung, Lizenzbescheinigung und Support.</div></div>`;
+  h += `<div class="banner">${icon('info')}<div><b>Gut zu wissen:</b> Mit dem Schlüssel der Schullizenz schalten alle Lehrkräfte eurer Schule die Demo-Version <b>und</b> die Vollversion von Schulplan frei – mit Rechnung, Lizenzbescheinigung und Support.</div></div>`;
   h += `<div class="section-title">${icon('list-checks')}So funktioniert's</div><ol class="up-steps">
       <li><b>Bestellen</b><span>Formular ausfüllen – die App bereitet die E-Mail an uns vor.</span></li>
       <li><b>Rechnung bezahlen</b><span>Ihr bekommt die Rechnung per E-Mail und überweist innerhalb von ${SHOP.payDays} Tagen.</span></li>

@@ -24,6 +24,7 @@ App.def('/settings', () => {
     ${setItem('crown', 'Schulleitermodus', lead ? 'Angemeldet als ' + Leader.name() + ' · Cockpit öffnen' : 'Anmeldung für die Schulleitung', 'data-nav="/leader"', lead ? '<span class="badge lead">Aktiv</span>' : '')}
     ${lead ? setItem('key', 'Zugang der Schulleitung', 'Zugangsdaten ändern, abmelden, im Kollegium eintragen', 'data-nav="/settings/leader"') : ''}
   </div></div>
+  ${typeof Edition !== 'undefined' && Edition.licenseSection ? Edition.licenseSection() : ''}
   <div class="section-title">Allgemein</div>
   <div class="card pad0"><div class="list">
     ${setItem('user', 'Profil & Schule', [teacherName(), st.school].filter(Boolean).join(' · ') || 'Name, Schule, Schuljahr', 'data-act="set-profile"')}
