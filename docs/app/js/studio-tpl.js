@@ -676,7 +676,7 @@ const ST_TPL = [
         ...ttHead('Bewertungsraster', { w: 297, chip: 'Projekt: ________' }),
         TT.tb(15, 46, 267, 132, [['Kriterium', 'Sehr gut (4)', 'Gut (3)', 'Ausreichend (2)', 'Noch nicht (1)', 'Punkte'], ...R.map((r) => [...r, '']), ['**Gesamt**', '', '', '', '', '___ / 24']], { hcol: true, cw: [1.4, 2, 2, 2, 2, 0.9], fs: 9.5, ca: ['left', 'left', 'left', 'left', 'left', 'center'] }),
         TT.t(15, 184, 45, 16, 'Note:', { fs: 12, fw: 700, bg: '@s', pad: 3, rad: 2 }),
-        TT.t(68, 184, 40, 6, 'Kommentar:', { fs: 10, fw: 600, c: '@m' }), TT.ru(68, 188, 214, 14, { gap: 7 }),
+        TT.t(68, 184, 40, 6, 'Kommentar:', { fs: 10, fw: 600, c: '@m' }), TT.ru(68, 188, 190, 14, { gap: 7 }),
       ] }] };
     },
   },
@@ -750,7 +750,7 @@ const ST_TPL = [
       ...ttName(15, 33, 267, { parts: [['Thema:', 0.5], ['Stundenziel:', 0.5]] }),
       TT.tb(15, 44, 267, 128, [['Zeit', 'Phase', 'Inhalt und Ablauf', 'Sozialform', 'Medien und Material'], ['5 min', 'Einstieg', '', 'Plenum', 'Tafel'], ['10 min', 'Erarbeitung I', '', 'EA', 'Arbeitsblatt'], ['15 min', 'Erarbeitung II', '', 'PA', ''], ['10 min', 'Sicherung', '', 'Plenum', 'Tafel'], ['5 min', 'Abschluss', '', '', 'Exit-Ticket'], ['', '', '', '', ''], ['', '', '', '', '']], { cw: [0.8, 1.5, 4.6, 1.2, 1.8], zebra: true, fs: 10, rh: [0.7, 1, 1, 1, 1, 1, 1, 1] }),
       ...ttName(15, 178, 267, { parts: [['Hausaufgabe:', 1]] }),
-      TT.t(15, 188, 40, 6, 'Reflexion:', { fs: 10, fw: 600, c: '@m' }), TT.ru(42, 186, 240, 14, { gap: 7 }),
+      TT.t(15, 188, 40, 6, 'Reflexion:', { fs: 10, fw: 600, c: '@m' }), TT.ru(42, 186, 216, 14, { gap: 7 }),
     ] }] }),
   },
   {

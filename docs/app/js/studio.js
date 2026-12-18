@@ -303,12 +303,16 @@ function stFrame(pg, f, th) {
   const b = { line: `0.6mm solid ${c}`, double: `2mm double ${c}`, dash: `0.7mm dashed ${c}`, round: `0.8mm solid ${c}`, dots: `1.6mm dotted ${c}`, thick: `3mm solid ${c}` }[k] || `0.6mm solid ${c}`;
   return `<div class="sp-fr" style="inset:${m}mm;border:${b};${k === 'round' ? 'border-radius:7mm;' : ''}"></div>`;
 }
+// Kleines Schulplan-Wasserzeichen unten rechts (mit Schulplan Pro abschaltbar)
+const ST_WM_LOGO = '<svg viewBox="14 14 80 80" aria-hidden="true"><rect x="14" y="14" width="80" height="80" rx="22" fill="#4f46e5"/><path fill="#fff" d="M38 30h32a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z"/><path fill="#c7d2fe" d="M45 25h18a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H45a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3z"/><path fill="none" stroke="#4f46e5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M41 49l5 5 9-9M41 66l5 5 9-9"/><path fill="#a5b4fc" d="M59 47h9a2.5 2.5 0 0 1 0 5h-9a2.5 2.5 0 0 1 0-5zM59 64h9a2.5 2.5 0 0 1 0 5h-9a2.5 2.5 0 0 1 0-5z"/></svg>';
+function stWmOn() { return !(Studio.pro() && Studio.st().noWm); }
 function stPageHTML(doc, pg, o = {}) {
   const f = ST_FMT[doc.fmt] || ST_FMT.a4p, th = stTheme(doc);
   let h = `<div class="sp-page" style="width:${f.w}mm;height:${o.print ? f.h - 0.4 : f.h}mm;background:${stCol(pg.bg || '@w', th)}">`;
   if (pg.pat && pg.pat !== 'none') h += `<div class="sp-pat">${stRuledSVG(pg.pat, f.w, f.h, stN(pg.pg, pg.pat === 'lines' ? 9 : 5), stCol(pg.pc || '@l', th), 0.2, stMix(stCol(pg.pc || '@l', th), '#ffffff', 0.7))}</div>`;
   h += stFrame(pg, f, th);
   h += (pg.els || []).filter((el) => !el.hide).map((el) => stElHTML(el, th, o)).join('');
+  if (o.wm !== false && stWmOn()) h += `<div class="sp-wm"${o.edit ? ' title="Schulplan-Wasserzeichen – mit Schulplan Pro abschaltbar"' : ''}>${ST_WM_LOGO}<span>Schulplan</span></div>`;
   return h + '</div>';
 }
 
@@ -531,7 +535,7 @@ const Studio = {
         <button class="st-ib" data-sa="menu" aria-label="Mehr" title="Mehr">${icon('ellipsis-vertical')}</button>
       </div></div>
       <div class="st-main">
-        <nav class="st-rail">${ST_TOOLS.map((t) => `<button data-sa="tool" data-v="${t.id}"${t.id === 'pro' ? ' class="st-rail-pro"' : ''}><span>${icon(t.i)}</span><small>${t.l}</small></button>`).join('')}</nav>
+        <nav class="st-rail">${ST_TOOLS.map((t) => `<button data-sa="tool" data-v="${t.id}"${t.id === 'pro' ? ' class="st-rail-pro"' : t.id === 'ki' ? ' class="st-rail-ki"' : ''}><span>${icon(t.i)}</span><small>${t.l}</small></button>`).join('')}</nav>
         <section class="st-panel" id="st-panel" hidden></section>
         <div class="st-stage" id="st-stage"><div class="st-pages" id="st-pages"></div></div>
         <div class="st-zoom"><button data-sa="zout" aria-label="Verkleinern">${icon('zoom-out')}</button><button data-sa="zfit" id="st-zv" title="Einpassen">100 %</button><button data-sa="zin" aria-label="Vergrößern">${icon('zoom-in')}</button></div>
@@ -1166,6 +1170,14 @@ const Studio = {
     save();
     UI.toast('Vorlage gespeichert – du findest sie unter „Meine Vorlagen“ ✓', { ms: 4000 });
   },
+  // Wasserzeichen an/aus – abschalten nur mit Schulplan Pro
+  setWm(on) {
+    if (!on && !Studio.needPro('Drucken ohne Wasserzeichen')) return;
+    Studio.st().noWm = !on;
+    save();
+    if (Studio.root) { Studio.renderPages(); Studio.renderSide(); }
+    UI.toast(on ? 'Wasserzeichen ist wieder an' : 'Deine Designs werden jetzt ohne Wasserzeichen gedruckt');
+  },
   menu() {
     const d = Studio.doc;
     UI.menu(d.name, [
@@ -1175,6 +1187,7 @@ const Studio = {
       { l: 'Als eigene Vorlage speichern', s: Studio.pro() ? '' : 'Schulplan Pro', i: 'layout-template', fn: () => Studio.saveAsTpl() },
       { l: 'Design teilen', s: 'Als Datei für Kolleg:innen', i: 'share-2', fn: () => { Studio.stopEdit(); Studio.commit(); Studio.share(d); } },
       { l: 'Kopie erstellen', i: 'copy', fn: () => { Studio.stopEdit(); Studio.commit(); const c = Studio.dup(d); Studio.edit(c.id); } },
+      { l: stWmOn() ? 'Ohne Wasserzeichen drucken' : 'Wasserzeichen wieder anzeigen', s: Studio.pro() ? 'Schulplan-Logo unten rechts' : 'Schulplan Pro', i: 'stamp', fn: () => Studio.setWm(!stWmOn()) },
       { l: Studio.snapOn ? 'Einrasten ausschalten' : 'Einrasten einschalten', s: 'Hilfslinien beim Verschieben', i: 'magnet', fn: () => { Studio.snapOn = !Studio.snapOn; UI.toast(Studio.snapOn ? 'Einrasten an' : 'Einrasten aus'); } },
       { l: 'Design löschen', i: 'trash-2', c: '#dc2626', fn: async () => { Studio.stopEdit(); Studio.commit(); const cur = Studio.doc; if (await Studio.remove(cur)) { Studio.close(true); App.refresh(); } } },
     ]);
@@ -1200,6 +1213,7 @@ const Studio = {
         Studio.renderSide();
         break;
       case 'panel-close': Studio.tool = null; Studio.renderSide(); break;
+      case 'wm-toggle': Studio.setWm(!stWmOn()); break;
       case 'props': Studio.propsOpen = !Studio.propsOpen; Studio.renderSide(); break;
       case 'props-close': if (Studio.wide()) Studio.select(null); else { Studio.propsOpen = false; Studio.renderSide(); } break;
       case 'edit': Studio.startEdit(el); break;
@@ -1287,6 +1301,7 @@ App.def('/studio', () => {
   const pro = Studio.pro();
   const cats = [['all', 'Alle'], ['ab', 'Arbeitsblätter'], ['plan', 'Planung'], ['klasse', 'Klasse'], ['brief', 'Briefe & Urkunden'], ['karte', 'Kärtchen & Plakate'], ['pro', 'Pro'], ...(st.mine.length ? [['mine', 'Meine Vorlagen']] : [])];
   let h = `<div class="stg-hero"><div class="stg-hero-ic">${icon('palette')}</div><div><b>Gestalten, drucken, fertig.</b><span>Arbeitsblätter, Wochen- und Arbeitspläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr – mit vielen Vorlagen, Symbolen, Farben und deinen Schulplan-Daten.</span></div></div>
+    ${typeof Studio.kiHeroHTML === 'function' ? Studio.kiHeroHTML() : ''}
     <div class="btn-row stg-new"><button class="btn btn-primary" data-act="st-blank" data-v="a4p">${icon('file-plus')}Leeres Blatt A4</button><button class="btn" data-act="st-blank" data-v="a4l">${icon('file-plus')}A4 quer</button><button class="btn" data-act="st-import">${icon('file-input')}Design-Datei öffnen</button></div>
     ${UI.seg([{ v: 'tpl', l: 'Vorlagen', i: 'layout-template' }, { v: 'mine', l: `Meine Designs${st.docs.length ? ' (' + st.docs.length + ')' : ''}`, i: 'folder' }], ui.tab, 'st-tab')}`;
   if (ui.tab === 'mine') {
@@ -1327,7 +1342,7 @@ Studio.mountGallery = () => {
       if (!t) return;
       let html = Studio._thumbs[t.id];
       if (!html) {
-        try { const r = t.mine ? t : t.build(); const d = { fmt: r.fmt || t.fmt, th: r.th || t.th, pages: r.pages }; html = stPageHTML(d, d.pages[0], { preview: true, vars: typeof ST_PREVIEW_VARS !== 'undefined' ? ST_PREVIEW_VARS : undefined }); } catch (e) { console.error(e); html = ''; }
+        try { const r = t.mine ? t : t.build(); const d = { fmt: r.fmt || t.fmt, th: r.th || t.th, pages: r.pages }; html = stPageHTML(d, d.pages[0], { preview: true, wm: false, vars: typeof ST_PREVIEW_VARS !== 'undefined' ? ST_PREVIEW_VARS : undefined }); } catch (e) { console.error(e); html = ''; }
         if (!t.mine) Studio._thumbs[t.id] = html;
       }
       sc.innerHTML = html;

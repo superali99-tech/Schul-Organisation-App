@@ -5,6 +5,16 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.4.0', items: [
+    'Neu: die Design-KI im Designstudio – beschreibe, was du brauchst („Arbeitsblatt über Igel für Klasse 3, grün“, „Einladung zum Elternabend am 12.3. um 19 Uhr“), und sie gestaltet es für dich. Sie läuft offline auf deinem Gerät, ohne Internet und ohne API',
+    'Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“, „füge 2 Aufgaben hinzu“, „Seite kariert“), dazu „Verbessern“, „Verschönern“ und „Noch ein Vorschlag“. Alles lässt sich rückgängig machen, und selbst gestalten geht weiterhin',
+    'Neu: kleines Schulplan-Wasserzeichen unten rechts auf Designs – mit Schulplan Pro lässt es sich abschalten',
+    'Neu: Seite App-Updates komplett überarbeitet – Update-Suche mit Fortschritt, Neuerungen durchsuchen, automatische Suche ein- und ausschalten, App-Infos kopieren',
+    'Designstudio: Texte werden genauer gemessen und eingepasst, Einladung, Urkunde und Aushang gibt es jetzt auch im Querformat',
+    'Datenschutzerklärung, Nutzungsbedingungen und AGB Schulplan Pro ergänzt (Design-KI, Wasserzeichen, automatische Update-Suche)',
+    'Schulplan Kids: Seite App-Updates überarbeitet – Update-Suche mit Fortschritt, automatische Suche ein- und ausschalten, App-Infos kopieren',
+    'Schulplan Kids: neue Fassung der Datenschutzerklärung (automatische Update-Suche)',
+  ] },
   { v: '4.3.1', items: [
     'Neu: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel vom Anbieter freischalten – beim Start oder unter Einstellungen → Lizenz. Die bisherigen Schlüssel gelten weiter',
   ] },

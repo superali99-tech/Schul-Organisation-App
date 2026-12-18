@@ -1,10 +1,11 @@
 {
-  "versionCode": 37,
-  "versionName": "4.3.1",
+  "versionCode": 38,
+  "versionName": "4.4.0",
   "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
+    "Seite App-Updates überarbeitet – automatische Suche ein- und ausschalten, App-Infos kopieren",
+    "Neue Fassung der Datenschutzerklärung",
     "Kleinere Verbesserungen"
   ]
 }

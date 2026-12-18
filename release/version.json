@@ -1,55 +1,63 @@
 {
-  "versionCode": 37,
-  "versionName": "4.3.1",
+  "versionCode": 38,
+  "versionName": "4.4.0",
   "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
+    "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
+    "Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“), dazu Verbessern, Verschönern und Noch ein Vorschlag",
+    "Neu: kleines Schulplan-Wasserzeichen auf Designs – mit Schulplan Pro abschaltbar",
+    "Neu: Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten, App-Infos kopieren",
+    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB Schulplan Pro",
     "Neu in 4.3.1: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel freischalten – beim Start oder unter Einstellungen → Lizenz",
     "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern",
-    "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken",
-    "32 Vorlagen, Farben, Schriften und Symbole; mit Schulplan Pro zusätzlich 16 Pro-Vorlagen, Arbeitsblatt-Generatoren, QR-Codes, eigene Vorlagen und Klassensatz",
-    "Nachricht an Schüler:innen jetzt unter Einstellungen → Erweiterungen",
-    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
+    "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken"
   ],
   "desktop": {
-    "version": "4.3.1",
+    "version": "4.4.0",
     "date": "2026-12-18",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
+      "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
+      "Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“), dazu Verbessern, Verschönern und Noch ein Vorschlag",
+      "Neu: kleines Schulplan-Wasserzeichen auf Designs – mit Schulplan Pro abschaltbar",
+      "Neu: Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten, App-Infos kopieren",
+      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB Schulplan Pro",
       "Neu in 4.3.1: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel freischalten – beim Start oder unter Einstellungen → Lizenz",
       "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern",
-      "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken",
-      "32 Vorlagen, Farben, Schriften und Symbole; mit Schulplan Pro zusätzlich 16 Pro-Vorlagen, Arbeitsblatt-Generatoren, QR-Codes, eigene Vorlagen und Klassensatz",
-      "Nachricht an Schüler:innen jetzt unter Einstellungen → Erweiterungen",
-      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
+      "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken"
     ]
   },
   "mac": {
-    "version": "4.3.1",
+    "version": "4.4.0",
     "date": "2026-12-18",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
+      "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
+      "Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“), dazu Verbessern, Verschönern und Noch ein Vorschlag",
+      "Neu: kleines Schulplan-Wasserzeichen auf Designs – mit Schulplan Pro abschaltbar",
+      "Neu: Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten, App-Infos kopieren",
+      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB Schulplan Pro",
       "Neu in 4.3.1: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel freischalten – beim Start oder unter Einstellungen → Lizenz",
       "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern",
-      "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken",
-      "32 Vorlagen, Farben, Schriften und Symbole; mit Schulplan Pro zusätzlich 16 Pro-Vorlagen, Arbeitsblatt-Generatoren, QR-Codes, eigene Vorlagen und Klassensatz",
-      "Nachricht an Schüler:innen jetzt unter Einstellungen → Erweiterungen",
-      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
+      "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken"
     ]
   },
   "linux": {
-    "version": "4.3.1",
+    "version": "4.4.0",
     "date": "2026-12-18",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
+      "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
+      "Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“), dazu Verbessern, Verschönern und Noch ein Vorschlag",
+      "Neu: kleines Schulplan-Wasserzeichen auf Designs – mit Schulplan Pro abschaltbar",
+      "Neu: Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten, App-Infos kopieren",
+      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB Schulplan Pro",
       "Neu in 4.3.1: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel freischalten – beim Start oder unter Einstellungen → Lizenz",
       "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern",
-      "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken",
-      "32 Vorlagen, Farben, Schriften und Symbole; mit Schulplan Pro zusätzlich 16 Pro-Vorlagen, Arbeitsblatt-Generatoren, QR-Codes, eigene Vorlagen und Klassensatz",
-      "Nachricht an Schüler:innen jetzt unter Einstellungen → Erweiterungen",
-      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
+      "Neu: das Designstudio – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Termine, Elternbriefe, Urkunden und mehr gestalten und drucken"
     ]
   }
 }

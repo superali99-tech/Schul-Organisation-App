@@ -5,6 +5,16 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.4.0', items: [
+    'Neu: die Design-KI im Designstudio – beschreibe, was du brauchst („Arbeitsblatt über Igel für Klasse 3, grün“, „Einladung zum Elternabend am 12.3. um 19 Uhr“), und sie gestaltet es für dich. Sie läuft offline auf deinem Gerät, ohne Internet und ohne API',
+    'Neu: KI-Leiste im Editor – Änderungen einfach sagen („Titel größer“, „mach es bunter“, „füge 2 Aufgaben hinzu“, „Seite kariert“), dazu „Verbessern“, „Verschönern“ und „Noch ein Vorschlag“. Alles lässt sich rückgängig machen, und selbst gestalten geht weiterhin',
+    'Neu: kleines Schulplan-Wasserzeichen unten rechts auf Designs – mit Schulplan Pro lässt es sich abschalten',
+    'Neu: Seite App-Updates komplett überarbeitet – Update-Suche mit Fortschritt, Neuerungen durchsuchen, automatische Suche ein- und ausschalten, App-Infos kopieren',
+    'Designstudio: Texte werden genauer gemessen und eingepasst, Einladung, Urkunde und Aushang gibt es jetzt auch im Querformat',
+    'Datenschutzerklärung, Nutzungsbedingungen und AGB Schulplan Pro ergänzt (Design-KI, Wasserzeichen, automatische Update-Suche)',
+    'Schulplan Kids: Seite App-Updates überarbeitet – Update-Suche mit Fortschritt, automatische Suche ein- und ausschalten, App-Infos kopieren',
+    'Schulplan Kids: neue Fassung der Datenschutzerklärung (automatische Update-Suche)',
+  ] },
   { v: '4.3.1', items: [
     'Neu: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel vom Anbieter freischalten – beim Start oder unter Einstellungen → Lizenz. Die bisherigen Schlüssel gelten weiter',
   ] },
@@ -229,61 +239,184 @@ function cmpVersion(a, b) {
   return 0;
 }
 
+const UPD_SITE = 'https://superali99-tech.github.io/Schul-Organisation-App/';
+const UPD_KEY = 'schulplan-upd-' + (typeof EDITION !== 'undefined' ? EDITION : 'full');
+function updOpen(url) { if (Native.has) location.href = url; else window.open(url, '_blank', 'noopener'); }
+function updApp() { return typeof authAppName === 'function' ? authAppName() : 'Schulplan'; }
+/** „gerade eben", „vor 5 Min.", „heute, 14:32", „gestern, 09:10" oder Datum mit Uhrzeit */
+function updAgo(t) {
+  if (!t) return '';
+  const d = new Date(t), m = Math.floor((Date.now() - t) / 60000);
+  if (m < 1) return 'gerade eben';
+  if (m < 60) return `vor ${m} Min.`;
+  const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`, day = iso(d), td = today();
+  if (day === td) return `heute, ${hm}`;
+  if (day === addDays(td, -1)) return `gestern, ${hm}`;
+  return `${fmtD(day)}, ${hm}`;
+}
+/** Technische Fehlermeldungen (Android, Desktop, Browser) in verständliches Deutsch übersetzen */
+function updErrText(s) {
+  s = String(s || '').trim();
+  if (/resolve host|unknownhost|enotfound|eai_again|getaddrinfo|failed to fetch|networkerror|network|offline|econnrefused|econnreset|enetunreach|timed? ?out|etimedout|failed to connect|keine verbindung|keine antwort|internet|load failed/i.test(s)) return 'Keine Verbindung zum Update-Server. Prüfe dein Internet und versuche es noch einmal.';
+  if (/ssl|certificate|handshake|cert_|zertifikat/i.test(s)) return 'Keine sichere Verbindung zum Update-Server möglich. Stimmen Datum und Uhrzeit des Geräts?';
+  const m = s.match(/(?:mit|status|fehler|http)\s*(\d{3})/i);
+  if (m) return `Der Update-Server antwortet gerade nicht richtig (Fehler ${m[1]}). Versuche es später noch einmal.`;
+  if (/versionsdatei|json|unexpected token|nicht lesbar/i.test(s)) return 'Die Versionsdatei ist gerade nicht lesbar. Versuche es später noch einmal.';
+  return s ? s.slice(0, 160) : 'Unbekannter Fehler bei der Update-Prüfung.';
+}
+/** Suchtreffer hervorheben (sicher: jeder Teil wird einzeln maskiert) */
+function updMark(s, q) {
+  if (!q) return esc(s);
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig');
+  return String(s).split(re).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join('');
+}
+
 const Update = {
   info: null,
-  state: 'idle', // idle | checking | downloading | installing | permission | error
+  state: 'idle', // idle | checking | downloading | installing | permission | error | mac-ready (Mac) | applying (Web-App)
   pct: 0,
   error: '',
+  checkErr: '', // Grund, falls die letzte Prüfung nicht geklappt hat
   lastCheck: 0,
+  shownAt: 0,
+  busy: null,
+  manual: false,
   waits: {},
+  q: '', // Suche in den Neuerungen
+  all: false, // ältere Versionen ausgeklappt
+  last: (() => { try { return JSON.parse(localStorage.getItem(UPD_KEY) || 'null'); } catch (e) { return null; } })(),
+  saveLast(o) { Update.last = o; try { localStorage.setItem(UPD_KEY, JSON.stringify(o)); } catch (e) { /* z. B. privater Modus */ } },
   urls() {
     const u = (S.settings.updateUrl || '').trim();
     return u ? [u, ...UPDATE_URLS] : UPDATE_URLS;
   },
+  /** Version, die in dieser App steckt (Web-App und iPhone kennen keinen Versionscode) */
+  bundled() { return CHANGELOG[0].v; },
   current() { return Native.has ? Number(Native.call('versionCode')) || 0 : 0; },
-  versionName() { return Native.has ? Native.call('appVersion') : 'Web'; },
-  check(silent = true) {
-    if (!Native.has) { if (!silent) UI.toast('Die Web-App aktualisiert sich beim Öffnen automatisch – du hast immer die neueste Version.'); return Promise.resolve(null); }
-    Native.call('setUpdateUrls', JSON.stringify(Update.urls()));
+  versionName() { return (Native.has && Native.call('appVersion')) || Update.bundled(); },
+  kind() { return Native.has ? 'native' : location.protocol === 'app:' ? 'ios' : 'web'; },
+  platform() {
+    if (window.SCHULPLAN_DESKTOP) { const p = `${navigator.platform || ''} ${navigator.userAgent || ''}`; return /Mac/i.test(p) ? 'Mac' : /Linux|X11/i.test(p) ? 'Linux' : 'Windows'; }
+    return Native.has ? 'Android' : Update.kind() === 'ios' ? 'iPhone & iPad' : 'Web-App';
+  },
+  platformIcon() { const p = Update.platform(); return p === 'Android' || p === 'iPhone & iPad' ? 'smartphone' : p === 'Web-App' ? 'globe' : p === 'Mac' ? 'laptop' : 'monitor'; },
+  auto() { return S.settings.updAuto !== false; },
+  siteUrl() { return UPD_SITE + (typeof EDITION !== 'undefined' && EDITION === 'kids' ? '#kids' : Update.kind() === 'ios' ? '#iphone' : '#download'); },
+  /** Android prüft auch im Hintergrund: ohne Adressen (automatische Suche aus) bleibt das aus */
+  syncNative() { if (Native.has) Native.call('setUpdateUrls', Update.auto() ? JSON.stringify(Update.urls()) : '[]'); },
+  fetchInfo() {
+    if (Native.has) {
+      return new Promise((res) => {
+        const id = uid();
+        Update.waits[id] = (ok, txt) => {
+          if (!ok) { res({ err: String(txt || '') }); return; }
+          let info = null;
+          try { info = JSON.parse(txt); } catch (e) { info = null; }
+          res(info && typeof info === 'object' ? { info } : { err: 'Antwort nicht lesbar' });
+        };
+        Native.call('checkUpdate', id, JSON.stringify(Update.urls()));
+        // Nie endlos suchen: nach 15 Sekunden abbrechen
+        setTimeout(() => { const f = Update.waits[id]; if (f) { delete Update.waits[id]; f(false, 'keine Antwort vom Server (Internet prüfen)'); } }, 15000);
+      });
+    }
+    // Web-App und iPhone: dieselbe kleine Versionsdatei direkt laden
+    return (async () => {
+      if (navigator.onLine === false) return { err: 'offline' };
+      let last = 'Keine Update-Adresse';
+      for (const u of Update.urls()) {
+        if (!/^https:\/\//i.test(u)) continue;
+        const ac = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const t = setTimeout(() => { if (ac) ac.abort(); }, 12000);
+        try {
+          const r = await fetch(u + (u.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store', signal: ac ? ac.signal : undefined });
+          if (!r.ok) { last = 'Server antwortet mit ' + r.status; continue; }
+          const j = await r.json();
+          if (j && j.versionName) return { info: j };
+          last = 'Ungültige Versionsdatei';
+        } catch (e) {
+          last = e && e.name === 'AbortError' ? 'timeout' : String((e && e.message) || 'Failed to fetch');
+        } finally { clearTimeout(t); }
+      }
+      return { err: last };
+    })();
+  },
+  newer(info) {
+    if (!info) return false;
+    if (Native.has) return Number(info.versionCode) > Update.current();
+    return !!info.versionName && cmpVersion(info.versionName, Update.bundled()) > 0;
+  },
+  /**
+   * silent: im Hintergrund (Start, Rückkehr in die App) – nur in der installierten App und nur, wenn die automatische Suche an ist.
+   * opts.inline: „Suche …" auf der Update-Seite zeigen, aber ohne Meldungen; opts.force: auch ohne automatische Suche.
+   */
+  check(silent = true, opts = {}) {
+    Update.syncNative();
+    if (silent && !opts.force && (Update.kind() === 'web' || !Update.auto())) return Promise.resolve(Update.info);
+    if (!silent) Update.manual = true;
+    if ((!silent || opts.inline) && Update.state === 'idle') {
+      Update.state = 'checking'; Update.shownAt = Date.now(); Update.redraw();
+    }
+    if (Update.busy) return Update.busy;
     Update.lastCheck = Date.now();
-    if (!silent) { Update.state = 'checking'; Update.redraw(); }
-    return new Promise((res) => {
-      const id = uid();
-      Update.waits[id] = (ok, txt) => {
-        if (Update.state === 'checking') Update.state = 'idle';
-        if (!ok) {
-          if (!silent) { UI.toast('Update-Prüfung nicht möglich: ' + txt, { type: 'err', ms: 5000 }); Update.redraw(); }
-          res(null); return;
-        }
-        let info = null;
-        try { info = JSON.parse(txt); } catch (e) { info = null; }
-        if (info && Number(info.versionCode) > Update.current()) {
-          const isNew = !Update.info || Update.info.versionCode !== info.versionCode;
-          Update.info = info;
-          if (!silent) Update.sheet();
-          else if (isNew && !UI.stack.length && App.path === '/today') App.refresh();
-        } else {
-          Update.info = null;
-          if (!silent) UI.toast(`Du hast die neueste Version (${Update.versionName()}) ✓`);
-        }
-        Update.redraw();
-        res(Update.info);
-      };
-      Native.call('checkUpdate', id, JSON.stringify(Update.urls()));
-      // Nie endlos suchen: nach 15 Sekunden abbrechen
-      setTimeout(() => { const f = Update.waits[id]; if (f) { delete Update.waits[id]; f(false, 'keine Antwort vom Server (Internet prüfen)'); } }, 15000);
+    Update.busy = Update.fetchInfo().catch((e) => ({ err: String((e && e.message) || e || '') })).then(async (r) => {
+      // Das Suchen kurz sichtbar lassen, sonst wirkt es, als wäre nichts passiert
+      const wait = 750 - (Date.now() - Update.shownAt);
+      if (Update.state === 'checking' && wait > 0) await new Promise((ok) => setTimeout(ok, wait));
+      const manual = Update.manual, prev = Update.info;
+      Update.manual = false; Update.busy = null;
+      if (Update.state === 'checking') Update.state = 'idle';
+      if (r.err !== undefined) {
+        Update.checkErr = r.err || 'Fehler';
+        Update.saveLast({ at: Date.now(), ok: false, err: Update.checkErr });
+        if (manual && App.path !== '/update') UI.toast('Update-Prüfung nicht möglich: ' + updErrText(Update.checkErr), { type: 'err', ms: 5000 });
+      } else {
+        Update.checkErr = '';
+        Update.info = Update.newer(r.info) ? r.info : null;
+        Update.saveLast({ at: Date.now(), ok: true, v: Update.info ? String(Update.info.versionName || '') : '' });
+        if (manual && App.path !== '/update') {
+          if (Update.info) Update.sheet();
+          else UI.toast(`Du hast die neueste Version (${Update.versionName()}) ✓`);
+        } else if (Update.info && (!prev || prev.versionName !== Update.info.versionName) && !UI.stack.length && App.path === '/today') App.refresh();
+      }
+      Update.redraw();
+      return Update.info;
     });
+    return Update.busy;
   },
   start() {
     if (!Update.info) return;
+    const k = Update.kind();
+    if (k === 'ios') { updOpen(Update.siteUrl()); return; }
+    if (k === 'web') { Update.webApply(); return; }
     Update.state = 'downloading'; Update.pct = 0; Update.error = '';
     Update.redraw();
     Native.call('startUpdate', Update.info.apk);
   },
+  /** Web-App: neue Dateien in den Offline-Speicher holen und neu starten */
+  async webApply() {
+    Update.state = 'applying'; Update.redraw();
+    try { sessionStorage.setItem('schulplan-upd-apply', (Update.info && Update.info.versionName) || ''); } catch (e) { /* egal */ }
+    try {
+      const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
+      if (reg) {
+        await reg.update().catch(() => {});
+        const w = reg.installing || reg.waiting;
+        if (w) {
+          await new Promise((ok) => {
+            const t = setTimeout(ok, 20000);
+            const done = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); ok(); } };
+            w.addEventListener('statechange', done); done();
+          });
+        }
+      }
+    } catch (e) { /* trotzdem neu laden */ }
+    location.reload();
+  },
   redraw() {
+    const top = $('#upd-top');
+    if (top) { top.innerHTML = Update.topHTML(); return; }
     const box = $('#upd-box');
     if (box) box.innerHTML = Update.boxHTML();
-    if (App.path === '/update' && !UI.stack.length) App.refresh();
   },
   notesHTML(info) {
     const notes = (info && info.notes) || [];
@@ -292,7 +425,10 @@ const Update = {
   boxHTML() {
     const i = Update.info;
     if (Update.state === 'downloading') {
-      return `<div class="upd-progress"><div class="progress" style="height:10px"><i style="width:${Update.pct}%"></i></div><p class="center muted small">Wird heruntergeladen … ${Update.pct} %</p></div>`;
+      return `<div class="upd-progress"><div class="progress" style="height:10px"><i style="width:${Update.pct}%"></i></div><p class="center muted small upd-pct">Wird heruntergeladen … ${Update.pct} %</p></div>`;
+    }
+    if (Update.state === 'applying') {
+      return `<div class="upd-progress"><div class="upd-indet static"><i></i></div><p class="center muted small">Neue Version wird geladen – ${esc(updApp())} startet gleich neu …</p></div>`;
     }
     if (Update.state === 'mac-ready') {
       return `<div class="banner ok">${icon('download')}<div><b>Heruntergeladen!</b><br>Die neue Version liegt in deinem Download-Ordner. Doppelklick zum Entpacken, dann „Schulplan" in den Ordner <b>Programme</b> ziehen und ersetzen. Deine Daten bleiben erhalten.</div></div>`;
@@ -312,17 +448,109 @@ const Update = {
     }
     if (Update.state === 'error') {
       return `<div class="banner err">${icon('triangle-alert')}<div>${esc(Update.error || 'Fehler beim Update')}</div></div>
-        <button class="btn btn-primary btn-block" data-act="upd-start">${icon('refresh-cw')}Erneut versuchen</button>`;
+        <div class="upd-actions"><button class="btn btn-primary btn-lg" data-act="upd-start">${icon('refresh-cw')}Erneut versuchen</button><button class="btn btn-soft btn-lg" data-act="upd-site">${icon('external-link')}Website</button></div>`;
     }
     if (!i) return '';
+    if (Update.kind() === 'ios') {
+      return `<button class="btn btn-primary btn-block btn-lg" data-act="upd-site">${icon('external-link')}Neue Version auf der Website</button>
+        <p class="muted small center upd-tip">Installiere sie wie beim ersten Mal über die alte – deine Daten bleiben erhalten. Die Web-App in Safari ist immer von selbst aktuell.</p>`;
+    }
     return `<button class="btn btn-primary btn-block btn-lg" data-act="upd-start">${icon('download')}Jetzt aktualisieren</button>`;
+  },
+  /** Status oben auf der Seite: sucht, aktuell, neue Version oder Fehler */
+  topHTML() {
+    const i = Update.info, st = Update.state, l = Update.last, app = updApp(), v = Update.versionName();
+    let cls, ic, title, sub;
+    if (st === 'checking') { cls = 's-check'; ic = 'refresh-cw'; title = 'Suche nach Updates …'; sub = 'Einen Moment – das dauert nur ein paar Sekunden.'; }
+    else if (i) { cls = 's-new'; ic = 'download'; title = `Version ${i.versionName || ''} ist da!`; sub = `Du hast Version ${v}${i.date ? ` · erschienen am ${fmtD(i.date)}` : ''}`; }
+    else if (Update.checkErr) { cls = 's-err'; ic = 'triangle-alert'; title = 'Prüfung nicht möglich'; sub = updErrText(Update.checkErr); }
+    else if (l && l.ok && (!l.v || cmpVersion(l.v, v) <= 0)) { cls = 's-ok'; ic = 'circle-check'; title = 'Du bist auf dem neuesten Stand'; sub = `${app} ${v} ist die aktuelle Version.`; }
+    else { cls = 's-idle'; ic = 'refresh-cw'; title = `${app} ${v}`; sub = Update.kind() === 'web' ? 'Die Web-App lädt neue Versionen von selbst – hier siehst du sofort nach.' : 'Tippe auf „Nach Updates suchen", um nachzusehen.'; }
+    const fresh = l && st !== 'checking' && Date.now() - l.at < 2500 ? ' fresh' : '';
+    const meta = [
+      `<span>${icon(Update.platformIcon())}${esc(Update.platform())}</span>`,
+      `<span>${icon('tag')}Version ${esc(v)}</span>`,
+      l && st !== 'checking' ? `<span>${icon('clock')}Geprüft ${esc(updAgo(l.at))}</span>` : '',
+      (S.settings.updateUrl || '').trim() ? `<span class="warn">${icon('link')}Eigene Quelle</span>` : '',
+    ].join('');
+    let h = `<div class="upd-status ${cls}${fresh}" role="status" aria-live="polite">
+      <div class="upd-orb"><span>${icon(ic)}</span></div>
+      <div class="upd-app">${esc(app)}</div>
+      <h2>${esc(title)}</h2>
+      <p>${esc(sub)}</p>
+      <div class="upd-meta">${meta}</div>
+      ${st === 'checking' ? '<div class="upd-indet"><i></i></div>' : ''}
+    </div>`;
+    if (i) {
+      h += `<div class="card upd-new"><div class="card-h"><h3>${icon('sparkles')}Das ist neu in ${esc(i.versionName || '')}</h3></div>${Update.notesHTML(i)}<div id="upd-box">${Update.boxHTML()}</div>
+        <p class="muted small center upd-safe">${icon('shield-check')}Deine Daten bleiben beim Aktualisieren erhalten.</p></div>`;
+    } else if (st === 'checking') {
+      h += `<button class="btn btn-block btn-lg" disabled>${icon('refresh-cw', 'spin')}Suche …</button>`;
+    } else if (Update.checkErr) {
+      h += `<div class="upd-actions"><button class="btn btn-primary btn-lg" data-act="upd-check">${icon('refresh-cw')}Erneut versuchen</button><button class="btn btn-soft btn-lg" data-act="upd-site">${icon('external-link')}Website</button></div>`;
+    } else {
+      h += `<button class="btn btn-primary btn-block btn-lg" data-act="upd-check">${icon('refresh-cw')}Nach Updates suchen</button>`;
+    }
+    return h;
+  },
+  settingsHTML() {
+    const k = Update.kind(), kids = typeof EDITION !== 'undefined' && EDITION === 'kids', own = (S.settings.updateUrl || '').trim();
+    const sw = (act, on) => `<input type="checkbox" class="switch" data-change="${act}" ${on ? 'checked' : ''}>`;
+    const items = [];
+    if (k !== 'web') items.push(setItem('refresh-cw', 'Automatisch suchen', k === 'native' && !window.SCHULPLAN_DESKTOP ? 'Beim Start und 2× täglich' : 'Beim Start und nach Pausen', 'title="Auch im Hintergrund – es werden keine Daten übertragen"', sw('upd-auto', Update.auto())));
+    if (k === 'native' && !kids) items.push(setItem('sparkles', 'Neuerungen zeigen', 'Nach jedem Update einmal', '', sw('upd-news', S.settings.updNews !== false)));
+    items.push(setItem('globe', 'Downloads', kids ? 'Schulplan Kids auf der Website' : k === 'web' ? 'Für Android, Windows, Mac, Linux' : 'Selbst laden und installieren', 'data-act="upd-site"', icon('external-link', 'chev')));
+    items.push(setItem('copy', 'App-Infos kopieren', 'Version und letzte Prüfung', 'data-act="upd-copy"'));
+    if (!kids) items.push(setItem('link', 'Update-Quelle', own ? 'Eigene Adresse aktiv' : 'Standard · Fortgeschritten', 'data-act="upd-source"'));
+    return `<div class="section-title">${icon('settings')}Einstellungen</div><div class="card pad0"><div class="list">${items.join('')}</div></div>`;
+  },
+  /** Neuerungen – in Schulplan Kids nur das, was die Kinder-App betrifft */
+  logList() {
+    if (typeof EDITION !== 'undefined' && EDITION === 'kids') {
+      return CHANGELOG.map((c) => ({ v: c.v, items: c.items.filter((n) => /^Schulplan Kids: /.test(n)).map((n) => n.replace(/^Schulplan Kids: /, '')) })).filter((c) => c.items.length);
+    }
+    return CHANGELOG;
+  },
+  logHTML() {
+    const raw = Update.q.trim(), q = raw.toLowerCase(), cur = Update.versionName();
+    let list = Update.logList();
+    if (q) {
+      list = list.map((c) => ({ ...c, items: c.v.includes(q) ? c.items : c.items.filter((n) => n.toLowerCase().includes(q)) })).filter((c) => c.items.length);
+      if (!list.length) return `<div class="upd-none">${icon('search')}<b>Nichts gefunden</b><span>Kein Eintrag passt zu „${esc(raw)}“.</span></div>`;
+    }
+    const max = q || Update.all ? list.length : 6;
+    const hasCur = list.some((c) => c.v === cur);
+    let h = list.slice(0, max).map((c, idx) => {
+      const isCur = c.v === cur, open = q || isCur || (!hasCur && idx === 0);
+      const badge = isCur ? '<span class="badge acc">Installiert</span>' : cmpVersion(c.v, cur) > 0 ? '<span class="badge green">Neu</span>' : '';
+      return `<details class="upd-ver${isCur ? ' cur' : ''}"${open ? ' open' : ''}><summary><span class="upd-v">Version ${updMark(c.v, raw)}</span>${badge}<span class="sp"></span><span class="upd-n">${plural(c.items.length, 'Neuerung', 'Neuerungen')}</span>${icon('chevron-down', 'upd-chev')}</summary>
+        <ul class="upd-notes">${c.items.map((n) => `<li>${icon('check')}<span>${updMark(n, raw)}</span></li>`).join('')}</ul>${c.video && !q ? `<button class="btn btn-sm btn-soft" data-act="howto-${c.video}">${icon('play')}Video ansehen</button>` : ''}</details>`;
+    }).join('');
+    if (list.length > max) h += `<button class="btn btn-block btn-soft upd-more" data-act="upd-all">${icon('history')}Ältere Versionen anzeigen (${list.length - max})</button>`;
+    return h;
+  },
+  logSectionHTML() {
+    const n = Update.logList().length;
+    return `<div class="section-title">${icon('history')}Neuerungen<span class="sp"></span><span class="upd-count">${plural(n, 'Version', 'Versionen')}</span></div>
+      <div class="search upd-search">${icon('search')}<input type="search" placeholder="Neuerungen durchsuchen …" value="${esc(Update.q)}" data-input="upd-q" autocomplete="off" enterkeyhint="search"></div>
+      <div id="upd-log" class="upd-log">${Update.logHTML()}</div>`;
+  },
+  infoText() {
+    const l = Update.last, own = (S.settings.updateUrl || '').trim();
+    return [
+      `${updApp()} ${Update.versionName()}${Native.has && Update.current() ? ` (Build ${Update.current()})` : ''}`,
+      `Plattform: ${Update.platform()}`,
+      `Letzte Prüfung: ${l ? `${updAgo(l.at)} – ${l.ok ? (l.v && cmpVersion(l.v, Update.versionName()) > 0 ? `Version ${l.v} verfügbar` : 'aktuell') : `nicht möglich (${updErrText(l.err)})`}` : 'noch nie'}`,
+      `Automatische Suche: ${Update.kind() === 'web' ? 'Web-App aktualisiert sich selbst' : Update.auto() ? 'an' : 'aus'}`,
+      `Update-Quelle: ${own ? 'eigene Adresse' : 'Standard (GitHub)'}`,
+    ].join('\n');
   },
   sheet() {
     const i = Update.info;
     if (!i) return;
     UI.open({
       title: `Neue Version ${i.versionName || ''}`,
-      body: `<div class="upd-hero">${icon('sparkles')}<div><b>Schulplan ${esc(i.versionName || '')} ist da!</b><br><span class="muted small">Du hast ${esc(Update.versionName())}${i.date ? ` · veröffentlicht am ${fmtD(i.date)}` : ''}</span></div></div>
+      body: `<div class="upd-hero">${icon('sparkles')}<div><b>${esc(updApp())} ${esc(i.versionName || '')} ist da!</b><br><span class="muted small">Du hast ${esc(Update.versionName())}${i.date ? ` · veröffentlicht am ${fmtD(i.date)}` : ''}</span></div></div>
         <div class="f-section">${icon('star')}Das ist neu</div>${Update.notesHTML(i)}
         <div id="upd-box" class="mt">${Update.boxHTML()}</div>
         <p class="muted small center">Deine Daten bleiben beim Aktualisieren erhalten.</p>`,
@@ -330,29 +558,52 @@ const Update = {
   },
 };
 App.onUpdateInfo = (id, ok, txt) => { const f = Update.waits[id]; if (f) { delete Update.waits[id]; f(ok, txt); } };
-App.onUpdateProgress = (pct) => { Update.pct = pct; const bar = $('#upd-box .progress i'); if (bar) { bar.style.width = pct + '%'; const t = $('#upd-box p'); if (t) t.textContent = `Wird heruntergeladen … ${pct} %`; } };
+App.onUpdateProgress = (pct) => { Update.pct = pct; const bar = $('#upd-box .progress i'); if (bar) { bar.style.width = pct + '%'; const t = $('#upd-box .upd-pct'); if (t) t.textContent = `Wird heruntergeladen … ${pct} %`; } };
 App.onUpdateState = (state, msg) => { Update.state = state; Update.error = msg; Update.redraw(); };
 A['upd-start'] = () => Update.start();
 A['upd-install'] = () => { if (!Native.call('installDownloaded')) Update.start(); };
 A['upd-check'] = () => Update.check(false);
 A['upd-open'] = () => Update.sheet();
+A['upd-site'] = () => updOpen(Update.siteUrl());
+A['upd-copy'] = () => Files.copy(Update.infoText());
+A['upd-all'] = () => { Update.all = true; const b = $('#upd-log'); if (b) b.innerHTML = Update.logHTML(); };
+A['upd-q'] = (el) => { Update.q = el.value; const b = $('#upd-log'); if (b) b.innerHTML = Update.logHTML(); };
+A['upd-auto'] = (el) => {
+  S.settings.updAuto = !!el.checked; save(); Update.syncNative();
+  UI.toast(el.checked ? 'Automatische Suche an' : 'Automatische Suche aus – hier kannst du jederzeit selbst nachsehen');
+};
+A['upd-news'] = (el) => { S.settings.updNews = !!el.checked; save(); };
 A['upd-source'] = async () => {
   const u = await UI.prompt('Update-Quelle (Fortgeschritten)', { value: S.settings.updateUrl || '', ph: UPDATE_URLS[0], label: 'Adresse einer version.json (https). Leer lassen = Standard.' });
   if (u === null) return;
-  S.settings.updateUrl = u.trim(); save(); App.refresh();
+  S.settings.updateUrl = u.trim(); save();
+  Update.lastCheck = 0; Update.checkErr = ''; Update.syncNative();
+  App.refresh();
 };
 
 App.def('/update', () => {
-  const i = Update.info;
-  setTimeout(() => { if (Update.state === 'idle' && Date.now() - Update.lastCheck > 30000) Update.check(true); }, 50);
-  let h = `<div class="upd-hero big">${icon('refresh-cw')}<div><b>Schulplan ${esc(Update.versionName())}</b><br><span class="muted small">${i ? `Neue Version ${esc(i.versionName)} verfügbar` : Update.state === 'checking' ? 'Suche nach Updates …' : 'Du bist auf dem neuesten Stand'}</span></div></div>`;
-  if (i) h += `<div class="card"><div class="card-h"><h3>${icon('sparkles')}Neu in ${esc(i.versionName)}</h3></div>${Update.notesHTML(i)}<div id="upd-box">${Update.boxHTML()}</div></div>`;
-  else h += `<button class="btn btn-primary btn-block btn-lg" data-act="upd-check" ${Update.state === 'checking' ? 'disabled' : ''}>${icon('refresh-cw')}Nach Updates suchen</button>`;
-  h += `<div class="section-title">${icon('history')}Bisherige Neuerungen</div>`;
-  h += CHANGELOG.map((c) => `<div class="card"><div class="card-h"><h3>Version ${c.v}</h3>${c.v === Update.versionName() ? '<span class="badge acc">installiert</span>' : ''}</div><ul class="upd-notes">${c.items.map((n) => `<li>${icon('check')}<span>${esc(n)}</span></li>`).join('')}</ul>${c.video ? `<button class="btn btn-sm btn-soft mt" data-act="howto-${c.video}">${icon('play')}Video ansehen</button>` : ''}</div>`).join('');
-  h += `<p class="muted small center">Die App prüft automatisch auf neue Versionen und benachrichtigt dich. <a data-act="upd-source">Update-Quelle</a></p>`;
+  // Beim Öffnen gleich nachsehen (höchstens alle 30 Sekunden) – mit sichtbarem „Suche …"
+  if (Update.state === 'idle' && !Update.busy && Date.now() - Update.lastCheck > 30000 && (Update.kind() === 'web' || Update.auto())) {
+    Update.state = 'checking'; Update.shownAt = Date.now();
+    setTimeout(() => Update.check(true, { inline: true, force: true }), 30);
+  }
+  const k = Update.kind();
+  const foot = k === 'web' ? 'Die Web-App lädt neue Versionen beim Öffnen von selbst. Für die Suche wird nur eine kleine Versionsdatei von GitHub geladen – ohne persönliche Daten.'
+    : 'Für die Suche wird nur eine kleine Versionsdatei von GitHub geladen – ohne persönliche Daten. Deine Einträge bleiben bei jedem Update erhalten.';
+  const h = `<div id="upd-top">${Update.topHTML()}</div>${Update.settingsHTML()}${Update.logSectionHTML()}<p class="muted small center upd-foot">${esc(foot)}</p>`;
   return { title: 'App-Updates', tab: 'more', html: h };
 });
+
+// Web-App: nach „Jetzt aktualisieren" kurz bestätigen, ob die neue Version angekommen ist
+(() => {
+  let want = null;
+  try { want = sessionStorage.getItem('schulplan-upd-apply'); if (want !== null) sessionStorage.removeItem('schulplan-upd-apply'); } catch (e) { return; }
+  if (want === null) return;
+  setTimeout(() => {
+    if (want && cmpVersion(want, Update.bundled()) > 0) UI.toast(`Version ${want} wird gerade noch bereitgestellt – bitte in ein paar Minuten noch einmal versuchen.`, { ms: 6000 });
+    else UI.toast(`Aktualisiert auf Version ${Update.bundled()} ✓`, { ms: 4000 });
+  }, 1500);
+})();
 
 /** Nach einem Update einmalig zeigen, was neu ist */
 // Kurze Anleitungs-Videos (über eine Blob-Adresse geladen: funktioniert in Android, Desktop und Browser gleich)
@@ -398,7 +649,7 @@ function showWhatsNew() {
   if (seen === v) return;
   S.settings.seenVersion = v;
   save();
-  if (!S.settings.onboarded) return;
+  if (!S.settings.onboarded || S.settings.updNews === false) return;
   // Ohne gespeicherte Version (erstes Update mit dieser Funktion) nur die aktuelle Version zeigen
   const items = seen ? CHANGELOG.filter((c) => cmpVersion(c.v, v) <= 0 && cmpVersion(c.v, seen) > 0) : CHANGELOG.filter((c) => c.v === v);
   if (!items.length) return;
