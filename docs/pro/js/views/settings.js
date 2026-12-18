@@ -424,6 +424,12 @@ A['backup-import'] = async () => {
   if (!f) return;
   let d;
   try { d = JSON.parse(await Files.readText(f)); } catch (e) { UI.toast('Keine gültige Sicherungsdatei', { type: 'err' }); return; }
+  // Verschlüsselte Sicherung (Schulplan Pro): Öffnen klappt immer – auch ohne Pro
+  if (d && d.schulplan === 'backup-enc') {
+    if (typeof vaultOpen !== 'function') { UI.toast('Diese Sicherung ist verschlüsselt – bitte die App aktualisieren', { type: 'err' }); return; }
+    d = await vaultOpen(d);
+    if (!d) return;
+  }
   if (!validBackup(d)) { UI.toast('Keine gültige Schulplan-Sicherung', { type: 'err' }); return; }
   if (!(await UI.confirm(`Sicherung mit ${d.classes.length} Klassen und ${d.students.length} Schüler:innen wiederherstellen? <b>Alle aktuellen Daten werden ersetzt.</b>`, { danger: true, ok: 'Wiederherstellen' }))) return;
   Store.replace(d);

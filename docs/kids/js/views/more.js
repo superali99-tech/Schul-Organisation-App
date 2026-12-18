@@ -20,6 +20,7 @@ App.def('/more', () => {
   </div>
   ${Leader.active() || KidsHub.unread() ? `<div class="more-shortcuts">${Leader.active() ? `<button class="more-sc" data-nav="/leader">${icon('crown')}<span><b>Cockpit</b><small>Schulleitung</small></span></button>` : ''}${KidsHub.unread() ? `<button class="more-sc" data-nav="/kids">${icon('smile')}<span><b>${KIDS_NAME}</b><small>${plural(KidsHub.unread(), 'neue Nachricht', 'neue Nachrichten')}</small></span><i class="more-sc-dot"></i></button>` : ''}</div>` : ''}
   ${typeof ProApp !== 'undefined' && ProApp.on() ? ProApp.moreSection(tile) : ''}
+  ${typeof PP !== 'undefined' ? PP.moreSection(tile) : ''}
   <div class="section-title">Organisation</div>
   <div class="tiles">
     ${tile('/tasks', 'list-todo', 'Aufgaben', '#4f46e5', openTasks ? { v: openTasks, cls: overdue ? 'red' : 'acc' } : null)}

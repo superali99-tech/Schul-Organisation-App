@@ -5,6 +5,15 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.2.0', items: [
+    'Schulplan Pro und die Pro-App: 12 neue Pro-Werkzeuge für Klassenleitung und Unterricht – zu finden unter Mehr → Pro-Werkzeuge',
+    'Rücklauf-Listen (Zettel, Geld, Einverständnis – wer fehlt noch?), Förderpläne mit Zielen und Überprüfung, Bewertungsbögen mit Kriterien und automatischer Note',
+    'Aufgabenanalyse (Punkte je Aufgabe, Lösungsquote, direkt in die Noten), Konferenz-Liste mit Noten, Fehlzeiten und Hinweisen je Schüler:in',
+    'Elternsprechtag-Planer mit Zeitfenstern, Einladung und Terminzetteln, Vertretungsmappe auf einem Blatt und Wochenbericht zum Kopieren oder Drucken',
+    'Fehlzeiten-Wächter (unentschuldigte Tage, Verspätungen, Montag/Freitag-Muster), Strichliste mit Ampel und Stundenentwurf mit Phasen und Zeitplan',
+    'Verschlüsselte Sicherung mit Passwort (AES-256) – wiederherstellen geht immer, auch ohne Pro',
+    'Neue Fassung der Datenschutzerklärung und der AGB für Schulplan Pro (Pro-Werkzeuge, Förderpläne, verschlüsselte Sicherung)',
+  ] },
   { v: '4.1.0', items: [
     'Schulplan Kids: Neues kommt jetzt automatisch – mit echter Benachrichtigung auf dem Handy der Kinder (neue Hausaufgabe, nächste Stunde mit Thema, Ausfall und Vertretung, Klassenarbeiten, Termine, Nachrichten zur geplanten Uhrzeit, neue Noten ohne die Note selbst)',
     'Lehrkräfte: Schulplan Kids → Automatisch verteilen – einmal eine Datei in der eigenen Cloud anlegen (Google Drive, OneDrive, Dropbox, Nextcloud) und den Freigabe-Link einfügen. Danach landet jede Änderung von selbst bei den Kindern – ohne Server, verschlüsselt',

@@ -1,10 +1,12 @@
 {
-  "versionCode": 34,
-  "versionName": "4.1.0",
-  "date": "2026-12-17",
+  "versionCode": 35,
+  "versionName": "4.2.0",
+  "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Pro.apk",
   "notes": [
-    "Schulplan Kids → Automatisch verteilen: Neues landet von selbst bei den Kindern – mit Benachrichtigung",
-    "Datenschutzerklärung und Nutzungsbedingungen ergänzt"
+    "12 neue Werkzeuge für Klassenleitung und Unterricht – unter Mehr → Pro: Klassenleitung & Unterricht",
+    "Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel und Stundenentwurf",
+    "Verschlüsselte Sicherung mit Passwort (AES-256)",
+    "Neue Fassung der Datenschutzerklärung und der AGB für Schulplan Pro"
   ]
 }

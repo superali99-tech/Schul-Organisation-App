@@ -615,6 +615,16 @@ App.onIncoming = async (text) => {
   try { obj = JSON.parse(text); } catch (e) { obj = null; }
   if (obj && obj.schulorga === 'team-invite' && obj.code) { Team.acceptForm(obj.code); return; }
   if (obj && obj.schulorga === 'team-update') { Team.importUpdate(obj); return; }
+  // Verschlüsselte Sicherung (Schulplan Pro) – öffnen geht auch ohne Pro
+  if (obj && obj.schulplan === 'backup-enc' && typeof vaultOpen === 'function') {
+    const d = await vaultOpen(obj);
+    if (!d) return;
+    if (!validBackup(d)) { UI.toast('Sicherung ist beschädigt', { type: 'err' }); return; }
+    if (await UI.confirm(`Verschlüsselte Sicherung mit ${d.classes.length} Klassen und ${d.students.length} Schüler:innen wiederherstellen? <b>Alle aktuellen Daten werden ersetzt.</b>`, { danger: true, ok: 'Wiederherstellen' })) {
+      Store.replace(d); applyTheme(); App.navigate('/today', { root: true }); UI.toast('Sicherung wiederhergestellt ✓');
+    }
+    return;
+  }
   if (obj && validBackup(obj)) {
     if (await UI.confirm(`Diese Datei ist eine Schulplan-Sicherung (${obj.classes.length} Klassen, ${obj.students.length} Schüler:innen). Wiederherstellen? <b>Alle aktuellen Daten werden ersetzt.</b>`, { danger: true, ok: 'Wiederherstellen' })) {
       Store.replace(obj); applyTheme(); App.navigate('/today', { root: true }); UI.toast('Sicherung wiederhergestellt ✓');

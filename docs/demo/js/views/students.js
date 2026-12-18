@@ -282,6 +282,7 @@ A['student-menu'] = (el) => {
   UI.menu(sName(s), [
     { l: 'Bearbeiten', i: 'pencil', fn: () => editStudent(s) },
     { l: 'Schülerbericht drucken', i: 'printer', s: 'z. B. für den Elternsprechtag', fn: () => printStudentReport(s) },
+    ...(typeof PP !== 'undefined' && Pro.active() ? [{ l: 'Förderplan', i: 'target', s: 'Schulplan Pro', fn: () => PP.fpFor(s) }] : []),
     { l: 'In andere Klasse verschieben', i: 'arrow-right-left', fn: async () => {
       const id = await UI.menu('Neue Klasse', activeClasses().filter((c) => c.id !== s.classId).map((c) => ({ l: c.name, v: c.id, i: 'users' })));
       if (id) { s.classId = id; save(); App.refresh(); UI.toast('Verschoben'); }

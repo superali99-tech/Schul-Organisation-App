@@ -13,6 +13,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 4.2:** **12 Pro-Werkzeuge** für Klassenleitung und Unterricht – im Abo Schulplan Pro und in der Pro-App: Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung (AES-256, Wiederherstellen auch ohne Pro).
+
 **Neu in 4.1:** Schulplan Kids bekommt Neues jetzt **automatisch – mit echter Benachrichtigung** (neue Hausaufgabe, nächste Stunde, Ausfall, Klassenarbeit, Nachricht, neue Note). Die Lehrkraft richtet dafür einmal eine verschlüsselte Datei in ihrer eigenen Cloud ein (Google Drive, OneDrive, Dropbox, Nextcloud) – ohne Server.
 
 **Neu in 4.0:** Anmeldung mit E-Mail-Adresse oder Telefonnummer und Code direkt in der App – in Schulplan, Schulplan Kids und der Pro-App; das Konto bleibt nur auf dem Gerät · Einstellungen → Konto (ändern, abmelden, löschen) · die neue **Schulplan Pro-App** mit Lizenzschlüssel, Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen · Tabelle „Free und Pro im Vergleich“ · Texte passen sauber in ihre Kästchen.
@@ -112,7 +114,7 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 
 ## Schulplan Pro
 
-- **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die kostenlose Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“ und Premium-Farbwelten. **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
+- **Schulplan Pro** (19,99 € pro Monat, monatlich kündbar) ergänzt die kostenlose Vollversion um die **Schulplan KI ohne API** (lernendes Sprachmodell auf dem Gerät, offline), Vorlagen-Bibliothek, Methoden-Koffer, „Mein Schuljahr“, Premium-Farbwelten und **12 Pro-Werkzeuge** (*Mehr → Pro-Werkzeuge*: Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf, verschlüsselte Sicherung). **7 Tage kostenlos testen** ohne Zahlungsdaten; die Testphase endet von selbst.
 - **Schulplan Pro-App:** eigene App (Kennung `app.schulorga.lehrer.pro`, Android und Web-App unter `docs/pro/`) mit allem aus Schulplan und Pro – plus Pro-Zentrale, Arbeitszeit-Erfassung (mit CSV-Export), Klassenarbeiten-Planer (Konflikte, freie Termine), Korrekturen und Auswertungen. Freigeschaltet wird sie mit einem Lizenzschlüssel; in der App steht nur ein Prüfwert (PBKDF2), nie der Schlüssel selbst. Auch gültige Pro-Schlüssel (`SPP1-…`) schalten sie frei. Bauen: `./gradlew assembleProRelease`, Web: `node tools/build-webapp.js --pro`.
 - **Bestellen:** In der App unter *Einstellungen → Schulplan Pro*. Der Bestellknopf ist erst aktiv, wenn in `js/legal.js` die Anbieterdaten (`SELLER`, inkl. **Telefonnummer**) eingetragen sind – oder in `PRO_SHOP.checkoutUrl` eine Bezahlseite (z. B. Stripe-Checkout). In der iPhone-App wird der Kauf nicht angeboten (App-Store-Regeln).
 - **Pro-Schlüssel** (gelten bis zu einem Datum, Verlängerung jeden Monat): `node tools/lizenz.js pro --privat <geheime-Datei> --name "Name" --bis 2027-01-31` oder im `tools/lizenz-generator.html`.

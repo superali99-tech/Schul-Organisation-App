@@ -3,7 +3,7 @@
    - Abo: Pro-Schlüssel (SPP1-…) mit Ablaufdatum, offline über eine digitale Signatur geprüft (tools/lizenz.js pro)
    - Kündigen: „Verträge hier kündigen" (§ 312k BGB) in der App und auf der Website
    - Pro-Funktionen: Schulplan KI ohne API (läuft auf dem Gerät), Vorlagen-Bibliothek, Methoden-Koffer,
-     „Mein Schuljahr in Zahlen" und Premium-Farbwelten. Die kostenlose Vollversion bleibt vollständig erhalten. */
+     „Mein Schuljahr in Zahlen", 12 Pro-Werkzeuge (js/pro-plus.js, js/pro-plus2.js) und Premium-Farbwelten. Die kostenlose Vollversion bleibt vollständig erhalten. */
 'use strict';
 
 const PRO_FEATURES = [
@@ -11,6 +11,7 @@ const PRO_FEATURES = [
   ['book-marked', 'Vorlagen-Bibliothek', 'Fertige Elternbriefe, Checklisten und Texte für die Klassenleitung – anpassen, kopieren, teilen.'],
   ['lightbulb', 'Methoden-Koffer', 'Erprobte Unterrichtsmethoden mit Ablauf, Dauer und Sozialform.'],
   ['chart-column', 'Mein Schuljahr in Zahlen', 'Deine Auswertung über alle Klassen: Stunden, Noten, Fehlzeiten, Hausaufgaben.'],
+  ['layout-grid', '12 Pro-Werkzeuge', 'Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung.'],
   ['palette', 'Premium-Farbwelten', 'Exklusive Farbthemen: Aurora, Gold und Nordlicht.'],
   ['gift', 'Laufend neue Inhalte', 'Neue Vorlagen und Methoden kommen mit den Updates dazu.'],
 ];
@@ -35,6 +36,18 @@ const PRO_COMPARE = [
   ['Vorlagen-Bibliothek', 0, 1, 'Elternbriefe, Checklisten und Texte'],
   ['Methoden-Koffer', 0, 1, 'Methoden mit Ablauf, Dauer und Sozialform'],
   ['Mein Schuljahr in Zahlen', 0, 1, 'Auswertung über alle Klassen'],
+  ['Rücklauf-Listen', 0, 1, 'Zettel, Geld und Einverständnisse je Kind abhaken'],
+  ['Förderpläne', 0, 1, 'Ziele, Maßnahmen und Überprüfung – mit Druck'],
+  ['Bewertungsbögen', 0, 1, 'Kriterien antippen, die Note rechnet die App'],
+  ['Aufgabenanalyse', 0, 1, 'Punkte je Aufgabe und Lösungsquote'],
+  ['Konferenz-Liste', 0, 1, 'Noten, Fehlzeiten und Hinweise je Klasse'],
+  ['Elternsprechtag-Planer', 0, 1, 'Zeitfenster, Einladung und Terminzettel'],
+  ['Vertretungsmappe', 0, 1, 'Alles für die Vertretung auf einem Blatt'],
+  ['Wochenbericht', 0, 1, 'Deine Woche als Text und zum Drucken'],
+  ['Fehlzeiten-Wächter', 0, 1, 'Auffällige Fehlzeiten früh erkennen'],
+  ['Strichliste mit Ampel', 0, 1, 'Hausaufgaben, Material und Mitarbeit'],
+  ['Stundenentwurf', 0, 1, 'Phasen, Zeiten, Sozialformen und Medien'],
+  ['Verschlüsselte Sicherung', 0, 1, 'Backup mit Passwort (AES-256)'],
   ['Premium-Farbwelten', 0, 1, 'Aurora, Gold und Nordlicht'],
   ['Schulplan Pro-App', 0, 1, 'Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen'],
   ['Laufend neue Inhalte', 0, 1, 'Neue Vorlagen und Methoden mit den Updates'],
@@ -138,7 +151,7 @@ const Pro = {
   settingsItem() {
     if (!Pro.avail()) return '';
     const s = Pro.status();
-    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, Vorlagen & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
+    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, 12 Pro-Werkzeuge & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
   },
   settingsSection() {
     if (!Pro.avail()) return '';
@@ -167,7 +180,7 @@ App.def('/pro', () => {
   const p = Pro.st();
   const canBuy = (typeof proReady === 'function' && proReady()) || !!PRO_SHOP.checkoutUrl;
   let h = `<div class="pro-hero"><div class="pro-hero-ic">${icon('gem')}</div><h2>${PRO_SHOP.name}</h2>
-    <p>Premium-Funktionen, weitere Seiten und mehr Inhalte – und ein KI-Assistent, der ohne API auskommt.</p>
+    <p>Premium-Funktionen, 12 Pro-Werkzeuge für Klassenleitung und Unterricht – und ein KI-Assistent, der ohne API auskommt.</p>
     <div class="pro-price"><b>${esc(PRO_SHOP.price.toFixed(2).replace('.', ','))} €</b><span>pro ${esc(PRO_SHOP.period)} · monatlich kündbar</span></div>
     <small>${vatText(PRO_SHOP.price)}</small></div>`;
   // Status
@@ -182,6 +195,7 @@ App.def('/pro', () => {
   h += `<div class="card pro-appcard"><div class="pro-appcard-ic">${icon('smartphone')}</div><div class="sp"><b>Die Schulplan Pro-App</b><span>Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit deinem Pro-Schlüssel freischalten.</span><button class="btn btn-soft btn-sm" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button></div></div>`;
   if (Pro.active()) {
     h += `<div class="section-title">${icon('layout-grid')}Deine Pro-Seiten</div><div class="card pad0"><div class="list">
+      ${setItem('layout-grid', 'Pro-Werkzeuge', `${typeof PRO_TOOLS !== 'undefined' ? PRO_TOOLS.length : 12} Werkzeuge für Klassenleitung und Unterricht`, 'data-nav="/pro/werkzeuge"')}
       ${setItem('bot', 'Schulplan KI', 'Assistent ohne API öffnen', 'data-nav="/assistant"')}
       ${setItem('book-marked', 'Vorlagen-Bibliothek', `${PRO_TEMPLATES.length} Vorlagen`, 'data-nav="/pro/vorlagen"')}
       ${setItem('lightbulb', 'Methoden-Koffer', `${PRO_METHODS.length} Methoden`, 'data-nav="/pro/methoden"')}
@@ -231,7 +245,7 @@ A['pro-buy'] = () => {
       { k: 'now', label: 'Sofort starten (Widerrufsrecht erlischt)', type: 'switch', hint: 'Ich stimme ausdrücklich zu, dass ihr vor Ablauf der Widerrufsfrist mit der Vertragserfüllung beginnt. Mir ist bekannt, dass ich durch diese Zustimmung mit Beginn der Vertragserfüllung mein Widerrufsrecht verliere. Ohne Zustimmung kommt der Pro-Schlüssel nach Ablauf der 14-tägigen Widerrufsfrist.' },
       { k: 'agb', label: 'Ich akzeptiere die AGB für Schulplan Pro', type: 'switch' },
       { type: 'html', html: `<p class="small text2" style="margin:2px 0 6px"><a class="lk" data-legal="agbpro">AGB mit Widerrufsbelehrung und Muster-Widerrufsformular</a> · <a class="lk" data-legal="privacy">Datenschutzerklärung</a></p>` },
-      { type: 'html', html: `<div class="pro-sum"><b>Deine Bestellung</b><dl class="kv"><dt>Leistung</dt><dd>${PRO_SHOP.name}: Schulplan KI ohne API, Vorlagen-Bibliothek, Methoden-Koffer, Mein Schuljahr, Premium-Farbwelten</dd><dt>Preis</dt><dd><b>${esc(proPriceText())}</b> (Gesamtpreis). ${vatText(PRO_SHOP.price)}</dd><dt>Laufzeit</dt><dd>1 Monat, verlängert sich jeweils um 1 Monat</dd><dt>Kündigung</dt><dd>Jederzeit zum Ende des bezahlten Monats, ohne Frist</dd><dt>Zahlung</dt><dd>Rechnung per E-Mail, Überweisung innerhalb von ${PRO_SHOP.payDays} Tagen, monatlich im Voraus</dd></dl></div>` },
+      { type: 'html', html: `<div class="pro-sum"><b>Deine Bestellung</b><dl class="kv"><dt>Leistung</dt><dd>${PRO_SHOP.name}: Schulplan KI ohne API, Vorlagen-Bibliothek, Methoden-Koffer, Mein Schuljahr, 12 Pro-Werkzeuge (u. a. Förderpläne, Bewertungsbögen, Konferenz-Liste, verschlüsselte Sicherung), Premium-Farbwelten</dd><dt>Preis</dt><dd><b>${esc(proPriceText())}</b> (Gesamtpreis). ${vatText(PRO_SHOP.price)}</dd><dt>Laufzeit</dt><dd>1 Monat, verlängert sich jeweils um 1 Monat</dd><dt>Kündigung</dt><dd>Jederzeit zum Ende des bezahlten Monats, ohne Frist</dd><dt>Zahlung</dt><dd>Rechnung per E-Mail, Überweisung innerhalb von ${PRO_SHOP.payDays} Tagen, monatlich im Voraus</dd></dl></div>` },
     ],
     values: { name: [st.title === 'Frau' || st.title === 'Herr' ? '' : st.title, st.teacher].filter(Boolean).join(' ') },
     submit: 'Zahlungspflichtig abonnieren',

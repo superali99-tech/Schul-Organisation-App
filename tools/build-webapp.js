@@ -29,7 +29,7 @@ if (DEMO) {
     for (const f of fs.readdirSync(ki)) fs.copyFileSync(path.join(ki, f), path.join(dst, ...f.split('__')));
   }
   if (ED === 'kids') m.description = 'Stundenplan, Hausaufgaben, Themen und eigene Noten von deinen Lehrkräften – und Entschuldigungen senden.';
-  if (ED === 'pro') m.description = 'Schulplan Pro: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit Lizenzschlüssel.';
+  if (ED === 'pro') m.description = 'Schulplan Pro: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen, Auswertungen und 12 Pro-Werkzeuge. Mit Lizenzschlüssel.';
   fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   const ix = path.join(dst, 'index.html');
   fs.writeFileSync(ix, fs.readFileSync(ix, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${name}</title>`).replace(/(<meta name="theme-color" content=")[^"]*"/, `$1${color}"`));

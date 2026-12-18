@@ -336,6 +336,7 @@ A['assess-menu'] = (el) => {
     { l: 'Bearbeiten', i: 'pencil', fn: () => editAssessment(a) },
     { l: 'Notenspiegel teilen', i: 'share-2', fn: () => Files.share('Notenspiegel', distText(a)) },
     { l: 'Notenliste drucken', i: 'printer', fn: () => printAssessment(a) },
+    ...(typeof PP !== 'undefined' && Pro.active() ? [{ l: 'Aufgabenanalyse', i: 'list-checks', s: 'Punkte je Aufgabe · Schulplan Pro', fn: () => App.navigate('/pro/aufgaben/' + a.id) }] : []),
     { l: 'Für andere Klasse kopieren', i: 'copy', fn: async () => {
       const id = await UI.menu('Kopieren nach', activeClasses().filter((c) => c.id !== a.classId).map((c) => ({ l: c.name, v: c.id, i: 'users' })));
       if (!id) return;

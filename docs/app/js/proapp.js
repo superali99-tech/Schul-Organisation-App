@@ -196,7 +196,7 @@ const ProApp = {
     const p = ProLicense.st();
     const tool = (ic, l, s, nav) => setItem(ic, l, s, `data-nav="${nav}"`);
     let h = `<div class="pro-hero"><div class="pro-hero-ic">${icon('gem')}</div><h2>Schulplan Pro</h2>
-      <p>Deine Pro-App: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen.</p></div>`;
+      <p>Deine Pro-App: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen, Auswertungen und 12 Werkzeuge für Klassenleitung und Unterricht.</p></div>`;
     h += ProLicense.ok()
       ? `<div class="banner ok">${icon('badge-check')}<div><b>${esc(ProLicense.label())}</b><br><span class="text2">${p.no ? 'Lizenz-Nr. ' + esc(p.no) + ' · ' : ''}${p.at ? 'Freigeschaltet am ' + fmtD(String(p.at).slice(0, 10)) : 'Freigeschaltet'}</span></div></div>`
       : `<div class="banner warn">${icon('triangle-alert')}<div><b>${esc(ProLicense.label())}</b><br><span class="text2">Gib einen gültigen Lizenzschlüssel ein. Deine Daten bleiben erhalten.</span></div></div>`;
@@ -211,6 +211,7 @@ const ProApp = {
       ${tool('book-open', 'Vorlagen-Bibliothek', `${typeof PRO_TEMPLATES !== 'undefined' ? PRO_TEMPLATES.length : ''} Vorlagen`, '/pro/vorlagen')}
       ${tool('lightbulb', 'Methoden-Koffer', `${typeof PRO_METHODS !== 'undefined' ? PRO_METHODS.length : ''} Methoden`, '/pro/methoden')}
     </div></div>`;
+    if (typeof PRO_TOOLS !== 'undefined') h += `<div class="section-title">${icon('gem')}Klassenleitung & Unterricht</div><div class="card pad0"><div class="list">${PRO_TOOLS.map((t) => tool(t.ic, t.l, t.s, '/pro/' + t.id)).join('')}</div></div>`;
     h += `<div class="section-title">${icon('palette')}Premium-Farbwelten</div><div class="card"><div class="themes">${PRO_THEMES.map((t) => `<label class="theme-o"><input type="radio" name="pth" ${S.settings.themeColor === t.v ? 'checked' : ''} data-act="pro-theme" data-v="${t.v}"><span style="--ta:${t.a};--tb:${t.b}">${icon('check')}</span><small>${esc(t.l)}</small></label>`).join('')}</div></div>`;
     h += `<div class="pro-actions"><button class="btn btn-block" data-act="acc-license">${icon('key')}Lizenzschlüssel ändern</button></div>`;
     h += `<div class="section-title">${icon('sparkles')}Free und Pro im Vergleich</div>${proCompareTable()}`;

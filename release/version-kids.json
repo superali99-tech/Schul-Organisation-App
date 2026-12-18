@@ -1,11 +1,10 @@
 {
-  "versionCode": 34,
-  "versionName": "4.1.0",
-  "date": "2026-12-17",
+  "versionCode": 35,
+  "versionName": "4.2.0",
+  "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Neu: Neues von deinen Lehrkräften kommt automatisch – mit Benachrichtigung (Hausaufgaben, nächste Stunde, Ausfall, Klassenarbeiten, Nachrichten, neue Noten)",
-    "Funktioniert, sobald deine Lehrkraft das automatische Verteilen eingeschaltet hat und du einmal ihr Update öffnest",
-    "Neue Schalter unter Benachrichtigungen: „Neues aus dem Unterricht“ und „Neue Noten“ – die Ruhezeit gilt auch hier"
+    "Neue Fassung der Datenschutzerklärung",
+    "Kleinere Verbesserungen"
   ]
 }

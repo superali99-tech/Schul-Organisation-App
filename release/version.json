@@ -1,47 +1,47 @@
 {
-  "versionCode": 34,
-  "versionName": "4.1.0",
-  "date": "2026-12-17",
+  "versionCode": 35,
+  "versionName": "4.2.0",
+  "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
-    "Schulplan Kids → Automatisch verteilen: Neues landet von selbst bei den Kindern – mit echter Benachrichtigung auf ihrem Handy",
-    "Einmal einrichten: Datei in deiner Cloud anlegen (Google Drive, OneDrive, Dropbox, Nextcloud) und den Freigabe-Link einfügen – ohne Server, verschlüsselt",
-    "Benachrichtigt wird bei neuer Hausaufgabe, nächster Stunde mit Thema, Ausfall und Vertretung, Klassenarbeiten, Terminen, Nachrichten und neuen Noten",
-    "Datenschutzerklärung und Nutzungsbedingungen ergänzt"
+    "Schulplan Pro: 12 neue Pro-Werkzeuge für Klassenleitung und Unterricht – unter Mehr → Pro-Werkzeuge",
+    "Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste und Elternsprechtag-Planer",
+    "Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung",
+    "Neue Fassung der Datenschutzerklärung und der AGB für Schulplan Pro"
   ],
   "desktop": {
-    "version": "4.1.0",
-    "date": "2026-12-17",
+    "version": "4.2.0",
+    "date": "2026-12-18",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
-      "Schulplan Kids → Automatisch verteilen: Neues landet von selbst bei den Kindern – mit echter Benachrichtigung auf ihrem Handy",
-      "Einmal einrichten: Datei in deiner Cloud anlegen (Google Drive, OneDrive, Dropbox, Nextcloud) und den Freigabe-Link einfügen – ohne Server, verschlüsselt",
-      "Benachrichtigt wird bei neuer Hausaufgabe, nächster Stunde mit Thema, Ausfall und Vertretung, Klassenarbeiten, Terminen, Nachrichten und neuen Noten",
-      "Datenschutzerklärung und Nutzungsbedingungen ergänzt"
+      "Schulplan Pro: 12 neue Pro-Werkzeuge für Klassenleitung und Unterricht – unter Mehr → Pro-Werkzeuge",
+      "Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste und Elternsprechtag-Planer",
+      "Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung",
+      "Neue Fassung der Datenschutzerklärung und der AGB für Schulplan Pro"
     ]
   },
   "mac": {
-    "version": "4.1.0",
-    "date": "2026-12-17",
+    "version": "4.2.0",
+    "date": "2026-12-18",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
-      "Schulplan Kids → Automatisch verteilen: Neues landet von selbst bei den Kindern – mit echter Benachrichtigung auf ihrem Handy",
-      "Einmal einrichten: Datei in deiner Cloud anlegen (Google Drive, OneDrive, Dropbox, Nextcloud) und den Freigabe-Link einfügen – ohne Server, verschlüsselt",
-      "Benachrichtigt wird bei neuer Hausaufgabe, nächster Stunde mit Thema, Ausfall und Vertretung, Klassenarbeiten, Terminen, Nachrichten und neuen Noten",
-      "Datenschutzerklärung und Nutzungsbedingungen ergänzt"
+      "Schulplan Pro: 12 neue Pro-Werkzeuge für Klassenleitung und Unterricht – unter Mehr → Pro-Werkzeuge",
+      "Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste und Elternsprechtag-Planer",
+      "Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung",
+      "Neue Fassung der Datenschutzerklärung und der AGB für Schulplan Pro"
     ]
   },
   "linux": {
-    "version": "4.1.0",
-    "date": "2026-12-17",
+    "version": "4.2.0",
+    "date": "2026-12-18",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
-      "Schulplan Kids → Automatisch verteilen: Neues landet von selbst bei den Kindern – mit echter Benachrichtigung auf ihrem Handy",
-      "Einmal einrichten: Datei in deiner Cloud anlegen (Google Drive, OneDrive, Dropbox, Nextcloud) und den Freigabe-Link einfügen – ohne Server, verschlüsselt",
-      "Benachrichtigt wird bei neuer Hausaufgabe, nächster Stunde mit Thema, Ausfall und Vertretung, Klassenarbeiten, Terminen, Nachrichten und neuen Noten",
-      "Datenschutzerklärung und Nutzungsbedingungen ergänzt"
+      "Schulplan Pro: 12 neue Pro-Werkzeuge für Klassenleitung und Unterricht – unter Mehr → Pro-Werkzeuge",
+      "Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste und Elternsprechtag-Planer",
+      "Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung",
+      "Neue Fassung der Datenschutzerklärung und der AGB für Schulplan Pro"
     ]
   }
 }

@@ -1,7 +1,7 @@
 {
   "name": "Schulplan Pro",
   "short_name": "Schulplan Pro",
-  "description": "Schulplan Pro: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit Lizenzschlüssel.",
+  "description": "Schulplan Pro: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen, Auswertungen und 12 Pro-Werkzeuge. Mit Lizenzschlüssel.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
