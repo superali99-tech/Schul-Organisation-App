@@ -5,6 +5,9 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.3.1', items: [
+    'Neu: Schulplan lässt sich jetzt auch mit einem eigenen Schulplan-Schlüssel vom Anbieter freischalten – beim Start oder unter Einstellungen → Lizenz. Die bisherigen Schlüssel gelten weiter',
+  ] },
   { v: '4.3.0', items: [
     'Neu: das Designstudio – Arbeitsblätter, Wochen- und Arbeitspläne, Stundenpläne, Terminübersichten, Elternbriefe, Urkunden, Plakate, Tischkärtchen und mehr gestalten, drucken oder als PDF speichern. Zu finden unter Mehr → Designstudio, auf der Startseite und in den Einstellungen',
     '32 Vorlagen in vielen Farben, dazu Schriften, Symbole, Formen, Tabellen, Linien und Bilder; Rückgängig und Wiederholen; Platzhalter wie {Name}, {Klasse} und {Datum} werden beim Drucken ausgefüllt',

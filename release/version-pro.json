@@ -1,9 +1,10 @@
 {
-  "versionCode": 36,
-  "versionName": "4.3.0",
+  "versionCode": 37,
+  "versionName": "4.3.1",
   "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Pro.apk",
   "notes": [
+    "4.3.1: Kleinere Verbesserungen",
     "Neu: das Designstudio mit allen Pro-Vorlagen – Arbeitsblätter, Pläne, Stundenpläne, Urkunden und mehr gestalten und drucken",
     "Arbeitsblatt-Generatoren, QR-Codes, beliebig viele Seiten, eigene Vorlagen und Klassensatz (ein Blatt je Kind mit Namen)",
     "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB für Schulplan Pro"

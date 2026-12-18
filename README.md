@@ -13,6 +13,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 4.3.1:** Schulplan lässt sich auch mit einem eigenen **Schulplan-Schlüssel** vom Anbieter freischalten (nur die normale App, nicht Pro-App oder Demo).
+
 **Neu in 4.3:** Das **Designstudio** – Arbeitsblätter, Arbeits- und Wochenpläne, Stundenpläne, Terminübersichten, Elternbriefe, Urkunden, Plakate und mehr gestalten und drucken: 32 Vorlagen, Farben, Schriften, Symbole und Tabellen. Mit Schulplan Pro und in der Pro-App kommen 16 Pro-Vorlagen, fünf Arbeitsblatt-Generatoren (Rechnen, Zahlenmauer, Wortsuche, Lückentext, Buchstabensalat), beliebig viele Seiten, QR-Codes, eigene Vorlagen und der Klassensatz dazu · **Nachricht an Schüler:innen** gut sichtbar unter Einstellungen → Erweiterungen · **Wichtig:** Schulplan braucht ab 4.3 einen **Lizenzschlüssel** (Schullizenz der Schule, Pro-Schlüssel oder Pro-App-Schlüssel); die Daten bleiben erhalten. Schulplan Kids und die Demo bleiben ohne Schlüssel.
 
 **Neu in 4.2:** **12 Pro-Werkzeuge** für Klassenleitung und Unterricht – im Abo Schulplan Pro und in der Pro-App: Rücklauf-Listen, Förderpläne, Bewertungsbögen, Aufgabenanalyse, Konferenz-Liste, Elternsprechtag-Planer, Vertretungsmappe, Wochenbericht, Fehlzeiten-Wächter, Strichliste mit Ampel, Stundenentwurf und verschlüsselte Sicherung (AES-256, Wiederherstellen auch ohne Pro).
@@ -128,7 +130,7 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 - **Schullizenz:** 300 € je Schule, einmalig, nur für Schulen, Schulträger, Fördervereine und Unternehmen. Bestellung in der Demo unter *Einstellungen → Upgrade*: Die App bereitet eine E-Mail vor, Bezahlung per Rechnung und Überweisung.
 - **Lizenzschlüssel** werden offline über eine digitale Signatur geprüft. Erzeugen mit `node tools/lizenz.js neu --privat <geheime-Datei> --schule "Name der Schule"` oder ohne Kommandozeile mit `tools/lizenz-generator.html` (im Browser öffnen; druckt auch die Lizenzbescheinigung).
 - Die **geheime Schlüsseldatei** (`schulplan-lizenz-PRIVAT.json`) gehört niemals ins Repository (`.gitignore` schützt davor). Geht sie verloren, können keine neuen Schlüssel erzeugt werden.
-- **Seit 4.3 braucht auch Schulplan (Vollversion) einen Lizenzschlüssel:** den Schlüssel der Schullizenz, einen Pro-Schlüssel aus dem Abo oder den Schlüssel der Pro-App. Beim Start erscheint *Schulplan freischalten*; bisherige Nutzer:innen geben den Schlüssel nach dem Update einmal ein – ihre Daten bleiben erhalten und lassen sich vorher sichern. Den Stand zeigt *Einstellungen → Lizenz*. Geprüft wird offline (Signatur bzw. Prüfwert), in der App steht nie ein Schlüssel selbst.
+- **Seit 4.3 braucht auch Schulplan (Vollversion) einen Lizenzschlüssel:** den Schlüssel der Schullizenz, einen Schulplan-Schlüssel vom Anbieter (ab 4.3.1), einen Pro-Schlüssel aus dem Abo oder den Schlüssel der Pro-App. Beim Start erscheint *Schulplan freischalten*; bisherige Nutzer:innen geben den Schlüssel nach dem Update einmal ein – ihre Daten bleiben erhalten und lassen sich vorher sichern. Den Stand zeigt *Einstellungen → Lizenz*. Geprüft wird offline (Signatur bzw. Prüfwert), in der App steht nie ein Schlüssel selbst.
 - **Schulplan Kids** und **Schulplan Demo** bleiben kostenlos und brauchen keinen Schlüssel; darauf weisen Upgrade-Seite, Website und AGB hin.
 
 ## Aufträge der Schulleitung

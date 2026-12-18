@@ -1,9 +1,10 @@
 {
-  "versionCode": 36,
-  "versionName": "4.3.0",
+  "versionCode": 37,
+  "versionName": "4.3.1",
   "date": "2026-12-18",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Demo.apk",
   "notes": [
+    "4.3.1: Kleinere Verbesserungen",
     "Neu in Schulplan: das Designstudio – mit der Schullizenz freischalten",
     "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung"
   ]
