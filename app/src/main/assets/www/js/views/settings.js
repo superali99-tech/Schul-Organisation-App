@@ -17,6 +17,8 @@ App.def('/settings', () => {
   const h = `${typeof Account !== 'undefined' ? Account.settingsCard() : ''}${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
   <div class="section-title">Erweiterungen</div>
   <div class="card pad0 ext-card"><div class="list">
+    ${typeof KidsHub !== 'undefined' ? setItem('send', 'Nachricht an Schüler:innen', kidsN ? `In ${KIDS_NAME} an die ganze Klasse oder einzelne Kinder – sofort oder später` : `Zuerst Schüler:innen mit ${KIDS_NAME} verbinden`, 'data-act="kids-msg-go"') : ''}
+    ${setItem('palette', 'Designstudio', 'Arbeitsblätter, Wochenpläne, Urkunden und mehr gestalten und drucken', 'data-nav="/studio"', '<span class="badge acc">Neu</span>')}
     ${typeof Pro !== 'undefined' ? Pro.settingsItem() : ''}
     ${typeof KidsHub !== 'undefined' ? setItem('smile', KIDS_NAME, kidsU ? plural(kidsU, 'neue Nachricht', 'neue Nachrichten') + ' von Kindern oder Eltern' : kidsN ? plural(kidsN, 'Klasse', 'Klassen') + ' verbunden · Nachrichten & Updates' : 'App für Schüler:innen und Eltern verbinden', 'data-nav="/kids"', kidsU ? `<span class="badge red">${kidsU}</span>` : '') : ''}
     ${setItem('crown', 'Schulleitermodus', lead ? 'Angemeldet als ' + Leader.name() + ' · Cockpit öffnen' : 'Anmeldung für die Schulleitung', 'data-nav="/leader"', lead ? '<span class="badge lead">Aktiv</span>' : '')}

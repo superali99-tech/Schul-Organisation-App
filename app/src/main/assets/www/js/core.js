@@ -323,14 +323,17 @@ const Store = {
     this._listeners.forEach((f) => f());
   },
   save: null,
-  // Daten ersetzen (Sicherung, Rückgängig, Zurücksetzen). Konto, Lizenz der Pro-App und Zustimmungen
+  // Daten ersetzen (Sicherung, Rückgängig, Zurücksetzen). Konto, Lizenzen, Pro-Schlüssel und Zustimmungen
   // dieses Geräts bleiben erhalten – außer bei { fresh: true } (neues Konto, Konto löschen).
   replace(data, opt = {}) {
     const cur = !opt.fresh && S && S.settings ? S.settings : null;
-    const keep = cur ? { account: cur.account, proApp: cur.proApp, consent: cur.consent, onboarded: cur.onboarded } : null;
+    const keep = cur ? { account: cur.account, proApp: cur.proApp, consent: cur.consent, onboarded: cur.onboarded, license: cur.license, pro: cur.pro } : null;
     S = this.migrate(data);
     if (keep) {
       ['account', 'proApp', 'consent'].forEach((k) => { if (keep[k]) S.settings[k] = keep[k]; });
+      if (keep.license && keep.license.ok) S.settings.license = keep.license;
+      const bp = S.settings.pro;
+      if (keep.pro && (keep.pro.ok || !(bp && bp.ok))) S.settings.pro = keep.pro;
       if (keep.account && keep.onboarded) S.settings.onboarded = true;
     }
     this.save.flush();

@@ -84,12 +84,14 @@ const DEMO_LOCKS = [
   [/^\/talks(\/|$)/, 'Elterngespräche', 'handshake', 'Gesprächsprotokolle mit Vereinbarungen und Wiedervorlage'],
   [/^\/room(\/|$)/, 'Räume buchen', 'door-open', 'Computerraum, Aula und Fachräume buchen'],
   [/^\/tool\/(?!(random|timer)(\/|$))/, 'Alle Werkzeuge', 'shuffle', 'Gruppen, Lautstärke-Ampel, Notenrechner, Würfel, Stundenuhr und mehr'],
+  [/^\/studio(\/|$)/, 'Designstudio', 'palette', 'Arbeitsblätter, Wochenpläne, Stundenpläne, Urkunden und mehr gestalten und drucken – mit vielen Vorlagen'],
 ];
 const UPGRADE_FEATURES = [
   ['award', 'Noten, Leistungsnachweise & Notenspiegel'], ['user-check', 'Anwesenheit, Mitarbeit & Beobachtungen'],
   ['notebook-pen', 'Klassenbuch & Unterrichtsplanung'], ['users', 'Kollegium: Chat, Vertretungen, Aufsicht, Räume, Umfragen'],
   ['crown', 'Schulleitermodus mit Cockpit und Aufträgen'], ['sparkles', 'Assistent mit optionalem KI-Modus'],
   ['armchair', 'Sitzplan, Elterngespräche & alle Werkzeuge'], ['layers', 'Unbegrenzt Klassen und Schüler:innen'],
+  ['palette', 'Designstudio: Arbeitsblätter, Pläne & Urkunden'], ['printer', 'Über 30 Vorlagen zum Gestalten und Drucken'],
 ];
 
 const Edition = {
@@ -138,6 +140,9 @@ const Edition = {
     }
   },
   settingsSection() {
+    if (EDITION === 'full' && typeof AppLicense !== 'undefined') {
+      return `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">${setItem(AppLicense.ok() ? 'badge-check' : 'key', 'Lizenz für Schulplan', AppLicense.label(), 'data-act="acc-license"', AppLicense.ok() ? '<span class="badge pro-b">Aktiv</span>' : '')}</div></div>`;
+    }
     if (EDITION !== 'demo') return '';
     const l = License.get();
     if (License.active()) return `<div class="section-title">Schullizenz</div><div class="card pad0"><div class="list">${setItem('badge-check', 'Schullizenz aktiv', `Lizenziert für ${l.school}${l.no ? ' · Nr. ' + l.no : ''}`, 'data-nav="/upgrade"')}</div></div>`;

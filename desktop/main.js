@@ -450,6 +450,10 @@ const async_ = {
   shareText(title, text) { clipboard.writeText(text); toast('In die Zwischenablage kopiert – jetzt z. B. in E-Mail oder Messenger einfügen (Strg+V)'); },
   shareApk() { clipboard.writeText('https://github.com/superali99-tech/Schul-Organisation-App#readme'); toast('Download-Link für Schulplan (Windows, Mac, Linux, Android) kopiert'); },
   print(job) { win.webContents.print({ printBackground: true }, () => call('onPrintDone')); },
+  printPage(job, page) {
+    const p = String(page || '').toLowerCase();
+    win.webContents.print({ printBackground: true, landscape: p.includes('landscape'), pageSize: p.includes('a5') ? 'A5' : 'A4', margins: { marginType: 'none' } }, () => call('onPrintDone'));
+  },
   syncReminders(json) { try { scheduleReminders(JSON.parse(json)); } catch (e) { /* ignorieren */ } },
   requestNotificationPermission() { call('onNotifPermission', true); },
   setBarColors(top, bottom, lightBars) { setConf({ dark: !lightBars }); },

@@ -31,7 +31,9 @@ const PRO_COMPARE = [
   ['Erinnerungen & Widgets', 1, 1],
   ['Schulplan Kids: Updates & Nachrichten', 1, 1],
   ['Assistent mit festen Befehlen', 1, 1],
+  ['Designstudio mit über 30 Vorlagen', 1, 1, 'Arbeitsblätter, Wochenpläne, Stundenpläne, Urkunden, Kärtchen – gestalten und drucken'],
   ['Nur mit Pro'],
+  ['Designstudio Pro', 0, 1, '16 Pro-Vorlagen, Generatoren für Rechenblätter und Rätsel, Klassensatz mit Namen, QR-Codes, eigene Vorlagen'],
   ['Schulplan KI – ohne API', 0, 1, 'Freie Sätze, Elternbriefe und Zeugnisbemerkungen – direkt auf dem Gerät'],
   ['Vorlagen-Bibliothek', 0, 1, 'Elternbriefe, Checklisten und Texte'],
   ['Methoden-Koffer', 0, 1, 'Methoden mit Ablauf, Dauer und Sozialform'],
@@ -99,7 +101,7 @@ const Pro = {
     if (p.trialEnd) { UI.toast('Die Testphase wurde auf diesem Gerät schon genutzt', { type: 'err' }); return; }
     p.trialStart = today(); p.trialEnd = addDays(today(), PRO_SHOP.trialDays);
     save(); Pro.apply(); Native.call('vibrate', 60);
-    if (typeof Festive !== 'undefined' && Festive.play) { try { Festive.play('summer', null, true); } catch (e) { /* egal */ } }
+    if (typeof Festive !== 'undefined' && Festive.play && Festive.on()) { try { Festive.play('summer', null, true, 'Willkommen bei Schulplan Pro!'); } catch (e) { /* egal */ } }
     App.refresh();
     UI.toast(`Schulplan Pro ist ${PRO_SHOP.trialDays} Tage freigeschaltet – viel Spaß! 🎉`, { ms: 4500 });
   },

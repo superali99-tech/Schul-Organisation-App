@@ -2,7 +2,7 @@ import UIKit
 import WebKit
 
 /// Zeigt die Web-Oberfläche aus dem App-Paket an. Alle Daten bleiben im Speicher der App auf dem Gerät.
-final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate, WKScriptMessageHandler {
     private var webView: WKWebView!
     private var loaded = false
     private var pending: [String] = []
@@ -17,6 +17,9 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         config.mediaTypesRequiringUserActionForPlayback = []
         // Kennzeichen für die Web-Oberfläche: läuft in der iPhone-/iPad-App
         config.userContentController.addUserScript(WKUserScript(source: "window.SCHULPLAN_IOS = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Drucken (Designstudio, Listen, Pläne): window.print() öffnet den iOS-Druckdialog
+        config.userContentController.add(self, name: "schulplanPrint")
+        config.userContentController.addUserScript(WKUserScript(source: "window.print = function () { try { window.webkit.messageHandlers.schulplanPrint.postMessage(document.title || 'Schulplan'); } catch (e) {} };", injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self
         webView.uiDelegate = self
@@ -75,6 +78,25 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
                  initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
         decisionHandler(.grant)
+    }
+
+    // MARK: Drucken
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.name == "schulplanPrint" else { return }
+        let info = UIPrintInfo(dictionary: nil)
+        info.outputType = .general
+        info.jobName = (message.body as? String) ?? "Schulplan"
+        let pc = UIPrintInteractionController.shared
+        pc.printInfo = info
+        pc.printFormatter = webView.viewPrintFormatter()
+        let done: UIPrintInteractionController.CompletionHandler = { [weak self] _, _, _ in
+            self?.webView.evaluateJavaScript("window.App && App.onPrintDone && App.onPrintDone()", completionHandler: nil)
+        }
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            pc.present(from: CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1), in: view, animated: true, completionHandler: done)
+        } else {
+            pc.present(animated: true, completionHandler: done)
+        }
     }
 
     // MARK: Dialoge (alert/confirm/prompt)

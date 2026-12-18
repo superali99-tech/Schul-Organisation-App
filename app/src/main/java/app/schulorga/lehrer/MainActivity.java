@@ -1011,6 +1011,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void print(String jobName) {
+            printPage(jobName, "A4 portrait");
+        }
+
+        // Designstudio: Format (A4/A5) und Ausrichtung (hoch/quer) vorgeben
+        @JavascriptInterface
+        public void printPage(String jobName, String page) {
+            final String pg = page == null ? "" : page.toLowerCase();
             runOnUiThread(() -> {
                 PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
                 if (pm == null) return;
@@ -1039,8 +1046,10 @@ public class MainActivity extends Activity {
                         js("window.App && App.onPrintDone && App.onPrintDone()");
                     }
                 };
+                PrintAttributes.MediaSize size = pg.contains("a5") ? PrintAttributes.MediaSize.ISO_A5 : PrintAttributes.MediaSize.ISO_A4;
+                if (pg.contains("landscape")) size = size.asLandscape();
                 PrintAttributes attrs = new PrintAttributes.Builder()
-                        .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                        .setMediaSize(size)
                         .build();
                 pm.print(jobName, wrapped, attrs);
             });
