@@ -17,9 +17,9 @@ function lcB64(s) {
   return u;
 }
 
-// Geheime Hausschlüssel für Pro und Schullizenz: Im Code steht nur ein gesalzener PBKDF2-Fingerabdruck,
-// nie der Schlüssel selbst. Groß-/Kleinschreibung, Leerzeichen und Bindestriche spielen keine Rolle.
-const MASTER_KEYS = { pro: { s: '6GPQUmyraupNew-XjhV6oQ', h: 'EmZM4aqYQWIC5hjiF95lcrs26k9fNHyzsLg_Zep1fes' }, lic: { s: 'dw-iMQEI-hMf-2cBHvY35w', h: '9vyH1f4--dvuhVdI8kjViZmgWDxnZPfrrSoWVYOkPj8' }, app: { s: 'rw2rfyxCasGw-dkv5Cs6eQ', h: 'XrIo2mbmjy8JqlAJC_rWJunFirtOqZfEnU57VZnPbx8' } };
+// Geheime Hausschlüssel für Pro, Schullizenz, Pro-App und die normale Schulplan-App: Im Code steht nur
+// ein gesalzener PBKDF2-Fingerabdruck, nie der Schlüssel selbst. Groß-/Kleinschreibung, Leerzeichen und Bindestriche spielen keine Rolle.
+const MASTER_KEYS = { pro: { s: '6GPQUmyraupNew-XjhV6oQ', h: 'EmZM4aqYQWIC5hjiF95lcrs26k9fNHyzsLg_Zep1fes' }, lic: { s: 'dw-iMQEI-hMf-2cBHvY35w', h: '9vyH1f4--dvuhVdI8kjViZmgWDxnZPfrrSoWVYOkPj8' }, app: { s: 'rw2rfyxCasGw-dkv5Cs6eQ', h: 'XrIo2mbmjy8JqlAJC_rWJunFirtOqZfEnU57VZnPbx8' }, plan: { s: '7TRJIglmGmyY42XvxfqFMQ', h: 'fR0gQEJiaWeLHAlbUKRNvSG4kE692K-injs3rOv0tJg' } };
 async function masterKeyIs(kind, input) {
   const m = MASTER_KEYS[kind];
   const k = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');

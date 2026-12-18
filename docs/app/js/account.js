@@ -43,16 +43,18 @@ const ProLicense = {
 
 // ------------------------------------------------------------------ Lizenz von Schulplan und der Pro-App
 // Schulplan (Vollversion) und die Pro-App brauchen einen Lizenzschlüssel, Schulplan Kids und Schulplan Demo nicht.
-// Schulplan schalten frei: die Schullizenz (Hausschlüssel oder signierter Schlüssel SPL1-…), ein Pro-Schlüssel
-// aus dem Abo (Hausschlüssel oder SPP1-…) oder der Hausschlüssel der Pro-App.
+// Schulplan schalten frei: der eigene Schulplan-Schlüssel (Hausschlüssel), die Schullizenz (Hausschlüssel oder
+// signierter Schlüssel SPL1-…), ein Pro-Schlüssel aus dem Abo (Hausschlüssel oder SPP1-…) oder der Hausschlüssel der Pro-App.
 const AppLicense = {
   needed() { const e = authEd(); return e === 'full' || e === 'pro'; },
   full() { return authEd() === 'full'; },
+  // eigener Schlüssel der normalen Schulplan-App (gilt nur dort, nicht in Demo und Pro-App)
+  plan() { const k = S.settings && S.settings.planKey; return !!(k && k.ok); },
   ok() {
     const e = authEd();
     if (e === 'pro') return ProLicense.ok();
     if (e !== 'full') return true;
-    return (typeof License !== 'undefined' && License.active()) || ProLicense.ok() || (typeof Pro !== 'undefined' && Pro.keyActive());
+    return AppLicense.plan() || (typeof License !== 'undefined' && License.active()) || ProLicense.ok() || (typeof Pro !== 'undefined' && Pro.keyActive());
   },
   // Datum, an dem der zuletzt gültige befristete Schlüssel abgelaufen ist (sonst '')
   expired() {
@@ -64,6 +66,7 @@ const AppLicense = {
   label() {
     if (authEd() === 'pro') return ProLicense.label();
     if (!AppLicense.full()) return '';
+    if (AppLicense.plan()) return 'Schulplan-Schlüssel · unbegrenzt';
     const l = typeof License !== 'undefined' ? License.get() : null;
     if (l && l.ok) return l.master ? 'Schullizenz · unbegrenzt' : 'Schullizenz' + (l.school ? ' · ' + l.school : '');
     if (typeof Pro !== 'undefined' && Pro.keyActive()) { const p = Pro.st(); return p.master ? 'Pro-Schlüssel · unbegrenzt' : 'Pro-Schlüssel · gültig bis ' + fmtD(p.until); }
@@ -77,6 +80,11 @@ const AppLicense = {
     if (!raw) return 'empty';
     if (/^SPL1-/i.test(raw)) return (await License.activate(raw)) ? 'ok' : 'invalid';
     if (/^SPP1-/i.test(raw)) return typeof Pro !== 'undefined' ? Pro.activate(raw) : 'invalid';
+    if (await masterKeyIs('plan', raw)) {
+      S.settings.planKey = { ok: true, at: new Date().toISOString() };
+      save();
+      return 'ok';
+    }
     if (await License.activate(raw)) return 'ok';
     if (typeof Pro !== 'undefined' && (await Pro.activate(raw)) === 'ok') return 'ok';
     if (await masterKeyIs('app', raw)) {
