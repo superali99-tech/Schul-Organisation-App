@@ -5,6 +5,19 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '4.5.0', items: [
+    'Neu: die Schul-Mail – ein eigenes Postfach in Schulplan. Schreib E-Mails an einzelne Kolleg:innen, an das ganze Kollegium, an Klassen, einzelne Kinder oder ihre Eltern und an jede andere E-Mail-Adresse',
+    'Schul-Mail ohne Server: E-Mails im Kollegium sind Ende-zu-Ende verschlüsselt und kommen mit dem Team-Abgleich an, Kinder und Eltern erreichst du über Schulplan Kids',
+    'Posteingang, Gesendet, Entwürfe und Archiv, dazu Suche, Antworten, Allen antworten, Weiterleiten, Markieren und „Wichtig“. Neue E-Mails zeigt ein roter Zähler oben und in den Einstellungen',
+    'Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt in der Schul-Mail – mit Betreff und dem Hinweis, ob ein Kind oder ein Elternteil geschrieben hat. Ein Tippen auf ihren Link öffnet sie in Schulplan',
+    'Neu: Dienst-E-Mail für Nachrichten zeigen (Einstellungen → Benachrichtigungen) – Kinder und Eltern können dir dann auch direkt per E-Mail schreiben',
+    'Anmelden und Registrieren sind jetzt getrennt: Nach dem Abmelden meldest du dich mit „Anmelden“ einfach wieder an. Abmelden findest du unten in den Einstellungen',
+    'Neue Fassung der Datenschutzerklärung und der Nutzungsbedingungen (Schul-Mail, wieder anmelden)',
+    'Schulplan Kids: neues Postfach – Nachrichten deiner Lehrkräfte, Gesendet und „Neue Nachricht“ an einem Ort. Auf Nachrichten kannst du direkt antworten',
+    'Schulplan Kids: Eltern können jetzt selbst schreiben – mit Betreff, als Elternteil und mit ihrem Namen. Nachrichten an die Eltern sind markiert',
+    'Schulplan Kids: Senden geht ohne Code – die Nachricht wird ein Link, den du per E-Mail, WhatsApp & Co. schickst. Hat deine Lehrkraft ihre Dienst-E-Mail freigegeben, geht es mit „Per E-Mail an …“ direkt an sie',
+    'Schulplan Kids: Anmelden und Registrieren getrennt, Abmelden in den Einstellungen; neue Fassung der Datenschutzerklärung',
+  ] },
   { v: '4.4.1', items: [
     'Nachrichten an Schüler:innen gehen jetzt ganz ohne Datei: Ist „Automatisch verteilen“ eingerichtet, kommen sie nach „Senden“ von selbst an – sonst teilst du einen Link in der Klassen-Gruppe, schickst ihn per E-Mail an die Eltern oder zeigst einen QR-Code',
     'Der Link ist verschlüsselt und von dir unterschrieben: Nur Kinder deiner Klasse können die Nachricht öffnen, persönliche Nachrichten nur das jeweilige Kind. Der Nachrichtentext steht nie im Klartext darin',

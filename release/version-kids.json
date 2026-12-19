@@ -1,11 +1,14 @@
 {
-  "versionCode": 39,
-  "versionName": "4.4.1",
-  "date": "2026-12-18",
+  "versionCode": 40,
+  "versionName": "4.5.0",
+  "date": "2026-12-19",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Neu: Nachrichten deiner Lehrkraft öffnen sich mit einem Tippen auf den Link – oder QR-Code scannen bzw. Link unter Nachrichten einfügen",
+    "Neu: das Postfach – Nachrichten deiner Lehrkräfte, Gesendet und „Neue Nachricht“ an einem Ort, mit Antworten-Knopf",
+    "Eltern können jetzt selbst schreiben – mit Betreff und ihrem Namen. Senden geht ohne Code, einfach per E-Mail oder WhatsApp",
+    "Anmelden und Registrieren getrennt, Abmelden in den Einstellungen",
     "Neue Fassung der Datenschutzerklärung",
+    "Neu: Nachrichten deiner Lehrkraft öffnen sich mit einem Tippen auf den Link – oder QR-Code scannen bzw. Link unter Nachrichten einfügen",
     "Seite App-Updates überarbeitet – automatische Suche ein- und ausschalten, App-Infos kopieren"
   ]
 }

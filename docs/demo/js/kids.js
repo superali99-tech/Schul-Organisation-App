@@ -231,7 +231,7 @@ const Kids = {
     l.xm = (l.xm || []).filter((m) => kmsgLive(m) || (m.at || 0) > now - 30 * 86400000);
     let added = 0;
     got.forEach(({ m, me }) => {
-      const x = { id: String(m.id || ''), ty: KMSG[m.ty] ? m.ty : 'info', t: String(m.t || '').slice(0, 300), x: String(m.x || '').slice(0, 5000), at: Number(m.at) || p.at, ud: String(m.ud || ''), ut: String(m.ut || ''), me, pat: p.at };
+      const x = { id: String(m.id || ''), ty: KMSG[m.ty] ? m.ty : 'info', t: String(m.t || '').slice(0, 300), x: String(m.x || '').slice(0, 5000), at: Number(m.at) || p.at, ud: String(m.ud || ''), ut: String(m.ut || ''), me, pat: p.at, a: m.a === 'eltern' ? 'eltern' : '' };
       if (!x.id) return;
       const i = l.xm.findIndex((y) => y.id === x.id);
       if (i < 0 && !has.has(x.id)) added++;
@@ -264,6 +264,9 @@ const Kids = {
     const links = Kids.links();
     if (!links.length) { UI.toast('Verbinde dich zuerst mit deiner Lehrkraft', { type: 'err' }); App.navigate('/k/links'); return; }
     const name = (links[0].me && links[0].me.me && links[0].me.me.n) || links[0].n || '';
+    // Am Wochenende gilt die Entschuldigung meist für den nächsten Schultag
+    let day = today();
+    while (dow(day) >= 5) day = addDays(day, 1);
     const classes = [...new Set(links.map((l) => l.cn))];
     UI.form({
       title: 'Entschuldigung senden',
@@ -281,7 +284,7 @@ const Kids = {
         { k: 'by', label: 'Name eines Elternteils', req: true, ph: 'z. B. Anna Muster', hint: 'Bei Kindern unter 18 schicken Eltern die Entschuldigung.' },
         { k: 'ok', label: 'Ich bin erziehungsberechtigt oder volljährig', type: 'switch' },
       ],
-      values: { name, cls: classes[0], from: today(), to: today(), to_l: links.map((l) => l.id), r: '', by: typeof Account !== 'undefined' && Account.get() && Account.get().role === 'eltern' ? Account.name() : '' },
+      values: { name, cls: classes[0], from: day, to: day, to_l: links.map((l) => l.id), r: '', by: typeof Account !== 'undefined' && Account.get() && Account.get().role === 'eltern' ? Account.name() : '' },
       onSave: async (v) => {
         if (!v.ok) { UI.toast('Bitte bestätige, dass du erziehungsberechtigt oder volljährig bist', { type: 'err' }); return false; }
         if (v.to && v.to < v.from) { UI.toast('„Bis" liegt vor „Von"', { type: 'err' }); return false; }
@@ -291,11 +294,14 @@ const Kids = {
         const codes = [];
         for (const l of targets) codes.push(`SPE1.${l.h}.${l.c}.${l.tag}.${await KCrypto.seal(l.s, x)}`);
         const range = x.to !== x.from ? `von ${fmtDW(x.from)} bis ${fmtDW(x.to)}` : `am ${fmtDL(x.from)}`;
-        const msg = `📝 Entschuldigung (${KIDS_NAME})\n${x.name} aus der Klasse ${x.cls} kann ${range}${x.ps ? ' (' + x.ps + ')' : ''} nicht am Unterricht teilnehmen.\nGesendet von: ${x.by}\n\nFür die Lehrkraft: Diese Nachricht mit Schulplan teilen oder in Schulplan → Einstellungen → ${KIDS_NAME} → „Nachricht einfügen". Die Angaben sind verschlüsselt.\n${codes.join('\n')}`;
-        Kids.st().excuses.unshift({ ...x, teachers: targets.map((l) => l.t || 'Lehrkraft'), sent: Date.now() });
+        const link = Kids.link(codes);
+        const msg = `📝 Entschuldigung (${KIDS_NAME})\n${x.name} aus der Klasse ${x.cls} kann ${range}${x.ps ? ' (' + x.ps + ')' : ''} nicht am Unterricht teilnehmen.\nGesendet von: ${x.by}\n\nFür die Lehrkraft – öffnet sich direkt in Schulplan (die Angaben sind verschlüsselt):\n${link}`;
+        Kids.st().excuses.unshift({ ...x, teachers: targets.map((l) => l.t || 'Lehrkraft'), sent: Date.now(), text: msg, link, links: targets.map((l) => l.id) });
         save();
-        Files.share('Entschuldigung', msg);
-        setTimeout(() => { App.navigate('/k/excuse'); UI.toast('Wähle jetzt die App, mit der du die Nachricht schickst'); }, 300);
+        setTimeout(() => {
+          App.navigate('/k/excuse');
+          Kids.shareSheet({ title: 'Entschuldigung senden', subject: `Entschuldigung: ${x.name}`, sub: range.replace(/^am /, ''), icon: 'mail-check', color: '#16a34a', text: msg, link, targets, shareTitle: 'Entschuldigung', mailSubject: `Entschuldigung: ${x.name}, Klasse ${x.cls}` });
+        }, 250);
         return true;
       },
     });
@@ -328,43 +334,54 @@ const Kids = {
     }
     return 0;
   },
-  msgForm() {
+  parent() { return typeof Account !== 'undefined' && !!Account.get() && Account.get().role === 'eltern'; },
+  // Link zur Landeseite – öffnet die Nachricht direkt in Schulplan (mehrere Lehrkräfte: Codes mit „~“ getrennt)
+  link(codes) { return (typeof UPD_SITE !== 'undefined' ? UPD_SITE : 'https://superali99-tech.github.io/Schul-Organisation-App/') + 'k/#' + codes.join('~'); },
+  openMail(href) { window.location.href = href; },
+  box: 'in',
+  boxNext: '',
+  msgForm(o = {}) {
     const links = Kids.links();
     if (!links.length) { UI.toast('Verbinde dich zuerst mit deiner Lehrkraft', { type: 'err' }); App.navigate('/k/links'); return; }
     const me = (links[0].me && links[0].me.me) || {};
+    const par = Kids.parent();
     const ct = Kids.contact(links);
     const next = ct ? Kids.nextContact(ct) : 0;
     const dflt = new Date(next || Date.now() + 3600000);
+    const to = (o.to || []).filter((id) => links.some((l) => l.id === id));
     UI.form({
-      title: 'Nachricht an Lehrkraft',
+      title: o.title || 'Neue Nachricht',
       submit: 'Weiter',
       fields: [
         ct ? { type: 'html', html: `<div class="banner">${icon('clock')}<div>${esc(ct.who || 'Deine Lehrkraft')} liest Nachrichten <b>Mo–Fr ${esc(ct.f)}–${esc(ct.t)} Uhr</b>.${next ? ' Gerade ist keine Sprechzeit – plane die Nachricht einfach für später.' : ''}</div></div>` } : null,
-        { k: 'to_l', label: 'An wen?', type: 'multi', opts: links.map((l) => ({ v: l.id, l: `${l.t || 'Lehrkraft'} · ${l.cn}${l.sub ? ' (' + l.sub + ')' : ''}` })) },
-        { k: 'n', label: 'Nachricht', type: 'textarea', rows: 4, req: true, ph: 'z. B. Ich habe eine Frage zur Hausaufgabe …' },
-        { k: 'by', label: 'Von', req: true, ph: 'Dein Name oder der Name eines Elternteils' },
+        { k: 'to_l', label: 'An', type: 'multi', opts: links.map((l) => ({ v: l.id, l: `${l.t || 'Lehrkraft'} · ${l.cn}${l.sub ? ' (' + l.sub + ')' : ''}` })) },
+        { k: 's', label: 'Betreff', ph: 'Worum geht es? (freiwillig)', maxlength: 160 },
+        { k: 'n', label: 'Nachricht', type: 'textarea', rows: 5, req: true, ph: 'z. B. Ich habe eine Frage zur Hausaufgabe …' },
+        { k: 'ro', label: 'Ich schreibe als', type: 'seg', opts: [{ v: 'kind', l: 'Schüler:in', i: 'smile' }, { v: 'eltern', l: 'Elternteil', i: 'users' }] },
+        { k: 'by', label: 'Dein Name', req: true, ph: 'Dein Name oder der Name eines Elternteils' },
         { k: 'when', label: 'Wann soll die Lehrkraft sie bekommen?', type: 'seg', opts: [{ v: 'now', l: 'Jetzt', i: 'send' }, { v: 'later', l: 'Später', i: 'clock' }] },
         { k: 'd', label: 'Datum', type: 'date', half: true, if: 'when=later' },
         { k: 't', label: 'Uhrzeit', type: 'time', half: true, if: 'when=later' },
         { type: 'html', if: 'when=later', html: '<p class="muted small" style="margin:0 2px">Zur gewählten Zeit erinnert dich die App – dann schickst du die Nachricht mit einem Tipp ab.</p>' },
       ],
-      values: { to_l: links.map((l) => l.id), n: '', by: me.n || Kids.first() || '', when: next ? 'later' : 'now', d: iso(dflt), t: `${pad2(dflt.getHours())}:${pad2(dflt.getMinutes())}` },
+      values: { to_l: to.length ? to : links.map((l) => l.id), s: o.s || '', n: '', ro: par ? 'eltern' : 'kind', by: (par && Account.name()) || me.n || Kids.first() || '', when: next ? 'later' : 'now', d: iso(dflt), t: `${pad2(dflt.getHours())}:${pad2(dflt.getMinutes())}` },
       onSave: async (v) => {
         const targets = links.filter((l) => (v.to_l || []).includes(l.id));
         if (!targets.length) { UI.toast('Bitte wähle mindestens eine Lehrkraft', { type: 'err' }); return false; }
-        const x = { id: uid(), kind: 'msg', name: me.n || v.by.trim(), cls: targets[0].cn, n: v.n.trim().slice(0, 2000), by: v.by.trim(), at: Date.now() };
-        const o = { id: x.id, x, links: targets.map((l) => l.id), teachers: targets.map((l) => l.t || 'Lehrkraft'), when: 0 };
+        const ro = v.ro === 'eltern' ? 'eltern' : 'kind';
+        const x = { id: uid(), kind: 'msg', name: me.n || v.by.trim(), cls: targets[0].cn, t: String(v.s || '').replace(/\s+/g, ' ').trim().slice(0, 160), n: v.n.trim().slice(0, 2000), by: v.by.trim(), ro, at: Date.now() };
+        const out = { id: x.id, x, links: targets.map((l) => l.id), teachers: targets.map((l) => l.t || 'Lehrkraft'), when: 0 };
         if (v.when === 'later') {
           if (!v.d || !v.t) { UI.toast('Bitte Datum und Uhrzeit angeben', { type: 'err' }); return false; }
-          o.when = dateTimeMs(v.d, v.t);
-          if (o.when > Date.now() + 60000) {
-            Kids.st().outbox.push(o); save();
-            UI.toast(`Geplant für ${kmsgTime(o.when)} – die App erinnert dich dann ✓`, { ms: 4500 });
+          out.when = dateTimeMs(v.d, v.t);
+          if (out.when > Date.now() + 60000) {
+            Kids.st().outbox.push(out); save();
+            UI.toast(`Geplant für ${kmsgTime(out.when)} – die App erinnert dich dann ✓`, { ms: 4500 });
             setTimeout(() => App.navigate('/k/msgs'), 300);
             return true;
           }
         }
-        setTimeout(() => Kids.sendMsg(o), 250);
+        setTimeout(() => Kids.sendMsg(out), 250);
         return true;
       },
     });
@@ -373,16 +390,61 @@ const Kids = {
     const k = Kids.st();
     const targets = Kids.links().filter((l) => o.links.includes(l.id));
     if (!targets.length) { UI.toast('Die Verbindung zu dieser Lehrkraft gibt es nicht mehr', { type: 'err' }); return; }
-    o.x.at = Date.now();
+    const x = o.x;
+    x.at = Date.now();
     const codes = [];
-    for (const l of targets) codes.push(`SPE1.${l.h}.${l.c}.${l.tag}.${await KCrypto.seal(l.s, o.x)}`);
-    const text = `💬 Nachricht (${KIDS_NAME})\nVon ${o.x.by}${o.x.name && o.x.name !== o.x.by ? ' für ' + o.x.name : ''} (Klasse ${o.x.cls}) an ${o.teachers.join(', ')}:\n\n${o.x.n}\n\nFür die Lehrkraft: Diese Nachricht mit Schulplan teilen oder in Schulplan → Einstellungen → ${KIDS_NAME} → „Nachricht einfügen". Die Antwort kommt mit dem nächsten Klassen-Update.\n${codes.join('\n')}`;
+    for (const l of targets) codes.push(`SPE1.${l.h}.${l.c}.${l.tag}.${await KCrypto.seal(l.s, x)}`);
+    const link = Kids.link(codes);
+    const kid = x.name && x.name !== x.by ? x.name : '';
+    const from = x.ro === 'eltern' ? `${x.by} (${kid ? 'Eltern von ' + kid : 'Elternteil'})` : `${x.by}${kid ? ' für ' + kid : ''}`;
+    const text = `💬 Nachricht (${KIDS_NAME})\nVon ${from}, Klasse ${x.cls}, an ${o.teachers.join(', ')}${x.t ? `\nBetreff: ${x.t}` : ''}\n\n${x.n}\n\nFür die Lehrkraft – öffnet sich direkt in Schulplan:\n${link}`;
     k.outbox = k.outbox.filter((y) => y.id !== o.id);
-    k.sentMsgs.unshift({ id: o.id, n: o.x.n, teachers: o.teachers, at: Date.now() });
+    k.sentMsgs.unshift({ id: o.id, t: x.t || '', n: x.n, ro: x.ro || '', teachers: o.teachers, links: o.links, at: Date.now(), text, link });
     k.sentMsgs = k.sentMsgs.slice(0, 40);
     save();
-    Files.share('Nachricht an die Lehrkraft', text);
-    setTimeout(() => { if (App.path !== '/k/msgs') App.navigate('/k/msgs'); UI.toast('Wähle jetzt die App, mit der du die Nachricht schickst'); }, 300);
+    Kids.boxNext = 'sent';
+    UI.closeAll();
+    if (App.path !== '/k/msgs') App.navigate('/k/msgs'); else App.refresh();
+    Kids.boxNext = '';
+    setTimeout(() => Kids.shareSheet({ title: 'Nachricht senden', subject: x.t || 'Nachricht', sub: 'An ' + o.teachers.join(', '), text, link, targets, shareTitle: 'Nachricht an die Lehrkraft', mailSubject: x.t ? `${x.t} (${KIDS_NAME})` : `Nachricht von ${x.by} (${KIDS_NAME})` }), 150);
+  },
+  // An die Lehrkraft senden: per E-Mail (wenn sie ihre Adresse teilt), teilen (WhatsApp, Signal …) oder Link kopieren
+  shareSheet(o) {
+    const desk = !!window.SCHULPLAN_DESKTOP || (!Native.has && !navigator.share);
+    const targets = o.targets || [];
+    const mails = [...new Set(targets.map((l) => String((l.data && l.data.em) || '').trim()).filter((e) => /^[^@\s,;?&]+@[^@\s,;?&]+\.[^@\s,;?&]+$/.test(e)))];
+    const names = targets.map((l) => (l.data && l.data.teacher) || l.t || 'Lehrkraft').join(', ') || 'Deine Lehrkraft';
+    const row = (x, ic, t, sub, col) => `<button type="button" class="li" data-x="${x}"><div class="li-ic set-ic" style="--lc:${col}">${icon(ic)}</div><div class="li-main"><div class="li-t">${esc(t)}</div>${sub ? `<div class="li-s">${esc(sub)}</div>` : ''}</div>${icon('chevron-right', 'chev')}</button>`;
+    const mail = row('mail', 'mail', mails.length ? `Per E-Mail an ${names}` : 'Per E-Mail', mails.length ? mails.join(', ') : 'Mit deinem E-Mail-Programm', '#0ea5e9');
+    UI.open({
+      title: o.title, cls: 'km-sheet ks-sheet',
+      body: `<div class="km-prev" style="--mc:${o.color || '#0ea5e9'}"><span class="km-ic">${icon(o.icon || 'send')}</span><div><b>${esc(o.subject)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ''}</div></div>
+        <p class="text2 small km-how">So kommt sie an: Schick sie, wie ihr sonst schreibt. ${esc(names)} tippt auf den Link und hat sie sofort in Schulplan.</p>
+        <div class="card pad0 km-ways"><div class="list">
+          ${mails.length ? mail : ''}
+          ${row('share', desk ? 'copy' : 'share-2', desk ? 'Nachricht kopieren' : 'Teilen', desk ? 'Dann in WhatsApp, Signal, Teams oder eine E-Mail einfügen' : 'WhatsApp, Signal, SMS, E-Mail …', '#16a34a')}
+          ${mails.length ? '' : mail}
+          ${row('copy', 'link', 'Nur den Link kopieren', '', '#64748b')}
+        </div></div>
+        <p class="muted small km-safe">${icon('lock')}<span>Verschlüsselt – nur ${targets.length > 1 ? 'deine Lehrkräfte können' : 'deine Lehrkraft kann'} sie in Schulplan öffnen.</span></p>`,
+      foot: `<button class="btn btn-primary" data-x="ok">${icon('check')}Fertig</button>`,
+      onMount: (el, mm) => {
+        el.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-x]');
+          if (!b) return;
+          const x = b.dataset.x;
+          if (x === 'ok') mm.close();
+          else if (x === 'share') Files.share(o.shareTitle || o.title, o.text);
+          else if (x === 'copy') Files.copy(o.link || o.text);
+          else if (x === 'mail') {
+            const head = `mailto:${mails.join(',')}?subject=${encodeURIComponent(o.mailSubject || o.subject)}&body=`;
+            let href = head + encodeURIComponent(o.text);
+            if (href.length > 1900) { Files.copy(o.text); href = head + encodeURIComponent('Die Nachricht mit dem Link ist kopiert – bitte hier einfügen.'); }
+            Kids.openMail(href);
+          }
+        });
+      },
+    });
   },
 
   // ---------------------------------------------------------------- Benachrichtigungen
@@ -542,6 +604,38 @@ A['k-scan'] = () => { UI.closeAll(); Team.scan('Halte die Kamera auf den QR-Code
 A['k-close'] = () => UI.closeTop();
 A['k-excuse'] = () => Kids.excuseForm();
 A['k-msg'] = () => Kids.msgForm();
+A['k-box'] = (el) => { Kids.box = el.dataset.f === 'sent' ? 'sent' : 'in'; App.refresh(); };
+A['k-reply'] = (el) => {
+  const m = Kids.allMsgs().find((x) => x._k === el.dataset.k);
+  if (!m) return;
+  Kids.msgForm({ to: [m._l.id], s: ('Re: ' + String(m.t || '').replace(/^((re|aw):\s*)+/i, '')).slice(0, 160), title: 'Antworten' });
+};
+A['k-sent'] = (el) => {
+  const k = Kids.st();
+  const x = k.sentMsgs.find((y) => y.id === el.dataset.id);
+  if (!x) return;
+  UI.open({
+    title: x.t || 'Gesendete Nachricht',
+    body: `<div class="kx-head"><div class="kx-ic">${icon('mail-check')}</div><div><b>An ${esc(x.teachers.join(', '))}</b><span>${esc(kmsgTime(x.at))}${x.ro === 'eltern' ? ' · als Elternteil' : ''}</span></div></div><div class="card kx-msg"><p>${nl2br(x.n)}</p></div>`,
+    foot: `${x.text ? `<button class="btn btn-primary" data-x="again">${icon('share-2')}Nochmal senden</button>` : ''}<button class="btn btn-ghost" data-x="del">${icon('trash-2')}Löschen</button>`,
+    onMount: (sheet, m) => sheet.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-x]');
+      if (!b) return;
+      if (b.dataset.x === 'again') {
+        m.close();
+        setTimeout(() => Kids.shareSheet({ title: 'Nochmal senden', subject: x.t || 'Nachricht', sub: 'An ' + x.teachers.join(', '), text: x.text, link: x.link || '', targets: Kids.links().filter((l) => (x.links || []).includes(l.id)), shareTitle: 'Nachricht an die Lehrkraft', mailSubject: x.t ? `${x.t} (${KIDS_NAME})` : `Nachricht (${KIDS_NAME})` }), 250);
+      } else if (b.dataset.x === 'del') {
+        const i = k.sentMsgs.indexOf(x);
+        k.sentMsgs.splice(i, 1); save(); m.close(); App.refresh();
+        UI.toast('Gelöscht', { undo: () => { k.sentMsgs.splice(Math.max(0, i), 0, x); save(); App.refresh(); } });
+      }
+    }),
+  });
+};
+A['k-ex-again'] = (el) => {
+  const x = Kids.st().excuses.find((y) => y.id === el.dataset.id);
+  if (x && x.text) Kids.shareSheet({ title: 'Entschuldigung senden', subject: `Entschuldigung: ${x.name}`, sub: excuseRange(x), icon: 'mail-check', color: '#16a34a', text: x.text, link: x.link || '', targets: Kids.links().filter((l) => (x.links || []).includes(l.id)), shareTitle: 'Entschuldigung', mailSubject: `Entschuldigung: ${x.name}, Klasse ${x.cls}` });
+};
 A['k-out-send'] = (el) => { const o = Kids.st().outbox.find((x) => x.id === el.dataset.id); if (o) Kids.sendMsg(o); };
 A['k-out-del'] = async (el) => {
   if (!(await UI.confirm('Diese geplante Nachricht löschen?', { danger: true, ok: 'Löschen' }))) return;
@@ -633,7 +727,9 @@ function kGrade(g) {
 function kMsgCard(m, nav) {
   const t = kmsgType(m);
   const unread = !Kids.st().read[m._k];
-  return `<div class="k-msg ${unread ? 'unread' : ''}" style="--mc:${t.c}" ${nav ? 'data-nav="/k/msgs"' : ''}><div class="k-msg-h"><span class="k-msg-ic">${icon(t.i)}</span><div class="k-msg-t"><b>${esc(m.t)}</b><small>${esc([t.l, m._l.t || 'Lehrkraft', m._me ? 'nur für dich' : '', kmsgTime(m.at)].filter(Boolean).join(' · '))}</small></div>${unread ? '<span class="badge red">Neu</span>' : ''}</div>${m.x ? `<p>${nl2br(m.x)}</p>` : ''}${m.ud ? `<div class="k-msg-until">${icon('calendar-clock')}${esc(kmsgUntil(m))}</div>` : ''}</div>`;
+  const par = m.a === 'eltern' ? `<div class="k-msg-tags"><span class="badge k-par">${icon('users')}${Kids.parent() ? 'An die Eltern' : 'Für deine Eltern'}</span></div>` : '';
+  const reply = !nav && m._l ? `<div class="k-msg-ft"><button class="btn btn-sm btn-soft" data-act="k-reply" data-k="${esc(m._k)}">${icon('reply')}Antworten</button></div>` : '';
+  return `<div class="k-msg ${unread ? 'unread' : ''}" style="--mc:${t.c}" ${nav ? 'data-nav="/k/msgs"' : ''}><div class="k-msg-h"><span class="k-msg-ic">${icon(t.i)}</span><div class="k-msg-t"><b>${esc(m.t)}</b><small>${esc([t.l, m._l.t || 'Lehrkraft', m._me ? 'nur für dich' : '', kmsgTime(m.at)].filter(Boolean).join(' · '))}</small></div>${unread ? '<span class="badge red">Neu</span>' : ''}</div>${par}${m.x ? `<p>${nl2br(m.x)}</p>` : ''}${m.ud ? `<div class="k-msg-until">${icon('calendar-clock')}${esc(kmsgUntil(m))}</div>` : ''}${reply}</div>`;
 }
 function kSeenLater(...types) { return () => setTimeout(() => Kids.seenType(...types), 2500); }
 
@@ -837,25 +933,35 @@ App.def('/k/excuse', () => {
   const list = Kids.st().excuses;
   let html = `<button class="k-excuse-btn" data-act="k-excuse">${icon('mail-plus')}<span><b>Neue Entschuldigung</b><small>Deine Lehrkraft bekommt eine Nachricht mit Name und Klasse.</small></span>${icon('chevron-right')}</button>`;
   html += `<div class="section-title">Gesendet</div>`;
-  html += list.length ? `<div class="card pad0"><div class="list">${list.slice(0, 30).map((x) => `<div class="li"><div class="li-ic set-ic" style="--lc:#16a34a">${icon('mail-check')}</div><div class="li-main"><div class="li-t">${esc(x.name)} · ${esc(x.cls)}</div><div class="li-s">${esc(excuseRange(x))}${x.r ? ' · ' + esc(EXCUSE_REASONS[x.r] || '') : ''} · an ${esc((x.teachers || []).join(', '))}</div></div></div>`).join('')}</div></div>` : `<div class="card"><p class="text2" style="margin:0">Noch keine Entschuldigungen gesendet.</p></div>`;
+  html += list.length ? `<div class="card pad0"><div class="list">${list.slice(0, 30).map((x) => `<div class="li"><div class="li-ic set-ic" style="--lc:#16a34a">${icon('mail-check')}</div><div class="li-main"><div class="li-t">${esc(x.name)} · ${esc(x.cls)}</div><div class="li-s">${esc(excuseRange(x))}${x.r ? ' · ' + esc(EXCUSE_REASONS[x.r] || '') : ''} · an ${esc((x.teachers || []).join(', '))}</div>${x.text ? `<button class="btn btn-sm btn-soft k-again" data-act="k-ex-again" data-id="${esc(x.id)}">${icon('share-2')}Nochmal senden</button>` : ''}</div></div>`).join('')}</div></div>` : `<div class="card"><p class="text2" style="margin:0">Noch keine Entschuldigungen gesendet.</p></div>`;
   html += `<p class="muted small" style="margin:8px 4px">Die Angaben werden verschlüsselt – nur die Lehrkraft kann sie in Schulplan öffnen. Ob die Schule eine schriftliche Entschuldigung zusätzlich verlangt, regelt die Schule.</p>`;
   return { title: 'Entschuldigung', tab: 'kmore', icon: 'mail', html };
 });
 
 App.def('/k/msgs', () => {
   const k = Kids.st();
+  // Von außen: Posteingang; nach dem Senden: Gesendet; Ordnerwechsel bleibt beim Aktualisieren
+  if (Kids.boxNext) Kids.box = Kids.boxNext;
+  else if (!(App.view && App.view.kbox)) Kids.box = 'in';
+  const f = Kids.box === 'sent' ? 'sent' : 'in';
   const all = Kids.msgs();
   const live = all.filter((m) => kmsgLive(m));
   const old = all.filter((m) => !kmsgLive(m)).slice(0, 15);
-  let html = `<button class="k-excuse-btn k-msg-btn" data-act="k-msg">${icon('send')}<span><b>Nachricht an Lehrkraft</b><small>Frage, Info oder Bitte – jetzt oder später senden</small></span>${icon('chevron-right')}</button>`;
-  if (k.outbox.length) html += `<div class="section-title">${icon('clock')}Geplant</div><div class="card pad0"><div class="list">${sortBy(k.outbox, 'when').map((o) => `<div class="li"><div class="li-ic set-ic" style="--lc:#f59e0b">${icon('clock')}</div><div class="li-main"><div class="li-t">${esc(o.x.n.slice(0, 80))}</div><div class="li-s">An ${esc(o.teachers.join(', '))} · ${esc(kmsgTime(o.when))}</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" data-act="k-out-send" data-id="${o.id}">${icon('send')}Jetzt senden</button><button class="btn btn-sm btn-ghost" data-act="k-out-del" data-id="${o.id}">${icon('trash-2')}Löschen</button></div></div></div>`).join('')}</div></div>`;
-  html += `<div class="section-title">${icon('message-circle')}Von deinen Lehrkräften</div>`;
-  html += live.length ? `<div class="k-msgs">${live.map((m) => kMsgCard(m)).join('')}</div>` : `<div class="card"><p class="text2" style="margin:0">Gerade keine Nachrichten. Neue kommen automatisch oder per Link von deiner Lehrkraft – tippe einfach auf den Link.</p></div>`;
-  if (old.length) html += `<div class="section-title">${icon('history')}Abgelaufen</div><div class="card pad0"><div class="list">${old.map((m) => { const t = kmsgType(m); return `<div class="li"><div class="li-ic set-ic" style="--lc:${t.c}">${icon(t.i)}</div><div class="li-main"><div class="li-t">${esc(m.t)}</div><div class="li-s">${esc([t.l, m._l.t || '', kmsgTime(m.at)].filter(Boolean).join(' · '))}</div></div></div>`; }).join('')}</div></div>`;
-  if (k.sentMsgs.length) html += `<div class="section-title">${icon('send')}Von dir gesendet</div><div class="card pad0"><div class="list">${k.sentMsgs.slice(0, 15).map((x) => `<div class="li"><div class="li-ic set-ic" style="--lc:#16a34a">${icon('mail-check')}</div><div class="li-main"><div class="li-t">${esc(x.n.slice(0, 90))}</div><div class="li-s">An ${esc(x.teachers.join(', '))} · ${esc(kmsgTime(x.at))}</div></div></div>`).join('')}</div></div>`;
-  html += `<div class="btn-row km-open"><button class="btn btn-sm btn-soft" data-act="k-scan">${icon('scan-line')}QR-Code scannen</button><button class="btn btn-sm btn-soft" data-act="k-paste">${icon('clipboard-paste')}Link einfügen</button></div>`;
+  const un = Kids.unreadMsgs().length;
+  let html = `<button class="k-excuse-btn k-msg-btn" data-act="k-msg">${icon('pencil')}<span><b>Neue Nachricht</b><small>An deine Lehrkraft – mit Betreff, jetzt oder später</small></span>${icon('chevron-right')}</button>`;
+  if (k.outbox.length) html += `<div class="section-title">${icon('clock')}Geplant</div><div class="card pad0"><div class="list">${sortBy(k.outbox, 'when').map((o) => `<div class="li"><div class="li-ic set-ic" style="--lc:#f59e0b">${icon('clock')}</div><div class="li-main"><div class="li-t">${esc(o.x.t || o.x.n.slice(0, 80))}</div><div class="li-s">An ${esc(o.teachers.join(', '))} · ${esc(kmsgTime(o.when))}</div><div class="row" style="gap:6px;margin-top:8px"><button class="btn btn-sm btn-primary" data-act="k-out-send" data-id="${o.id}">${icon('send')}Jetzt senden</button><button class="btn btn-sm btn-ghost" data-act="k-out-del" data-id="${o.id}">${icon('trash-2')}Löschen</button></div></div></div>`).join('')}</div></div>`;
+  html += `<div class="ml-tabs k-tabs" role="tablist">${[['in', 'inbox', 'Posteingang', un], ['sent', 'send', 'Gesendet', 0]].map(([v, ic, l, n]) => `<button role="tab" aria-selected="${v === f}" class="${v === f ? 'on' : ''}" data-act="k-box" data-f="${v}">${icon(ic)}<span>${l}</span>${n ? `<i class="ml-n red">${n}</i>` : ''}</button>`).join('')}</div>`;
+  if (f === 'in') {
+    html += live.length ? `<div class="k-msgs">${live.map((m) => kMsgCard(m)).join('')}</div>` : `<div class="card"><p class="text2" style="margin:0">Gerade keine Nachrichten. Neue kommen automatisch oder per Link von deiner Lehrkraft – tippe einfach auf den Link.</p></div>`;
+    if (old.length) html += `<div class="section-title">${icon('history')}Abgelaufen</div><div class="card pad0"><div class="list">${old.map((m) => { const t = kmsgType(m); return `<div class="li"><div class="li-ic set-ic" style="--lc:${t.c}">${icon(t.i)}</div><div class="li-main"><div class="li-t">${esc(m.t)}</div><div class="li-s">${esc([t.l, m._l.t || '', kmsgTime(m.at)].filter(Boolean).join(' · '))}</div></div></div>`; }).join('')}</div></div>`;
+    html += `<div class="btn-row km-open"><button class="btn btn-sm btn-soft" data-act="k-scan">${icon('scan-line')}QR-Code scannen</button><button class="btn btn-sm btn-soft" data-act="k-paste">${icon('clipboard-paste')}Link einfügen</button></div>`;
+  } else {
+    html += k.sentMsgs.length ? `<div class="card pad0"><div class="list">${k.sentMsgs.map((x) => `<button type="button" class="li k-sent" data-act="k-sent" data-id="${esc(x.id)}"><div class="li-ic set-ic" style="--lc:#16a34a">${icon('mail-check')}</div><div class="li-main"><div class="li-t">${esc(x.t || x.n.slice(0, 90))}</div><div class="li-s">${esc(['An ' + x.teachers.join(', '), x.ro === 'eltern' ? 'als Elternteil' : '', kmsgTime(x.at)].filter(Boolean).join(' · '))}</div>${x.t ? `<div class="li-s k-sent-x">${esc(x.n.replace(/\s+/g, ' ').slice(0, 140))}</div>` : ''}</div>${icon('chevron-right', 'chev')}</button>`).join('')}</div></div>`
+      : `<div class="card"><p class="text2" style="margin:0">Noch nichts gesendet. Schreib deiner Lehrkraft mit „Neue Nachricht“.</p></div>`;
+    html += `<div class="card pad0"><div class="list">${setItem('mail-check', 'Gesendete Entschuldigungen', plural(k.excuses.length, 'Entschuldigung', 'Entschuldigungen'), 'data-nav="/k/excuse"')}</div></div>`;
+  }
   html += `<p class="muted small" style="margin:8px 4px">Nachrichten sind verschlüsselt. Was nur für dich ist, sehen andere Kinder nicht.</p>`;
-  return { title: 'Nachrichten', tab: 'kmore', icon: 'message-circle', html, actions: [{ icon: 'bell', nav: '/k/notify', label: 'Benachrichtigungen' }], mount: () => setTimeout(() => { Kids.readMsgs(live); if (typeof navBadges === 'function') navBadges(); }, 1800) };
+  return { title: 'Postfach', tab: 'kmore', icon: 'inbox', html, kbox: true, actions: [{ icon: 'bell', nav: '/k/notify', label: 'Benachrichtigungen' }], mount: f === 'in' ? () => setTimeout(() => { Kids.readMsgs(live); if (typeof navBadges === 'function') navBadges(); }, 1800) : undefined };
 });
 
 App.def('/k/notify', () => {
@@ -924,7 +1030,7 @@ App.def('/k/more', () => {
   const tile = (nav, ic, label, c, n) => `<button class="tile" data-nav="${nav}" style="--tc:${c};--tc-soft:${rgba(c, .13)}">${n ? `<span class="badge red">${n}</span>` : ''}<span class="tile-ic">${icon(ic)}</span>${label}</button>`;
   const um = Kids.unreadMsgs().length;
   const html = `<div class="section-title">Schule</div><div class="tiles">
-      ${tile('/k/msgs', 'message-circle', 'Nachrichten', '#0ea5e9', um)}
+      ${tile('/k/msgs', 'inbox', 'Postfach', '#0ea5e9', um)}
       ${tile('/k/lessons', 'notebook-pen', 'Unterricht & Themen', '#16a34a', Kids.freshCount('ls'))}
       ${tile('/k/units', 'layers', 'Planung', '#0d9488', Kids.freshCount('un'))}
       ${tile('/k/exams', 'file-text', 'Klassen&shy;arbeiten', '#dc2626', Kids.freshCount('ex'))}

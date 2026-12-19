@@ -303,7 +303,7 @@ App.def('/today', () => {
   if (pro) out.splice(1, 0, ProApp.zentrale());
   return {
     title: pro ? 'Schulplan Pro' : 'Schulplan', sub: st.school || 'Dein Schulplaner', tab: 'today', icon: pro ? 'gem' : 'graduation-cap',
-    actions: [{ icon: 'search', nav: '/search', label: 'Suche' }],
+    actions: [...(typeof Mail !== 'undefined' ? [{ icon: 'mail', nav: '/mail', label: 'Schul-Mail', badge: Mail.unread() }] : []), { icon: 'search', nav: '/search', label: 'Suche' }],
     html: out.join(''),
   };
 });

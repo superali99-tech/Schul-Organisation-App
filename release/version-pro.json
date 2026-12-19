@@ -1,13 +1,14 @@
 {
-  "versionCode": 39,
-  "versionName": "4.4.1",
-  "date": "2026-12-18",
+  "versionCode": 40,
+  "versionName": "4.5.0",
+  "date": "2026-12-19",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Pro.apk",
   "notes": [
+    "Neu: die Schul-Mail – E-Mails an Kolleg:innen, das ganze Kollegium, Klassen, Kinder, Eltern und andere Adressen. Ohne Server, im Kollegium Ende-zu-Ende verschlüsselt",
+    "Nachrichten von Kindern und Eltern landen direkt in der Schul-Mail",
+    "Anmelden und Registrieren getrennt, Abmelden unten in den Einstellungen",
+    "Neue Fassung der Datenschutzerklärung (Schul-Mail)",
     "Nachrichten an Schüler:innen gehen jetzt ganz ohne Datei – automatisch oder als Link in der Klassen-Gruppe, per E-Mail an die Eltern oder als QR-Code",
-    "Neue Fassung der Datenschutzerklärung (Nachrichten als Link)",
-    "Neu: die Design-KI im Designstudio – auch mit allen Pro-Vorlagen und Generatoren, offline ohne API",
-    "Drucken ohne Schulplan-Wasserzeichen",
-    "Seite App-Updates überarbeitet – Neuerungen durchsuchen, automatische Suche ein- und ausschalten"
+    "Neu: die Design-KI im Designstudio – auch mit allen Pro-Vorlagen und Generatoren, offline ohne API"
   ]
 }

@@ -42,27 +42,30 @@
   footer { margin-top: 22px; font-size: .82rem; color: var(--text2); }
   footer a { color: var(--text2); }
   [hidden] { display: none !important; }
+  body.t { --bg: #f5f6fb; --line: #e5e7f0; --acc: #4f46e5; --acc2: #7c3aed; --soft: #e0e7ff; }
+  body.t .primary { box-shadow: 0 6px 16px rgba(79, 70, 229, .28); }
+  @media (prefers-color-scheme: dark) { body.t { --bg: #111218; --line: #2c2f3d; --soft: #262a4a; --acc: #818cf8; } }
 </style>
 </head>
 <body>
-<div class="brand"><i aria-hidden="true">K</i>Schulplan Kids</div>
+<div class="brand"><i aria-hidden="true" id="bi">K</i><span id="bn">Schulplan Kids</span></div>
 <main class="card" id="card">
   <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
   <div id="ok">
-    <h1>Neue Nachricht für dich</h1>
+    <h1 id="h">Neue Nachricht für dich</h1>
     <p class="from" id="from">von deiner Lehrkraft</p>
-    <a class="btn primary" id="app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>In Schulplan Kids öffnen</a>
-    <a class="btn soft" id="web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>In der Web-App öffnen</a>
-    <button class="btn ghost" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Link kopieren</button>
-    <p class="note"><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Die Nachricht ist verschlüsselt. Nur Kinder der Klasse können sie in Schulplan Kids lesen – diese Seite schickt nichts davon ins Internet.</span></span></p>
+    <a class="btn primary" id="app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg><span id="appl">In Schulplan Kids öffnen</span></a>
+    <a class="btn soft" id="web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span id="webl">In der Web-App öffnen</span></a>
+    <button class="btn ghost" id="copy" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span id="copyl">Link kopieren</span></button>
+    <p class="note"><span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="nt">Die Nachricht ist verschlüsselt. Nur Kinder der Klasse können sie in Schulplan Kids lesen – diese Seite schickt nichts davon ins Internet.</span></span></p>
     <details>
       <summary>Klappt nicht?</summary>
-      <ol>
+      <ol id="steps">
         <li>Tippe auf <b>Link kopieren</b>.</li>
-        <li>Öffne <b>Schulplan Kids</b> → <b>Mehr</b> → <b>Nachrichten</b>.</li>
+        <li>Öffne <b>Schulplan Kids</b> → <b>Mehr</b> → <b>Postfach</b>.</li>
         <li>Tippe auf <b>Link einfügen</b> und füge ihn ein.</li>
       </ol>
-      <p class="note" style="margin-top:10px">Noch keine App? <a id="get" href="../#kids">Schulplan Kids laden</a> und dich mit deinem persönlichen Code verbinden.</p>
+      <p class="note" style="margin-top:10px" id="getp">Noch keine App? <a id="get" href="../#kids">Schulplan Kids laden</a> und dich mit deinem persönlichen Code verbinden.</p>
     </details>
   </div>
   <div id="bad" hidden>
@@ -79,13 +82,40 @@
   var raw = '';
   try { raw = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { raw = (location.hash || '').slice(1); }
   var m = /SPM1\.[A-Za-z0-9_-]{20,}/.exec(raw);
+  var e = raw.match(/SPE1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{16,}/g);
   var $ = function (id) { return document.getElementById(id); };
-  if (!m) { $('ok').hidden = true; $('bad').hidden = false; return; }
-  var code = m[0];
   var ua = navigator.userAgent || '';
   var android = /Android/i.test(ua);
   var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var here = location.href.split('#')[0];
+  var toast = function (t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 3200); };
+  function fallback(t) { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (err) { /* egal */ } a.remove(); }
+  function copy(t, msg) { var done = function () { toast(msg); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); }); else { fallback(t); done(); } }
+  // Nachricht oder Entschuldigung von Kindern/Eltern für die Lehrkraft → Schulplan (Lehrer-App)
+  if (!m && e) {
+    var codes = e.join('~');
+    document.body.classList.add('t');
+    document.title = 'Nachricht für Schulplan';
+    $('bi').textContent = 'S'; $('bn').textContent = 'Schulplan';
+    $('h').textContent = 'Nachricht für die Lehrkraft';
+    $('from').textContent = 'aus Schulplan Kids – von einem Kind oder den Eltern';
+    $('appl').textContent = 'In Schulplan öffnen';
+    $('webl').textContent = 'In der Web-App öffnen';
+    $('copyl').textContent = 'Kopieren';
+    $('nt').textContent = 'Die Nachricht ist verschlüsselt. Nur die Lehrkraft kann sie in Schulplan lesen – diese Seite schickt nichts davon ins Internet.';
+    $('steps').innerHTML = '<li>Tippe auf <b>Kopieren</b>.</li><li>Öffne <b>Schulplan</b> → <b>Schul-Mail</b>.</li><li>Tippe oben auf <b>Einfügen</b> (Zwischenablage) und füge sie ein.</li>';
+    $('getp').innerHTML = 'Noch kein Schulplan? <a href="../">Schulplan laden</a>.';
+    var site = new URL('../', here).href;
+    if (android) { $('app').href = 'intent://m/' + codes + '#Intent;scheme=schulorga;S.browser_fallback_url=' + encodeURIComponent(site) + ';end'; $('app').hidden = false; }
+    else if (ios) { $('app').href = 'schulorga://m/' + codes; $('app').hidden = false; }
+    $('web').href = new URL('../app/', here).href + '#' + codes;
+    if (android || ios) { $('web').className = 'btn ghost'; $('copy').className = 'btn ghost'; }
+    else { $('copy').className = 'btn primary'; $('web').className = 'btn soft'; $('ok').insertBefore($('copy'), $('web')); }
+    $('copy').addEventListener('click', function () { copy(here + '#' + codes, 'Kopiert – in Schulplan: Schul-Mail → „Einfügen“'); });
+    return;
+  }
+  if (!m) { $('ok').hidden = true; $('bad').hidden = false; return; }
+  var code = m[0];
   var kidsSite = new URL('../#kids', here).href;
   if (android) {
     $('app').href = 'intent://m/' + code + '#Intent;scheme=schulplankids;package=app.schulorga.lehrer.kids;S.browser_fallback_url=' + encodeURIComponent(kidsSite) + ';end';
@@ -96,14 +126,7 @@
   }
   $('web').href = new URL('../kids/', here).href + '#' + code;
   if (android || ios) { $('web').className = 'btn ghost'; $('copy').className = 'btn ghost'; }
-  var toast = function (t) { var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('show'); }, 3200); };
-  $('copy').addEventListener('click', function () {
-    var link = here + '#' + code;
-    var done = function () { toast('Kopiert – in Schulplan Kids unter Nachrichten → „Link einfügen“'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function () { fallback(link); done(); });
-    else { fallback(link); done(); }
-  });
-  function fallback(t) { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) { /* egal */ } a.remove(); }
+  $('copy').addEventListener('click', function () { copy(here + '#' + code, 'Kopiert – in Schulplan Kids unter Postfach → „Link einfügen“'); });
   // Absender und Klasse stehen unverschlüsselt im Code (wie im Begleittext) – alles andere bleibt verschlüsselt
   (async function () {
     try {

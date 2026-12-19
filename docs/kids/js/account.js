@@ -181,18 +181,21 @@ const Account = {
     const a = Account.get();
     if (!a || !a.verifiedAt) return '';
     const sub = [Account.ident(), AppLicense.needed() ? AppLicense.label() : ''].filter(Boolean).join(' · ');
-    return `<div class="card pad0 acc-card"><div class="list"><div class="li" data-nav="/settings/account"><div class="acc-av">${esc(Account.initials())}</div><div class="li-main"><div class="li-t">${esc(Account.name() || 'Dein Konto')}</div><div class="li-s">${esc(sub)}</div></div>${icon('chevron-right', 'chev')}</div></div></div>`;
+    const out = Account.signedIn() ? setItem('log-out', 'Abmelden', 'Deine Daten bleiben auf diesem Gerät', 'data-act="acc-signout"') : '';
+    return `<div class="card pad0 acc-card"><div class="list"><div class="li" data-nav="/settings/account"><div class="acc-av">${esc(Account.initials())}</div><div class="li-main"><div class="li-t">${esc(Account.name() || 'Dein Konto')}</div><div class="li-s">${esc(sub)}</div></div>${icon('chevron-right', 'chev')}</div>${out}</div></div>`;
   },
 };
 
 // ------------------------------------------------------------------ Anmelde-Bildschirm
 const Auth = {
-  active: false, el: null, o: null, step: '', ses: null, f: null, wipe: false, busy: false, tick: 0, pushT: 0, returning: false,
+  // kind: 'in' = Anmelden, 'up' = Registrieren · other: mit anderer Adresse als dem Konto auf diesem Gerät · pend: Adresse ohne Konto auf diesem Gerät
+  active: false, el: null, o: null, step: '', ses: null, f: null, wipe: false, busy: false, tick: 0, pushT: 0, returning: false, kind: 'up', other: false, pend: null,
   open(o) {
     Auth.close(true);
     const a = Account.get();
     const login = o.mode === 'login';
     Auth.o = o; Auth.active = true; Auth.ses = null; Auth.wipe = false; Auth.busy = false; Auth.returning = false;
+    Auth.kind = a && a.verifiedAt ? 'in' : 'up'; Auth.other = false; Auth.pend = null;
     Auth.f = { method: (a && a.method) || 'email', email: login && a ? a.email || '' : '', phone: login && a && a.phone ? Account.fmtPhone(a.phone) : '' };
     const el = document.createElement('div');
     el.id = 'auth';
@@ -223,7 +226,7 @@ const Auth = {
   },
   steps() {
     const login = Auth.o.mode === 'login';
-    return [...(login && AppLicense.needed() ? ['license'] : []), 'start', 'code', ...(login ? ['profile'] : [])];
+    return [...(login && AppLicense.needed() ? ['license'] : []), 'start', 'code', ...(login && !Auth.willReturn() ? ['profile'] : [])];
   },
   go(step) {
     Auth.step = step;
@@ -231,11 +234,12 @@ const Auth = {
     const el = Auth.el;
     if (!el) return;
     const all = Auth.steps();
-    const idx = all.indexOf(step);
+    const idx = all.indexOf(step === 'none' ? 'start' : step);
     const dots = `<div class="au-steps" aria-hidden="true">${all.map((s, i) => `<i class="${i < idx ? 'done' : i === idx ? 'on' : ''}"></i>`).join('')}</div>`;
-    const left = step === 'code' ? `<button type="button" class="au-x" data-au="back" aria-label="Zurück">${icon('chevron-left')}</button>` : '<span class="au-sp"></span>';
+    const left = step === 'code' || step === 'none' ? `<button type="button" class="au-x" data-au="back" aria-label="Zurück">${icon('chevron-left')}</button>` : '<span class="au-sp"></span>';
     const right = Auth.o.mode === 'change' ? `<button type="button" class="au-x" data-au="cancel" aria-label="Abbrechen">${icon('x')}</button>` : '<span class="au-sp"></span>';
-    el.innerHTML = `<div class="au-card" data-step="${step}"><div class="au-top">${left}${dots}${right}</div>${Auth['v_' + step]()}</div>`;
+    const tabs = step === 'start' && Auth.o.mode === 'login' ? `<div class="au-tabs" role="tablist" aria-label="Anmelden oder registrieren">${[['in', 'log-in', 'Anmelden'], ['up', 'user-plus', 'Registrieren']].map(([k, ic, l]) => `<button type="button" role="tab" aria-selected="${Auth.kind === k}" class="${Auth.kind === k ? 'on' : ''}" data-au="k" data-k="${k}">${icon(ic)}<span>${l}</span></button>`).join('')}</div>` : '';
+    el.innerHTML = `<div class="au-card" data-step="${step}" data-kind="${Auth.kind}"><div class="au-top">${left}${dots}${right}</div>${tabs}${Auth['v_' + step]()}</div>`;
     el.scrollTop = 0;
     Auth.mount();
   },
@@ -266,27 +270,55 @@ const Auth = {
     const f = Auth.f;
     const a = Account.get();
     const ch = Auth.o.mode === 'change';
-    const back = !ch && a && a.verifiedAt;
-    const old = !ch && !back && S.settings.onboarded;
+    const has = !!(a && a.verifiedAt);
+    const inn = !ch && Auth.kind === 'in';
+    const who = Auth.useWho();
+    const old = !ch && !has && !inn && S.settings.onboarded;
     const ph = f.method === 'phone';
+    const nm = Account.name(a);
+    const title = ch ? 'Neue Anmeldedaten' : inn ? (has ? 'Willkommen zurück' : 'Anmelden') : has ? 'Neues Konto' : 'Willkommen bei ' + authAppName();
     const lead = ch ? 'Gib deine neue E-Mail-Adresse oder Telefonnummer ein. Du bestätigst sie mit einem Code.'
-      : 'Melde dich mit deiner E-Mail-Adresse oder Telefonnummer an. Du bekommst einen Code direkt in der App.';
-    return `<div class="au-ic">${icon(ch ? (ph ? 'phone' : 'at-sign') : authAppIcon())}</div>
-      <h2>${ch ? 'Neue Anmeldedaten' : back ? 'Willkommen zurück' : 'Willkommen bei ' + authAppName()}</h2>
-      <p class="au-lead">${lead}</p>
-      ${old ? `<div class="banner">${icon('sparkles')}<div><b>Neu:</b> Melde dich einmal an. Alle deine Einträge bleiben erhalten.</div></div>` : ''}
-      <form class="au-f" novalidate>
-        <div class="seg au-seg" role="radiogroup" aria-label="Anmelden mit">
+      : who ? 'Melde dich wieder an. Deine Daten sind noch auf diesem Gerät – du bekommst nur einen Code direkt in der App.'
+        : inn ? 'Melde dich mit der E-Mail-Adresse oder Telefonnummer deines Kontos an. Du bekommst einen Code direkt in der App.'
+          : 'Erstelle dein Konto mit deiner E-Mail-Adresse oder Telefonnummer. Du bekommst einen Code direkt in der App.';
+    const links = [
+      who ? `<button type="button" class="btn btn-ghost btn-sm" data-au="other">${icon('at-sign')}Mit anderer Adresse</button>` : '',
+      inn && has && !who ? `<button type="button" class="btn btn-ghost btn-sm" data-au="who">${icon('user-round')}<span>Als ${esc(a.first || nm || Account.ident(a))} anmelden</span></button>` : '',
+      inn && !has && Auth.canRestore() ? `<button type="button" class="btn btn-ghost btn-sm" data-au="restore">${icon('folder-open')}Sicherung laden</button>` : '',
+      has && !ch ? `<button type="button" class="btn btn-ghost btn-sm" data-au="backup">${icon('download')}Daten sichern</button>` : '',
+    ].filter(Boolean).join('');
+    const field = `<div class="seg au-seg" role="radiogroup" aria-label="${inn ? 'Anmelden' : ch ? 'Ändern' : 'Registrieren'} mit">
           <button type="button" role="radio" aria-checked="${!ph}" class="${ph ? '' : 'on'}" data-au="m" data-m="email">${icon('mail')}E-Mail</button>
           <button type="button" role="radio" aria-checked="${ph}" class="${ph ? 'on' : ''}" data-au="m" data-m="phone">${icon('phone')}Telefon</button>
         </div>
         <label class="field"><span>${ph ? 'Telefonnummer' : 'E-Mail-Adresse'}</span>
-          <input id="au-id" ${ph ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0176 12345678"' : 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@beispiel.de"'} spellcheck="false" enterkeyhint="send" maxlength="254" value="${esc(ph ? f.phone : f.email)}"></label>
+          <input id="au-id" ${ph ? 'type="tel" inputmode="tel" autocomplete="tel" placeholder="z. B. 0176 12345678"' : 'type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="name@beispiel.de"'} spellcheck="false" enterkeyhint="send" maxlength="254" value="${esc(ph ? f.phone : f.email)}"></label>`;
+    const card = who ? `<div class="au-who"><div class="acc-av">${esc(Account.initials(a))}</div><div class="au-who-m"><b>${esc(nm || 'Dein Konto')}</b><span>${esc(Account.ident(a))}</span></div>${icon('circle-check', 'au-who-ok')}</div>` : '';
+    return `<div class="au-ic">${icon(ch ? (ph ? 'phone' : 'at-sign') : authAppIcon())}</div>
+      <h2>${esc(title)}</h2>
+      <p class="au-lead">${lead}</p>
+      ${old ? `<div class="banner">${icon('sparkles')}<div><b>Neu:</b> Melde dich einmal an. Alle deine Einträge bleiben erhalten.</div></div>` : ''}
+      <form class="au-f" novalidate>
+        ${who ? card : field}
         <div class="au-err" id="au-err" role="alert" hidden></div>
-        <button class="btn btn-primary btn-block btn-lg" type="submit"><span>Code senden</span>${icon('arrow-right')}</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit"><span>${ch ? 'Code senden' : inn ? 'Anmelden' : 'Registrieren'}</span>${icon('arrow-right')}</button>
       </form>
-      ${back && !ch ? `<div class="au-links"><button type="button" class="btn btn-ghost btn-sm" data-au="backup">${icon('download')}Daten sichern</button></div>` : ''}
+      ${links ? `<div class="au-links">${links}</div>` : ''}
       <p class="au-fine">${icon('shield-check')}Der Code erscheint direkt in der App. Dein Konto und deine Daten bleiben auf diesem Gerät.<br><a class="lk" data-legal="privacy">Datenschutz</a> · <a class="lk" data-legal="terms">Nutzungsbedingungen</a></p>`;
+  },
+  // Anmelden mit einer Adresse, zu der es auf diesem Gerät kein Konto gibt
+  v_none() {
+    const p = Auth.pend || {};
+    const rs = Auth.canRestore();
+    const opt = (au, ic, t, s) => `<button type="button" class="au-opt" data-au="${au}"><span class="au-opt-ic">${icon(ic)}</span><span class="au-opt-m"><b>${t}</b><small>${s}</small></span>${icon('chevron-right', 'chev')}</button>`;
+    return `<div class="au-ic au-soft">${icon('smartphone')}</div>
+      <h2>Kein Konto auf diesem Gerät</h2>
+      <p class="au-lead">Für <b>${esc(p.label || '')}</b> gibt es hier noch kein Konto. ${esc(authAppName())} speichert dein Konto nur auf deinem Gerät – ohne Server.</p>
+      <div class="au-opts">
+        ${rs ? opt('restore', 'folder-open', 'Sicherung laden', 'Konto und Daten von deinem anderen Gerät übernehmen') : ''}
+        ${opt('reg', 'user-plus', 'Jetzt registrieren', 'Mit dieser Adresse ein neues Konto anlegen')}
+      </div>
+      <p class="au-fine">${icon('info')}${rs ? 'So holst du deine Daten vom alten Gerät: dort <b>Einstellungen → Datensicherung → Sicherung exportieren</b> tippen.' : 'Auf einem neuen Gerät legst du dein Konto einfach neu an. Die Verbindung zu deinen Lehrkräften richtest du danach wieder ein.'}<br><a class="lk" data-au="back">Andere Adresse eingeben</a></p>`;
   },
   v_code() {
     const s = Auth.ses;
@@ -385,10 +417,37 @@ const Auth = {
       Auth.tick = setInterval(upd, 1000);
     }
   },
+  // Eingabe merken, bevor der Schritt neu gezeichnet wird
+  keep() {
+    const inp = Auth.el && Auth.el.querySelector('#au-id');
+    if (inp) Auth.f[Auth.f.method] = inp.value;
+  },
   act(name, b) {
+    const focusId = () => setTimeout(() => { const x = Auth.el && Auth.el.querySelector('#au-id'); if (x) x.focus(); }, 60);
+    if (name === 'k') {
+      const k = b.dataset.k === 'in' ? 'in' : 'up';
+      if (k === Auth.kind) return;
+      Auth.keep();
+      const a = Account.get();
+      Auth.kind = k; Auth.other = false;
+      if (k === 'up' && a && a.verifiedAt) { Auth.f.email = ''; Auth.f.phone = ''; }
+      Auth.go('start');
+      if (!Auth.useWho()) focusId();
+      return;
+    }
+    if (name === 'other') { Auth.other = true; Auth.f.email = ''; Auth.f.phone = ''; Auth.go('start'); focusId(); return; }
+    if (name === 'who') { Auth.other = false; Auth.go('start'); return; }
+    if (name === 'restore') { Auth.restore(); return; }
+    if (name === 'reg') {
+      if (!Auth.pend) { Auth.go('start'); return; }
+      Auth.kind = 'up';
+      Auth.newCode(Auth.pend);
+      Auth.go('code');
+      setTimeout(() => Auth.push(), 450);
+      return;
+    }
     if (name === 'm') {
-      const inp = Auth.el.querySelector('#au-id');
-      if (inp) Auth.f[Auth.f.method] = inp.value;
+      Auth.keep();
       Auth.f.method = b.dataset.m === 'phone' ? 'phone' : 'email';
       Auth.go('start');
       setTimeout(() => { const x = Auth.el && Auth.el.querySelector('#au-id'); if (x) x.focus(); }, 60);
@@ -401,7 +460,7 @@ const Auth = {
   // Android-Zurück-Taste
   back() {
     if (!Auth.active) return false;
-    if (Auth.step === 'code') { Auth.hidePush(); Auth.go('start'); return true; }
+    if (Auth.step === 'code' || Auth.step === 'none') { Auth.hidePush(); Auth.go('start'); return true; }
     if (Auth.o && Auth.o.mode === 'change') { Auth.close(); return true; }
     return false;
   },
@@ -445,39 +504,110 @@ const Auth = {
     Auth.err(r === 'expired' ? 'Dieser Schlüssel ist abgelaufen. Bitte nutze einen aktuellen Schlüssel.' : 'Dieser Lizenzschlüssel ist ungültig. Prüfe bitte die Schreibweise.');
     Auth.shake(inp);
   },
+  // Zeigt der Startschritt das Konto auf diesem Gerät (nur „Anmelden“ tippen)?
+  useWho() {
+    const a = Account.get();
+    return !!(Auth.o && Auth.o.mode === 'login' && Auth.kind === 'in' && !Auth.other && a && a.verifiedAt && (a.method === 'phone' ? a.phone : a.email));
+  },
+  // Meldet sich jemand mit dem Konto auf diesem Gerät wieder an? Dann entfällt das Profil.
+  willReturn() {
+    const a = Account.get();
+    if (!a || !a.verifiedAt || !a.first || !a.last || Auth.wipe) return false;
+    const s = Auth.ses;
+    return s ? Account.matches(s.method, s.value) : Auth.useWho();
+  },
+  canRestore() { return !authKids() && typeof validBackup === 'function' && typeof Files !== 'undefined'; },
   async doStart() {
     const f = Auth.f;
-    const inp = Auth.el.querySelector('#au-id');
-    const ph = f.method === 'phone';
-    f[f.method] = inp.value;
-    const v = ph ? Account.normPhone(inp.value) : Account.normEmail(inp.value);
-    if (!inp.value.trim()) { Auth.err(ph ? 'Bitte gib deine Telefonnummer ein.' : 'Bitte gib deine E-Mail-Adresse ein.'); inp.focus(); return; }
-    if (ph ? !Account.validPhone(v) : !Account.validEmail(v)) {
-      Auth.err(ph ? 'Das ist keine gültige Telefonnummer. Beispiel: 0176 12345678 oder +49 176 12345678.' : 'Das ist keine gültige E-Mail-Adresse. Beispiel: name@beispiel.de');
-      Auth.shake(inp); inp.focus();
-      return;
-    }
     const a = Account.get();
+    let method;
+    let v;
+    if (Auth.useWho()) {
+      method = a.method === 'phone' ? 'phone' : 'email';
+      v = method === 'phone' ? a.phone : a.email;
+    } else {
+      const inp = Auth.el.querySelector('#au-id');
+      method = f.method === 'phone' ? 'phone' : 'email';
+      const isPh = method === 'phone';
+      f[method] = inp.value;
+      v = isPh ? Account.normPhone(inp.value) : Account.normEmail(inp.value);
+      if (!inp.value.trim()) { Auth.err(isPh ? 'Bitte gib deine Telefonnummer ein.' : 'Bitte gib deine E-Mail-Adresse ein.'); inp.focus(); return; }
+      if (isPh ? !Account.validPhone(v) : !Account.validEmail(v)) {
+        Auth.err(isPh ? 'Das ist keine gültige Telefonnummer. Beispiel: 0176 12345678 oder +49 176 12345678.' : 'Das ist keine gültige E-Mail-Adresse. Beispiel: name@beispiel.de');
+        Auth.shake(inp); inp.focus();
+        return;
+      }
+    }
+    const ph = method === 'phone';
+    const base = { method, value: v, label: ph ? Account.fmtPhone(v) : v };
     Auth.wipe = false;
     if (Auth.o.mode === 'change') {
-      if (a && a.method === f.method && (ph ? a.phone : a.email) === v) { Auth.err(ph ? 'Das ist schon deine Telefonnummer.' : 'Das ist schon deine E-Mail-Adresse.'); return; }
-    } else if (a && a.verifiedAt && !Account.matches(f.method, v)) {
-      // Anderes Konto auf diesem Gerät: Daten behalten, sichern oder neu beginnen
-      const c = await UI.menu(`Auf diesem Gerät sind Daten von ${Account.ident(a)}`, [
+      if (a && a.method === method && (ph ? a.phone : a.email) === v) { Auth.err(ph ? 'Das ist schon deine Telefonnummer.' : 'Das ist schon deine E-Mail-Adresse.'); return; }
+    } else if (a && a.verifiedAt && !Account.matches(method, v)) {
+      // Anderes Konto auf diesem Gerät: als dieses Konto anmelden, Sicherung laden, Daten behalten oder neu beginnen
+      const inn = Auth.kind === 'in';
+      const who = Account.name(a) || Account.ident(a);
+      const c = await UI.menu(`Auf diesem Gerät ist das Konto von ${who}`, [
+        inn && { v: 'me', i: 'log-in', l: `Als ${a.first || who} anmelden`, s: Account.ident(a) },
+        inn && Auth.canRestore() && { v: 'restore', i: 'folder-open', l: 'Sicherung laden', s: 'Konto und Daten aus einer Sicherungsdatei übernehmen' },
         { v: 'keep', i: 'user-round', l: 'Daten behalten', s: 'Ich bin dieselbe Person – nur die Anmeldedaten sind neu' },
         { v: 'backup', i: 'download', l: 'Daten zuerst sichern', s: 'Sicherungsdatei speichern, dann neu wählen' },
         { v: 'wipe', i: 'trash-2', l: 'Neu beginnen', s: 'Die bisherigen Daten von diesem Gerät löschen', danger: true },
       ]);
-      if (!c) return;
+      if (!c || !Auth.active) return;
+      if (c === 'me') { Auth.other = false; Auth.go('start'); Auth.doStart(); return; }
+      if (c === 'restore') { Auth.pend = base; Auth.restore(); return; }
       if (c === 'backup') { if (typeof A['backup-export'] === 'function') A['backup-export'](); return; }
       if (c === 'wipe') {
         if (!(await UI.confirm(`Wirklich alle Daten von <b>${esc(Account.ident(a))}</b> auf diesem Gerät löschen? Das lässt sich nicht rückgängig machen.`, { title: 'Neu beginnen', danger: true, ok: 'Löschen' }))) return;
         Auth.wipe = true;
       }
+    } else if (Auth.o.mode === 'login' && Auth.kind === 'in' && !(a && a.verifiedAt)) {
+      // Anmelden ohne Konto auf diesem Gerät: Sicherung laden oder registrieren
+      Auth.pend = base;
+      Auth.go('none');
+      return;
     }
-    Auth.newCode({ method: f.method, value: v, label: ph ? Account.fmtPhone(v) : v });
+    Auth.newCode(base);
     Auth.go('code');
     setTimeout(() => Auth.push(), 450);
+  },
+  // Sicherung (mit Konto) auf einem neuen Gerät laden – danach mit Code anmelden
+  async restore() {
+    if (!Auth.canRestore() || Auth.busy) return;
+    const file = await Files.pick();
+    if (!file || !Auth.active) return;
+    let d = null;
+    try { d = JSON.parse(await Files.readText(file)); } catch (e) { d = null; }
+    if (d && d.schulplan === 'backup-enc') {
+      if (typeof vaultOpen !== 'function') { UI.toast('Diese Sicherung ist verschlüsselt – bitte die App aktualisieren', { type: 'err' }); return; }
+      d = await vaultOpen(d);
+      if (!d) return;
+    }
+    if (!validBackup(d)) { UI.toast('Das ist keine Schulplan-Sicherung', { type: 'err', ms: 3500 }); return; }
+    const mine = (S.classes && S.classes.length) || (S.students && S.students.length);
+    if (mine && !(await UI.confirm(`Sicherung mit ${plural(d.classes.length, 'Klasse', 'Klassen')} und ${d.students.length} Schüler:innen laden? <b>Die Daten auf diesem Gerät werden ersetzt.</b>`, { title: 'Sicherung laden', danger: true, ok: 'Laden' }))) return;
+    if (!Auth.active) return;
+    const acc = d.settings.account && typeof d.settings.account === 'object' ? d.settings.account : null;
+    Store.replace(d);
+    if (acc) S.settings.account = acc;
+    const a = Account.get();
+    if (a) a.signedIn = false;
+    Store.save.flush();
+    if (typeof applyTheme === 'function') applyTheme();
+    UI.toast('Sicherung geladen ✓');
+    const p = Auth.pend;
+    Auth.other = false;
+    if (a && a.verifiedAt && (a.method === 'phone' ? a.phone : a.email)) {
+      Auth.kind = 'in';
+      if (p && Account.matches(p.method, p.value)) { Auth.newCode(p); Auth.go('code'); setTimeout(() => Auth.push(), 450); return; }
+      Auth.go('start');
+      return;
+    }
+    // Ältere Sicherung ohne Konto: mit der eingegebenen Adresse registrieren
+    Auth.kind = 'up';
+    if (p) { Auth.newCode(p); Auth.go('code'); setTimeout(() => Auth.push(), 450); return; }
+    Auth.go('start');
   },
   newCode(base) {
     const n = crypto.getRandomValues(new Uint32Array(1))[0] % 1000000;
@@ -562,6 +692,15 @@ const Auth = {
     const a = prev && !Auth.wipe ? prev : {};
     Object.assign(a, { id: a.id || uid(), createdAt: a.createdAt || now, method: s.method, [key]: s.value, verifiedAt: now, signedIn: false });
     S.settings.account = a;
+    if (Auth.returning && a.last) {
+      // Wieder angemeldet: Profil ist schon da, neue Rechtstexte fragt die App danach ab
+      Object.assign(a, { signedIn: true, lastAt: now });
+      S.settings.onboarded = true;
+      Account.applyProfile();
+      Store.save.flush();
+      Auth.finish();
+      return;
+    }
     Store.save.flush();
     Auth.go('profile');
   },
@@ -615,7 +754,7 @@ const Auth = {
     if (o && o.done) { try { o.done(); } catch (e) { console.error(e); } }
     if (el) { el.classList.add('out'); setTimeout(() => el.remove(), 280); }
     const a = Account.get();
-    if (o && o.mode === 'login' && a && a.first) setTimeout(() => UI.toast(`Willkommen, ${a.first}!`), 450);
+    if (o && o.mode === 'login' && a && a.first) setTimeout(() => UI.toast(Auth.returning ? `Willkommen zurück, ${a.first}!` : `Willkommen, ${a.first}!`), 450);
   },
 };
 

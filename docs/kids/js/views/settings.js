@@ -2,7 +2,7 @@
 'use strict';
 
 const SET_COLORS = ['#6366f1', '#0ea5e9', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899', '#ef4444', '#14b8a6', '#f97316', '#3b82f6'];
-const SET_FIXED = { crown: '#f59e0b', palette: '#ec4899', bell: '#ef4444', sparkles: '#8b5cf6', user: '#6366f1', video: '#10b981', 'calendar-range': '#0ea5e9', clock: '#f97316', database: '#3b82f6', lock: '#64748b', shield: '#64748b' };
+const SET_FIXED = { crown: '#f59e0b', palette: '#ec4899', bell: '#ef4444', sparkles: '#8b5cf6', user: '#6366f1', video: '#10b981', 'calendar-range': '#0ea5e9', clock: '#f97316', database: '#3b82f6', lock: '#64748b', shield: '#64748b', 'log-out': '#ef4444' };
 function setColor(ic) { if (SET_FIXED[ic]) return SET_FIXED[ic]; let h = 0; for (const ch of String(ic)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return SET_COLORS[h % SET_COLORS.length]; }
 function setItem(ic, title, sub, attrs_, end = '') {
   return `<div class="li" ${attrs_}><div class="li-ic set-ic" style="--lc:${setColor(ic)}">${icon(ic)}</div><div class="li-main"><div class="li-t">${esc(title)}</div>${sub ? `<div class="li-s">${esc(sub)}</div>` : ''}</div>${end || icon('chevron-right', 'chev')}</div>`;
@@ -17,6 +17,7 @@ App.def('/settings', () => {
   const h = `${typeof Account !== 'undefined' ? Account.settingsCard() : ''}${typeof Edition !== 'undefined' ? Edition.settingsSection() : ''}
   <div class="section-title">Erweiterungen</div>
   <div class="card pad0 ext-card"><div class="list">
+    ${typeof Mail !== 'undefined' ? setItem('mail', 'Schul-Mail', 'E-Mails an Kollegium, Klassen, Kinder und Eltern', 'data-nav="/mail"', Mail.unread() ? `<span class="badge red">${Mail.unread()}</span>` : '<span class="badge acc">Neu</span>') : ''}
     ${typeof KidsHub !== 'undefined' ? setItem('send', 'Nachricht an Schüler:innen', kidsN ? `In ${KIDS_NAME} an die ganze Klasse oder einzelne Kinder – sofort oder später` : `Zuerst Schüler:innen mit ${KIDS_NAME} verbinden`, 'data-act="kids-msg-go"') : ''}
     ${setItem('palette', 'Designstudio', 'Arbeitsblätter, Wochenpläne, Urkunden und mehr gestalten und drucken', 'data-nav="/studio"', '<span class="badge acc">Neu</span>')}
     ${typeof Pro !== 'undefined' ? Pro.settingsItem() : ''}
@@ -62,7 +63,8 @@ App.def('/settings', () => {
   ${typeof Pro !== 'undefined' ? Pro.settingsSection() : ''}
   ${typeof Consent !== 'undefined' ? Consent.settingsSection() : ''}
   <div class="section-title">Info</div>
-  <div class="card pad0"><div class="list">${setItem('refresh-cw', 'App-Updates', Update.info ? 'Neue Version ' + Update.info.versionName + ' verfügbar!' : 'Version ' + Update.versionName(), 'data-nav="/update"', Update.info ? '<span class="badge red">Neu</span>' : '')}${setItem('info', 'Über Schulplan', 'Version, Datenschutz, Lizenzen', 'data-nav="/about"')}</div></div>`;
+  <div class="card pad0"><div class="list">${setItem('refresh-cw', 'App-Updates', Update.info ? 'Neue Version ' + Update.info.versionName + ' verfügbar!' : 'Version ' + Update.versionName(), 'data-nav="/update"', Update.info ? '<span class="badge red">Neu</span>' : '')}${setItem('info', 'Über Schulplan', 'Version, Datenschutz, Lizenzen', 'data-nav="/about"')}</div></div>
+  ${typeof Account !== 'undefined' && Account.signedIn() ? `<button class="btn btn-soft btn-block set-out" data-act="acc-signout">${icon('log-out')}Abmelden</button><p class="muted small center set-out-s">Angemeldet als ${esc(Account.ident())}</p>` : ''}`;
   return { title: 'Einstellungen', tab: 'more', icon: 'settings', html: h };
 });
 
@@ -337,6 +339,7 @@ App.def('/settings/reminders', () => {
       ${r.kidsSend ? time('kidsSendTime', 'Uhrzeit') : ''}
       ${sw('kidsHours', 'Sprechzeiten für Nachrichten', 'Kinder und Eltern sehen sie und planen Nachrichten passend (Mo–Fr)')}
       ${r.kidsHours ? `<div class="frow">${time('kidsFrom', 'Von')}${time('kidsTo', 'Bis')}</div><small class="hint">Gilt ab dem nächsten Klassen-Update.</small>` : ''}
+      ${sw('kidsMail', 'Dienst-E-Mail für Nachrichten zeigen', S.settings.email ? `Kinder und Eltern können dir dann direkt an ${esc(S.settings.email)} schreiben` : 'Trage dazu im Profil deine Dienst-E-Mail ein')}
     </div></div>` : ''}
     <button class="btn btn-soft btn-block" data-act="rem-test">${icon('bell')}Test-Benachrichtigung (in 5 Sek.)</button>
     <div class="section-title">Als Nächstes geplant (${list.length})</div><div class="card pad0"><div class="list">${list.slice(0, 15).map((x) => `<div class="li"><div class="li-ic">${icon('bell')}</div><div class="li-main"><div class="li-t">${esc(x.title)}</div><div class="li-s">${fmtDW(iso(new Date(x.time)))} ${mint(new Date(x.time).getHours() * 60 + new Date(x.time).getMinutes())} · ${esc(x.text)}</div></div></div>`).join('') || '<div class="li muted">Keine anstehenden Erinnerungen</div>'}</div></div>

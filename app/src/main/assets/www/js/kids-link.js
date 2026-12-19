@@ -141,6 +141,9 @@ const KidsHub = {
     // Sprechzeiten: Wann die Lehrkraft Nachrichten von Kindern bekommen möchte
     const r = st.remind || {};
     if (r.kidsHours) out.ct = { f: r.kidsFrom || '07:00', t: r.kidsTo || '17:00' };
+    // Dienst-E-Mail (nur wenn die Lehrkraft das einschaltet): Kinder und Eltern schreiben dann direkt per E-Mail
+    const em = typeof Account !== 'undefined' ? Account.normEmail(st.email || '') : '';
+    if (r.kidsMail && em && Account.validEmail(em)) out.em = em;
     return out;
   },
   studentData(classId, sid) {
@@ -172,7 +175,7 @@ const KidsHub = {
     if (msg.length) out.msg = msg;
     return out;
   },
-  msgOut(m) { return { id: m.id, ty: m.ty || 'info', t: m.t, x: m.x || '', at: m.at, ud: m.ud || '', ut: m.ut || '' }; },
+  msgOut(m) { const o = { id: m.id, ty: m.ty || 'info', t: m.t, x: m.x || '', at: m.at, ud: m.ud || '', ut: m.ut || '' }; if (m.a === 'eltern') o.a = 'eltern'; return o; },
   msgs(classId) { const k = KidsHub.cls(classId); return (k && k.msgs) || []; },
   connected(classId) { const k = KidsHub.cls(classId); return k ? studentsOf(classId).filter((s) => k.students[s.id]) : []; },
   // Was hat sich seit dem letzten Update geändert? (nur Klassenteil – keine Noten einzelner Kinder)
@@ -270,7 +273,8 @@ const KidsHub = {
     const open = list.filter((m) => !(m.to || []).length && m.at <= soon);
     const plan = list.filter((m) => m.at > soon);
     const pers = list.filter((m) => (m.to || []).length && m.at <= soon);
-    const lines = [`📬 ${list.length === 1 ? 'Nachricht' : 'Nachrichten'} von ${KidsHub.teacherName()} an die Klasse ${c.name}${open.length ? ':' : ''}`];
+    const par = list.every((m) => m.a === 'eltern');
+    const lines = [`📬 ${list.length === 1 ? 'Nachricht' : 'Nachrichten'} von ${KidsHub.teacherName()} an ${par ? 'die Eltern der' : 'die'} Klasse ${c.name}${open.length ? ':' : ''}`];
     open.slice(0, 3).forEach((m) => lines.push(`💬 ${kmsgType(m).l}: ${m.t}`));
     if (pers.length) lines.push(pers.length === list.length ? 'Nur für einzelne Kinder – nur sie können sie öffnen.' : `Dazu ${plural(pers.length, 'Nachricht', 'Nachrichten')} für einzelne Kinder.`);
     if (plan.length) lines.push(plan.length === 1 ? `Erscheint am ${kmsgTime(plan[0].at)}.` : `Dazu ${plural(plan.length, 'geplante Nachricht', 'geplante Nachrichten')}.`);
@@ -282,11 +286,11 @@ const KidsHub = {
     return [...new Set(ids.map((id) => (stu(id) || {}).parentEmail).filter(Boolean))];
   },
   // Senden: automatisch (wenn eingerichtet) und/oder als Link – eine Datei braucht es nicht mehr
-  async sendMsg(classId, ids) {
+  async sendMsg(classId, ids, opt = {}) {
     const c = cls(classId);
     const k = KidsHub.cls(classId);
     const list = ((k && k.msgs) || []).filter((m) => ids.includes(m.id));
-    if (!c || !list.length) return;
+    if (!c || !list.length) { if (opt.onClose) opt.onClose(); return; }
     const feedOn = typeof KidsFeed !== 'undefined' && !!KidsFeed.link();
     if (feedOn) UI.toast('Wird gesendet …', { ms: 1500 });
     const auto = feedOn ? await KidsFeed.publishNow() : false;
@@ -326,7 +330,7 @@ const KidsHub = {
         ${!feedOn && typeof KidsFeed !== 'undefined' && KidsFeed.supported() ? `<div class="banner km-tip">${icon('sparkles')}<div><b>Noch einfacher:</b> Einmal „Automatisch verteilen“ einrichten – dann kommt jede Nachricht von selbst bei den Kindern an, mit Benachrichtigung. <a class="lk" data-x="setup">Jetzt einrichten</a></div></div>` : ''}${safe}`;
     }
     UI.open({
-      title, body, cls: 'km-sheet',
+      title, body, cls: 'km-sheet', onClose: opt.onClose,
       foot: `<button class="btn btn-primary" data-x="ok">${icon('check')}Fertig</button><button class="btn btn-ghost" data-x="file">${icon('file-down')}Ganzes Update als Datei</button>`,
       onMount: (el, mm) => {
         el.addEventListener('click', (e) => {
@@ -427,6 +431,8 @@ const KidsHub = {
       if (!x || (!x.from && !isMsg) || (isMsg && !String(x.n || '').trim())) { foreign++; continue; }
       if (h.inbox.some((y) => y.xid === x.id)) { dup++; continue; }
       const item = { id: uid(), xid: x.id, kind: isMsg ? 'msg' : 'ex', classId, sid, from: isMsg ? '' : x.from, to: isMsg ? '' : x.to || x.from, reason: isMsg ? '' : x.r || '', note: String(x.n || '').slice(0, isMsg ? 2000 : 600), by: String(x.by || '').slice(0, 80), name: String(x.name || '').slice(0, 80), periods: isMsg ? '' : x.ps || '', created: x.at || Date.now(), received: Date.now(), seen: false, applied: isMsg };
+      if (isMsg && x.t) item.subj = String(x.t).replace(/\s+/g, ' ').slice(0, 160);
+      if (x.ro === 'eltern' || x.ro === 'kind') item.ro = x.ro;
       h.inbox.unshift(item);
       got.push(item);
       added++;
@@ -435,6 +441,8 @@ const KidsHub = {
       save();
       Native.call('vibrate', 60);
       if (!quiet) KidsHub.showExcuse(got[0], got.length);
+      if (App.path.startsWith('/mail')) App.refresh();
+      if (typeof navBadges === 'function') navBadges();
     } else if (!quiet) {
       UI.toast(dup ? 'Diese Nachricht ist schon da' : foreign ? 'Diese Nachricht gehört zu einer anderen Lehrkraft oder Klasse' : 'Keine Entschuldigung oder Nachricht erkannt', { type: dup ? '' : 'err', ms: 4500 });
     }
@@ -446,8 +454,8 @@ const KidsHub = {
     if (x.kind === 'msg') {
       UI.open({
         title: 'Nachricht',
-        body: `<div class="kx-head"><div class="kx-ic">${icon('message-circle')}</div><div><b>${esc(s ? sName(s) : x.name || 'Schüler:in')}</b><span>Klasse ${esc(c ? c.name : '?')}${x.by ? ' · von ' + esc(x.by) : ''}</span></div></div>
-          <div class="card kx-msg"><p>${nl2br(x.note)}</p><small class="muted">${esc(kmsgTime(x.created))}</small></div>
+        body: `<div class="kx-head"><div class="kx-ic">${icon('message-circle')}</div><div><b>${esc(s ? sName(s) : x.name || 'Schüler:in')}</b><span>Klasse ${esc(c ? c.name : '?')}${x.by ? ' · von ' + esc(x.by) + (x.ro === 'eltern' ? ' (Eltern)' : '') : ''}</span></div></div>
+          <div class="card kx-msg">${x.subj ? `<b class="kx-subj">${esc(x.subj)}</b>` : ''}<p>${nl2br(x.note)}</p><small class="muted">${esc(kmsgTime(x.created))}</small></div>
           ${more > 1 ? `<p class="small text2">${more - 1} weitere Nachricht(en) liegen im Postfach.</p>` : ''}`,
         foot: `<button class="btn btn-primary" data-act="kx-reply" data-id="${x.id}">${icon('send')}Antworten</button><button class="btn" data-act="kx-close">Schließen</button>`,
       });
@@ -504,6 +512,8 @@ A['kx-reply'] = (el) => {
   UI.closeTop();
   const k = KidsHub.cls(x.classId);
   if (!k || !k.students[x.sid]) { UI.toast('Dieses Kind ist nicht mehr verbunden', { type: 'err' }); return; }
+  const it = typeof Mail !== 'undefined' && Mail.find('k-' + x.id);
+  if (it) { Mail.reply(it); return; }
   KidsHub.msgForm(x.classId, { to: [x.sid], ty: 'info', t: 'Antwort auf deine Nachricht', reply: x.id });
 };
 A['kx-open'] = (el) => { const x = (S.kidsHub.inbox || []).find((y) => y.id === el.dataset.id); if (x) KidsHub.showExcuse(x); };

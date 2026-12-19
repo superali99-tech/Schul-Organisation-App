@@ -1,13 +1,13 @@
 {
-  "versionCode": 39,
-  "versionName": "4.4.1",
-  "date": "2026-12-18",
+  "versionCode": 40,
+  "versionName": "4.5.0",
+  "date": "2026-12-19",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Demo.apk",
   "notes": [
-    "Nachrichten an Schüler:innen gehen jetzt ganz ohne Datei – automatisch oder als Link, per E-Mail oder als QR-Code",
+    "Neu: die Schul-Mail – E-Mails an Klassen, Kinder, Eltern und andere Adressen, mit Schullizenz auch ans Kollegium",
+    "Anmelden und Registrieren getrennt, Abmelden unten in den Einstellungen",
     "Neue Fassung der Datenschutzerklärung",
-    "Neu in Schulplan: die Design-KI im Designstudio – mit der Schullizenz freischalten",
-    "Seite App-Updates überarbeitet",
-    "Neu in Schulplan: das Designstudio – mit der Schullizenz freischalten"
+    "Nachrichten an Schüler:innen gehen jetzt ganz ohne Datei – automatisch oder als Link, per E-Mail oder als QR-Code",
+    "Neu in Schulplan: die Design-KI im Designstudio – mit der Schullizenz freischalten"
   ]
 }

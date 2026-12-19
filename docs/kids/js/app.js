@@ -267,6 +267,7 @@ function navBadges() {
       || (typeof chatUnreadTotal === 'function' && chatUnreadTotal() > 0);
   }
   if (typeof KidsHub !== 'undefined' && KidsHub.unread()) news = true;
+  if (!news && typeof Mail !== 'undefined' && Mail.unread()) news = true;
   btn.classList.toggle('has-dot', news);
 }
 
@@ -278,6 +279,15 @@ function navBadges() {
   // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
   if (typeof Account !== 'undefined') Account.ensure(run); else run();
 }());
+// Schon geöffnete Web-App: Ein Link mit Code (#SPE1…, #SPM1…, #SPK1…) ändert nur den „#“-Teil der Adresse
+window.addEventListener('hashchange', () => {
+  if (typeof Native === 'undefined' || Native.has || typeof App.onIncoming !== 'function') return;
+  let h = '';
+  try { h = decodeURIComponent((location.hash || '').slice(1)); } catch (e) { h = (location.hash || '').slice(1); }
+  if (!/SP[EMK]1\./.test(h)) return;
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + App.path); } catch (e) { /* egal */ }
+  App.onIncoming(h);
+});
 function bootMain() {
   if (S.settings.secure) Native.call('setSecure', true);
   if (typeof ProApp !== 'undefined' && ProApp.on()) ProApp.init();
@@ -292,6 +302,11 @@ function bootMain() {
   if (launch) { App.stack = [start, launch]; }
   else if (!Native.has && hash && hash !== '/' && App.match(hash)) { App.stack = hash === start ? [start] : [start, hash]; }
   else App.stack = [start];
+  // Link mit einer Nachricht aus Schulplan Kids (…/app/#SPE1…): ins Postfach übernehmen
+  if (!Native.has && /SPE1\./.test(hash)) {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* egal */ }
+    setTimeout(() => App.onIncoming(hash), 700);
+  }
   $('#view').addEventListener('scroll', () => $('#topbar').classList.toggle('scrolled', $('#view').scrollTop > 4), { passive: true });
   if (typeof Edition !== 'undefined') Edition.apply();
   App.render();

@@ -115,7 +115,7 @@ const Team = {
       acks: t.acks || [], absences: t.absences || [], leader: t.leader || null, delSig: t.delSig || {}, removed: t.removed || {},
       duties: t.duties || [], rooms: t.rooms || [], bookings: t.bookings || [], polls: t.polls || [], votes: t.votes || [],
       jobs: t.jobs || [], jobDone: t.jobDone || [],
-      chats: t.chats || [], msgs: t.msgs || [], reacts: t.reacts || [], stories: t.stories || [] });
+      chats: t.chats || [], msgs: t.msgs || [], reacts: t.reacts || [], stories: t.stories || [], mails: t.mails || [] });
   },
   merge(d) {
     const t = S.team;
@@ -165,6 +165,14 @@ const Team = {
     const fresh = t.msgs.filter((m) => !msgIds.has(m.id) && m.by !== t.me && !m.del && myChats.has(m.chat));
     sum.chatNew = fresh.length;
     if (fresh.length && typeof Chat !== 'undefined') setTimeout(() => Chat.notifyNew(fresh), 0);
+    // Schul-Mail (Ende-zu-Ende verschlüsselt wie der Chat; alte E-Mails werden aufgeräumt)
+    if (!Array.isArray(t.mails)) t.mails = [];
+    const mailIds = new Set(t.mails.map((m) => m.id));
+    t.mails = mergeList(t.mails, d.mails, '_x');
+    if (typeof mailPrune === 'function') mailPrune(t);
+    const freshMail = t.mails.filter((m) => !mailIds.has(m.id) && m.by !== t.me && m.enc && m.enc.keys && m.enc.keys[t.me]);
+    sum.mailNew = freshMail.length;
+    if (freshMail.length && typeof Mail !== 'undefined') setTimeout(() => Mail.notifyNew(freshMail), 0);
     t.absences = mergeList(t.absences, d.absences, 'absences');
     t.posts = mergeList(t.posts, d.posts, 'posts');
     const subIds = new Set(t.subs.map((x) => x.id));
@@ -183,12 +191,12 @@ const Team = {
         if (d.school.official) { Team.applySchool(d.school); sum.schoolApplied = true; }
       }
     }
-    sum.n = sum.posts + sum.members + sum.events + sum.subs + sum.classes + sum.absences + sum.polls + (sum.jobs || 0) + (sum.dutiesChanged ? 1 : 0) + (sum.chatNew || 0);
+    sum.n = sum.posts + sum.members + sum.events + sum.subs + sum.classes + sum.absences + sum.polls + (sum.jobs || 0) + (sum.dutiesChanged ? 1 : 0) + (sum.chatNew || 0) + (sum.mailNew || 0);
     return sum;
   },
   async mergeVerified(d) { return Team.merge(await Leader.verifyIncoming(d)); },
   newTeam(name, key, id) {
-    return { id: id || uid(), name, key, me: uid(), created: new Date().toISOString(), members: [], posts: [], subs: [], classes: [], school: null, deleted: {}, lastSync: null, seenPosts: Date.now(), autoSync: true, acks: [], absences: [], leader: null, delSig: {}, removed: {}, duties: [], rooms: [], bookings: [], polls: [], votes: [], jobs: [], jobDone: [], chats: [], msgs: [], reacts: [], stories: [] };
+    return { id: id || uid(), name, key, me: uid(), created: new Date().toISOString(), members: [], posts: [], subs: [], classes: [], school: null, deleted: {}, lastSync: null, seenPosts: Date.now(), autoSync: true, acks: [], absences: [], leader: null, delSig: {}, removed: {}, duties: [], rooms: [], bookings: [], polls: [], votes: [], jobs: [], jobDone: [], chats: [], msgs: [], reacts: [], stories: [], mails: [] };
   },
   memberFromForm(v, id) {
     return { id, title: v.title || '', name: v.name || '', short: (v.short || '').toUpperCase(), role: v.role || 'Lehrkraft', subjects: v.subjects || '', classes: v.classes || '', email: v.email || '', phone: v.phone || '', updatedAt: Date.now(), by: id };
