@@ -2494,3 +2494,9 @@ body.auth-on { overflow: hidden; }
 .k-again { margin-top: 8px; }
 :root[data-theme="dark"] .k-par { background: #4a1d34; color: #f9a8d4; }
 
+
+/* Zugangspasswort (Schulplan Max) */
+.au-pw { position: relative; display: block; }
+.au-pw input { width: 100%; padding-right: 52px; }
+.au-pw button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 44px; height: 40px; border: 0; background: none; color: var(--text2); display: grid; place-items: center; cursor: pointer; }
+.au-pw button .i { width: 20px; height: 20px; }

@@ -41,7 +41,7 @@ const Consent = {
   // Welche Rechtstexte es in dieser Ausgabe gibt
   list() {
     const ed = typeof EDITION !== 'undefined' ? EDITION : 'full';
-    return ['terms', 'privacy', ...(ed === 'kids' ? [] : ['agb']), ...(ed === 'full' || ed === 'pro' ? ['agbpro'] : []), 'imprint', 'licenses'];
+    return ['terms', 'privacy', ...(ed === 'kids' ? [] : ['agb']), ...(ed === 'full' || edOwn() ? ['agbpro'] : []), 'imprint', 'licenses'];
   },
   // „1. Text“ bzw. „§ 1 Text“ → ['1.', 'Text']
   splitH(h) { const m = /^(§\s?\d+|\d+\.)\s+(.*)$/.exec(h); return m ? [m[1], m[2]] : ['', h]; },

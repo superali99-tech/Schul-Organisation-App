@@ -72,9 +72,9 @@ function proPriceText() { return `${PRO_SHOP.price.toFixed(2).replace('.', ',')}
 
 // ------------------------------------------------------------------ Status, Test und Schlüssel
 const Pro = {
-  avail() { return typeof EDITION === 'undefined' || EDITION === 'full' || EDITION === 'pro'; },
-  // Eigene App „Schulplan Pro“: freigeschaltet mit Lizenzschlüssel (ProLicense), ohne Testphase und Kauf in der App
-  app() { return typeof EDITION !== 'undefined' && EDITION === 'pro'; },
+  avail() { return typeof EDITION === 'undefined' || EDITION === 'full' || edOwn(); },
+  // Eigene Apps „Schulplan Pro“ und „Schulplan Max“: freigeschaltet mit Lizenzschlüssel (ProLicense), ohne Testphase und Kauf in der App
+  app() { return edOwn(); },
   st() { if (!S.settings.pro || typeof S.settings.pro !== 'object') S.settings.pro = {}; return S.settings.pro; },
   trialActive() { if (Pro.app()) return false; const p = Pro.st(); return !!(p.trialEnd && today() < p.trialEnd); },
   trialLeft() { const p = Pro.st(); return p.trialEnd ? Math.max(0, daysBetween(today(), p.trialEnd)) : 0; },
@@ -154,6 +154,7 @@ const Pro = {
   },
   settingsItem() {
     if (!Pro.avail()) return '';
+    if (edMax()) return setItem('badge-check', 'Schulplan Max', ProLicense.label(), 'data-nav="/pro"');
     const s = Pro.status();
     return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, 12 Pro-Werkzeuge & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
   },

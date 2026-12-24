@@ -1,14 +1,15 @@
 // Baut die Web-App (installierbar über Edge/Chrome/Safari) nach docs/app – mit --demo die Demo nach docs/demo,
-// mit --kids die App für Schüler:innen „Schulplan Kids“ nach docs/kids, mit --pro die Pro-App „Schulplan Pro“ nach docs/pro.
-// Aufruf: node tools/build-webapp.js [--demo | --kids | --pro]
+// mit --kids die App für Schüler:innen „Schulplan Kids“ nach docs/kids, mit --pro die Pro-App „Schulplan Pro“ nach docs/pro,
+// mit --max die Max-App „Schulplan Max“ (eigene Oberfläche aus app/src/max) nach docs/max.
+// Aufruf: node tools/build-webapp.js [--demo | --kids | --pro | --max]
 const fs = require('fs');
 const path = require('path');
 
 const root = path.join(__dirname, '..');
 const src = path.join(root, 'app', 'src', 'main', 'assets', 'www');
-const ED = process.argv.includes('--kids') ? 'kids' : process.argv.includes('--pro') ? 'pro' : process.argv.includes('--demo') ? 'demo' : 'full';
+const ED = process.argv.includes('--kids') ? 'kids' : process.argv.includes('--pro') ? 'pro' : process.argv.includes('--max') ? 'max' : process.argv.includes('--demo') ? 'demo' : 'full';
 const DEMO = ED !== 'full';
-const NAMES = { demo: ['Schulplan Demo', 'schulplan-demo', '#ea580c'], kids: ['Schulplan Kids', 'schulplan-kids', '#f97316'], pro: ['Schulplan Pro', 'schulplan-pro', '#7c3aed'] };
+const NAMES = { demo: ['Schulplan Demo', 'schulplan-demo', '#ea580c'], kids: ['Schulplan Kids', 'schulplan-kids', '#f97316'], pro: ['Schulplan Pro', 'schulplan-pro', '#7c3aed'], max: ['Schulplan Max', 'schulplan-max', '#eef0f3'] };
 const dir = ED === 'full' ? 'app' : ED;
 const dst = path.join(root, 'docs', dir);
 const gradle = fs.readFileSync(path.join(root, 'app', 'build.gradle'), 'utf8');
@@ -16,6 +17,9 @@ const version = (gradle.match(/versionName '([^']+)'/) || [])[1] || 'dev';
 
 fs.rmSync(dst, { recursive: true, force: true });
 fs.cpSync(src, dst, { recursive: true });
+if (ED === 'max') require('./max-css').run(); // Grund-Stylesheets für Max frisch ableiten
+// Schulplan Max hat eine eigene Oberfläche: Dateien aus app/src/max/assets/www darüberlegen
+if (ED === 'max') fs.cpSync(path.join(root, 'app', 'src', 'max', 'assets', 'www'), dst, { recursive: true });
 if (DEMO) {
   // Ausgabe „Demo“, „Kids“ bzw. „Pro“: eigener Name, eigene Kennung
   const [name, id, color] = NAMES[ED];
@@ -23,13 +27,14 @@ if (DEMO) {
   const mf = path.join(dst, 'manifest.webmanifest');
   const m = JSON.parse(fs.readFileSync(mf, 'utf8'));
   Object.assign(m, { name, short_name: name, id, theme_color: color });
-  if (ED === 'kids' || ED === 'pro') {
-    // Eigene Symbole: Kids in Koralle (tools/kids-icons), Pro in Violett mit Edelstein (tools/pro-icons); Dateiname mit __ statt /
+  if (ED !== 'demo') {
+    // Eigene Symbole: Kids in Koralle (tools/kids-icons), Pro in Violett mit Edelstein (tools/pro-icons), Max mit weißem M auf Dunkel (tools/max-icons); Dateiname mit __ statt /
     const ki = path.join(root, 'tools', ED + '-icons');
     for (const f of fs.readdirSync(ki)) fs.copyFileSync(path.join(ki, f), path.join(dst, ...f.split('__')));
   }
   if (ED === 'kids') m.description = 'Stundenplan, Hausaufgaben, Themen und eigene Noten von deinen Lehrkräften – und Entschuldigungen senden.';
   if (ED === 'pro') m.description = 'Schulplan Pro: alles aus Schulplan – plus Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen, Auswertungen und 12 Pro-Werkzeuge. Mit Lizenzschlüssel.';
+  if (ED === 'max') { m.description = 'Schulplan Max: die Oberklasse von Schulplan – Startseite aus Kacheln, Stunden-Cockpit, digitale Tafel, Zeugnis-Assistent und alles aus Schulplan und Schulplan Pro. Mit Lizenzschlüssel.'; m.background_color = '#14181d'; }
   fs.writeFileSync(mf, JSON.stringify(m, null, 2));
   const ix = path.join(dst, 'index.html');
   fs.writeFileSync(ix, fs.readFileSync(ix, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${name}</title>`).replace(/(<meta name="theme-color" content=")[^"]*"/, `$1${color}"`));
@@ -53,7 +58,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ${DEMO ? `k.startsWith('schulplan-${ED}-')` : "k.startsWith('schulplan-') && !k.startsWith('schulplan-demo-') && !k.startsWith('schulplan-kids-') && !k.startsWith('schulplan-pro-')"}).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ${DEMO ? `k.startsWith('schulplan-${ED}-')` : "k.startsWith('schulplan-') && !k.startsWith('schulplan-demo-') && !k.startsWith('schulplan-kids-') && !k.startsWith('schulplan-pro-') && !k.startsWith('schulplan-max-')"}).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
