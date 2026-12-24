@@ -20,10 +20,10 @@ const MxLetter = {
   // Fehltage: ein Tag zählt einmal, auch wenn mehrere Stunden fehlen
   days(s, o) { const f = new Set(), all = new Set(); S.attendance.forEach((r) => { if (r.classId !== s.classId || !inRange(r.date, o.from, o.to)) return; const e = r.e && r.e[s.id]; if (e && e.s !== 'v') { all.add(r.date); if (e.s === 'f') f.add(r.date); } }); return { all: all.size, f: f.size, dates: [...f].sort() }; },
   obs: (s, kinds, o) => S.observations.filter((x) => x.studentId === s.id && kinds.includes(x.kind) && inRange(x.date, o.from, o.to)).length,
-  avg(s, sub, o) { return studentAverage(s.id, s.classId, { subjectId: sub || undefined, from: o.from, to: o.to }); },
+  avg(s, sub, o) { return studentAverage(s.id, s.classId, { subjectId: MxMark.q(s.classId, sub), from: o.from, to: o.to }); },
   grades(s, sub, o) {
     const gs = gsOf(s.classId), subs = subjectsOf(s.classId).filter((x) => !sub || x.id === sub);
-    return subs.map((x) => { const a = MxLetter.avg(s, x.id, o); if (a.avg == null) return ''; const l = sortBy(assessmentsOf(s.classId, { subjectId: x.id, from: o.from, to: o.to }), 'date').map((q) => { const v = assessmentGrade(q, s.id); return v == null ? '' : `${q.title}${q.date ? `, ${fmtDS(q.date)}` : ''}: ${gs.format(v)}`; }).filter(Boolean); return `${x.name}: ${fmtNum(a.avg, gs.id === 'punkte' ? 1 : 2)}${gs.id === 'punkte' ? ' Punkte' : ''} im Schnitt\n${l.map((q) => '   ' + q).join('\n')}`; }).filter(Boolean).join('\n\n') || 'Es sind noch keine Noten eingetragen.';
+    return subs.map((x) => { const a = MxLetter.avg(s, x.id, o); if (a.avg == null) return ''; const l = sortBy(assessmentsOf(s.classId, { subjectId: MxMark.q(s.classId, x.id), from: o.from, to: o.to }), 'date').map((q) => { const v = assessmentGrade(q, s.id); return v == null ? '' : `${q.title}${q.date ? `, ${fmtDS(q.date)}` : ''}: ${gs.format(v)}`; }).filter(Boolean); return `${x.name}: ${fmtNum(a.avg, gs.id === 'punkte' ? 1 : 2)}${gs.id === 'punkte' ? ' Punkte' : ''} im Schnitt\n${l.map((q) => '   ' + q).join('\n')}`; }).filter(Boolean).join('\n\n') || 'Es sind noch keine Noten eingetragen.';
   },
   val(k, s, L = {}) {
     const o = L.o || MxLetter.span(), m = s.gender === 'm', w = s.gender === 'w', V = s.firstName || sName(s), cap = (x) => x[0].toUpperCase() + x.slice(1);
@@ -34,7 +34,7 @@ const MxLetter = {
       case 'sein/ihr': return m ? 'sein' : w ? 'ihr' : V + 's'; case 'Sein/Ihr': return cap(MxLetter.val('sein/ihr', s, L));
       case 'Noten': return MxLetter.grades(s, L.sub, o);
       case 'Schnitt': { const a = MxLetter.avg(s, L.sub, o).avg; return a == null ? '–' : fmtNum(a, gsOf(s.classId).id === 'punkte' ? 1 : 2); }
-      case 'Zeugnisnote': { const x = ((S.finals || {})[`${s.classId}|${L.sub || (subjectsOf(s.classId)[0] || {}).id || ''}|${o.t}`] || {})[s.id]; return x == null ? '–' : String(x); }
+      case 'Zeugnisnote': { const b = L.sub || (subjectsOf(s.classId)[0] || {}).id || '', x = [o.t, 'year'].map((t) => MxMark.final(s.classId, b, t, s.id)).find((v) => v != null); return x == null ? '–' : String(x); }
       case 'Fehltage': return String(MxLetter.days(s, o).all); case 'unentschuldigt': return String(MxLetter.days(s, o).f); case 'Verspätungen': return String(attStats(s.id, o).v);
       case 'ohneHA': return String(MxLetter.obs(s, ['ha'], o)); case 'ohneMaterial': return String(MxLetter.obs(s, ['mat'], o)); case 'Störungen': return String(MxLetter.obs(s, ['stoer'], o)); case 'Lob': return String(MxLetter.obs(s, ['plus', 'lob'], o));
       case 'Fach': return L.sub ? subName(L.sub) : subjectsOf(s.classId).map((x) => x.name).join(', '); case 'Halbjahr': return o.l; case 'Datum': return fmtD(today());
