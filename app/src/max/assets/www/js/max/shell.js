@@ -11,6 +11,9 @@ const MX_SOLO = [/^\/(studio|update|upgrade|legal|about)(\/|$)/, /^\/mx\/(cockpi
 
 // Zeichen der App: M mit farbiger Spitze
 const mxLogo = (bg = 'var(--nav)', a = '#fff', v = 'var(--hi)') => `<svg class="mx-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="${bg}"/><path d="M11.4 12.2 20 22.5 28.6 12.2" fill="none" stroke="${v}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.2" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/><rect x="25.4" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/></svg>`;
+// Dasselbe Zeichen als Symbol, z. B. auf der Anmeldeseite
+ICONS['max-logo'] = '<g stroke="none"><path d="M3.9 4.9 12 14.5l8.1-9.6" fill="none" stroke="var(--hi)" stroke-width="5.7"/><rect x="1" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/><rect x="17.2" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/></g>';
+if (Max.on()) window.authAppIcon = () => 'max-logo';
 
 const MxShell = {
   src: 'main', // wo zuletzt geklickt wurde: Hauptbereich oder Detailbereich
@@ -151,7 +154,7 @@ if (Max.on()) {
     const hue = MxShell.hue(lay.main, v);
     tb.className = (back ? '' : 'root') + (v.home ? ' home' : '') + (hue ? ' flood' : '') + (v.hero ? ' has-hero' : '');
     tb.style.cssText = hue ? Max.floodCss(hue) : '';
-    app.classList.toggle('at-home', !!v.home);
+    app.classList.toggle('at-home', !!v.home); app.classList.toggle('stage', !!v.stage);
     if (!Max.wide()) { const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); Max.bars(hue ? Max.flood(hue).c : bg, bg); }
     const main = $('#view');
     MxShell.fill(main, v, lay.main, { top: scrollTop && !same, restore: restore && !same });

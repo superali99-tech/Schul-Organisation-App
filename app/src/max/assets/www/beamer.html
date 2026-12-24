@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de" class="mx">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schulplan Max: Beamer</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/max.css">
+</head>
+<body class="edition-max bm-win">
+<div id="scr"><div class="bm bm-wait"><p>Der Beamer wartet auf Schulplan Max.</p></div></div>
+<button id="full" type="button">Vollbild</button>
+<script src="js/max/beamer-screen.js"></script>
+<script>
+(function () {
+  var scr = document.getElementById('scr'), full = document.getElementById('full'), tm = null, last = '';
+  function show(m) {
+    if (!m || m.t !== 'bild') return;
+    tm = m.timer;
+    if (m.html !== last) { last = m.html; scr.innerHTML = m.html; BmScreen.fit(scr); }
+    BmScreen.tick(scr, tm);
+  }
+  var ch = null;
+  try { ch = new BroadcastChannel('schulplan-max-beamer'); ch.onmessage = function (e) { if (e.data && e.data.t === 'zu') window.close(); else show(e.data); }; ch.postMessage({ t: 'da' }); } catch (e) { /* älterer Browser: Nachrichten kommen direkt */ }
+  window.addEventListener('message', function (e) { if (e.origin === location.origin) show(e.data); });
+  window.addEventListener('pagehide', function () { if (ch) ch.postMessage({ t: 'weg' }); });
+  setInterval(function () { BmScreen.tick(scr, tm); }, 250);
+  addEventListener('resize', function () { BmScreen.fit(scr); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { BmScreen.fit(scr); });
+  full.onclick = function () { document.documentElement.requestFullscreen().catch(function () {}); };
+  document.addEventListener('fullscreenchange', function () { full.hidden = !!document.fullscreenElement; });
+  if (/[?&]voll/.test(location.search) || matchMedia('(display-mode: fullscreen)').matches) full.hidden = true;
+  addEventListener('keydown', function (e) { if (e.key === 'f' || e.key === 'F11') { e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else full.onclick(); } });
+})();
+</script>
+</body>
+</html>

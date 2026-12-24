@@ -151,7 +151,16 @@ function createWindow() {
   win.on('closed', () => { win = null; });
 
   // Externe Links (Telefon, E-Mail, Webseiten) im System öffnen
-  win.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
+  // Beamer-Fenster (Schulplan Max): eigenes Fenster, wenn möglich im Vollbild auf dem zweiten Bildschirm
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^app:\/\/schulplan\/www\/beamer\.html/.test(url)) {
+      const { screen } = require('electron');
+      const here = screen.getDisplayMatching(win.getBounds()), other = screen.getAllDisplays().find((d) => d.id !== here.id);
+      return { action: 'allow', overrideBrowserWindowOptions: { ...(other ? { x: other.bounds.x, y: other.bounds.y, width: other.bounds.width, height: other.bounds.height, fullscreen: true } : { width: 1100, height: 620 }), autoHideMenuBar: true, backgroundColor: '#12161b', title: 'Beamer', webPreferences: { preload: undefined, contextIsolation: true, sandbox: true } } };
+    }
+    shell.openExternal(url); return { action: 'deny' };
+  });
+  win.on('closed', () => { BrowserWindow.getAllWindows().forEach((w) => { if (w !== widget && !w.isDestroyed()) w.close(); }); });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('app://')) { e.preventDefault(); shell.openExternal(url); } });
 }
 
