@@ -46,6 +46,11 @@ const MxHue = {
 };
 
 const Max = {
+  onBoot: [], // läuft einmal nach dem ersten Zeichnen
+  onDraw: [], // läuft nach jedem Zeichnen mit dem gezeichneten Bereich
+  rev: 0, // zählt jede Änderung an den Daten
+  // Teures Ergebnis merken, bis sich Daten oder Tag ändern
+  memo(fn) { let k = null, v; return () => { const n = Max.rev + '|' + today() + '|' + S.created; if (n !== k) { v = fn(); k = n; } return v; }; },
   on() { return edMax(); },
   // Alle Daten von Schulplan Max liegen unter S.max
   st() { if (!S.max || typeof S.max !== 'object') S.max = {}; return S.max; },
@@ -99,6 +104,7 @@ const Max = {
 };
 
 if (Max.on()) {
+  { const w = Store.save, r = Store.replace; Store.save = Object.assign(() => { Max.rev++; w(); }, { flush: () => { Max.rev++; w.flush(); } }); Store.replace = function (...a) { Max.rev++; return r.apply(Store, a); }; }
   // Farbwahl in den Einstellungen zeigt die Akzentfarben von Max
   THEMES.length = 0; MX_BOARDS.forEach((b) => THEMES.push({ ...b, b: b.a }));
   // Überall gilt: Farbe gehört zur Klasse

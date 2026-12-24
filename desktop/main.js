@@ -439,6 +439,7 @@ const sync = {
   getIncoming: () => { const t = pendingIncoming; pendingIncoming = ''; return t; },
   syncInfo: () => { const c = conf(); return c.syncFile ? JSON.stringify({ uri: c.syncFile, name: path.basename(c.syncFile) }) : ''; },
   // Schulplan Kids: Datei für das automatische Verteilen (z. B. im OneDrive-, Google-Drive- oder Dropbox-Ordner)
+  mxInfo: () => { const c = conf(); return c.mxFile ? JSON.stringify({ uri: c.mxFile, name: path.basename(c.mxFile) }) : ''; },
   kfInfo: () => { const c = conf(); return c.kfFile ? JSON.stringify({ uri: c.kfFile, name: path.basename(c.kfFile) }) : ''; },
   installDownloaded: () => false,
 };
@@ -518,6 +519,20 @@ const async_ = {
     call('onSyncPicked', true, path.basename(file));
   },
   syncClear() { setConf({ syncFile: null }); },
+  // Schulplan Max: Abgleich zwischen eigenen Geräten über eine verschlüsselte Datei in der eigenen Cloud
+  async mxPick(create, suggestedName) {
+    const r = create
+      ? await dialog.showSaveDialog(win, { title: 'Abgleich-Datei anlegen (im Ordner deiner Cloud, z. B. OneDrive oder Google Drive)', defaultPath: path.join(app.getPath('documents'), suggestedName || 'Schulplan-Max-Abgleich.json'), filters: [{ name: 'Schulplan Max', extensions: ['json'] }] })
+      : await dialog.showOpenDialog(win, { title: 'Abgleich-Datei auswählen', properties: ['openFile'], filters: [{ name: 'Schulplan Max', extensions: ['json'] }] });
+    const file = create ? r.filePath : (r.filePaths || [])[0];
+    if (r.canceled || !file) { call('onMxPicked', false, ''); return; }
+    if (create && !fs.existsSync(file)) fs.writeFileSync(file, '');
+    setConf({ mxFile: file });
+    call('onMxPicked', true, path.basename(file));
+  },
+  mxClear() { setConf({ mxFile: null }); },
+  mxRead(reqId) { const f = conf().mxFile; fs.readFile(f || '', 'utf8', (err, txt) => call('onMxData', reqId, !err && !!f, err ? String(err.message) : txt)); },
+  mxWrite(reqId, content) { const f = conf().mxFile; if (!f) { call('onMxWritten', reqId, false); return; } fs.writeFile(f, content, 'utf8', (err) => call('onMxWritten', reqId, !err)); },
   async kfPick(create, suggestedName) {
     const r = create
       ? await dialog.showSaveDialog(win, { title: 'Datei für Schulplan Kids anlegen (im Ordner deiner Cloud, z. B. OneDrive oder Google Drive)', defaultPath: path.join(app.getPath('documents'), suggestedName || 'Schulplan-Kids-Updates.json'), filters: [{ name: 'Schulplan Kids', extensions: ['json'] }] })

@@ -122,6 +122,7 @@ const MxShell = {
     else if (restore && App._scroll[path] != null) el.scrollTop = App._scroll[path];
     else el.scrollTop = prev;
     if (v.mount) { try { v.mount(el); } catch (e) { console.error(e); } }
+    Max.onDraw.forEach((f) => f(el));
   },
 };
 
@@ -129,6 +130,7 @@ if (Max.on()) {
   // ---------------------------------------------------------------- Zeichnen: Hauptbereich und Detailbereich
   App.views = { main: null, pane: null };
   App.render = function (scrollTop = true, restore = false) {
+    if (!Max.booted) { Max.booted = true; Max.onBoot.forEach((f) => setTimeout(() => { try { f(); } catch (e) { console.error(e); } }, 0)); }
     const path = this.path;
     try { history.replaceState(null, '', '#' + path); } catch (e) { /* egal */ }
     const lay = MxShell.layout();

@@ -81,6 +81,7 @@ public class MainActivity extends Activity {
     private static final int REQ_PERM_MEDIA = 14;
     private static final int REQ_SYNC_PICK = 15;
     private static final int REQ_KF_PICK = 16;
+    private static final int REQ_MX_PICK = 17;
     /** Ist die App gerade sichtbar? (Schulplan Kids schaut dann selbst nach – keine Hintergrund-Benachrichtigung) */
     static volatile boolean visible;
 
@@ -325,6 +326,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Vollbild ohne Systemleisten; Wischen vom Rand zeigt sie kurz wieder. */
+    @SuppressWarnings("deprecation")
+    private void setFullscreen(boolean on) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            if (on) {
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                c.hide(WindowInsets.Type.systemBars());
+            } else {
+                c.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            int full = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION;
+            int flags = decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(on ? flags | full : flags & ~full);
+        }
+    }
+
     // ---------------------------------------------------------------- Ergebnisse
 
     @Override
@@ -333,6 +354,16 @@ public class MainActivity extends Activity {
         if (requestCode == REQ_FILE_CHOOSER) {
             if (fileCallback != null) {
                 Uri[] result = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                // Mehrere ausgewählte Dateien stehen in den ClipData
+                ClipData clip = resultCode == RESULT_OK && data != null ? data.getClipData() : null;
+                if (clip != null && clip.getItemCount() > 1) {
+                    java.util.List<Uri> many = new java.util.ArrayList<>();
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        Uri u = clip.getItemAt(i).getUri();
+                        if (u != null) many.add(u);
+                    }
+                    result = many.toArray(new Uri[0]);
+                }
                 fileCallback.onReceiveValue(result);
                 fileCallback = null;
             }
@@ -351,6 +382,21 @@ public class MainActivity extends Activity {
                 ok = true;
             }
             js("window.App && App.onSyncPicked && App.onSyncPicked(" + ok + "," + JSONObject.quote(name) + ")");
+        } else if (requestCode == REQ_MX_PICK) {
+            boolean ok = false;
+            String name = "";
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                Uri u = data.getData();
+                try {
+                    getContentResolver().takePersistableUriPermission(u,
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+                name = displayName(u);
+                mxPrefs().edit().putString("uri", u.toString()).putString("name", name).apply();
+                ok = true;
+            }
+            js("window.App && App.onMxPicked && App.onMxPicked(" + ok + "," + JSONObject.quote(name) + ")");
         } else if (requestCode == REQ_KF_PICK) {
             boolean ok = false;
             String name = "";
@@ -575,6 +621,11 @@ public class MainActivity extends Activity {
         return getSharedPreferences("sync", MODE_PRIVATE);
     }
 
+    /** Schulplan Max: Datei für den Abgleich zwischen eigenen Geräten. */
+    private SharedPreferences mxPrefs() {
+        return getSharedPreferences("max-sync", MODE_PRIVATE);
+    }
+
     /** Lehrer-App: Cloud-Datei für Schulplan Kids (getrennt von der Team-Datei). */
     private SharedPreferences kfPrefs() {
         return getSharedPreferences("kidsfeed-teacher", MODE_PRIVATE);
@@ -720,6 +771,34 @@ public class MainActivity extends Activity {
                     startActivity(Intent.createChooser(i, "Teilen").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "Teilen nicht möglich", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        /** Datei (Foto, PDF …) mit einer anderen App öffnen oder teilen */
+        @JavascriptInterface
+        public void openFile(String filename, String mime, String b64, boolean share) {
+            runOnUiThread(() -> {
+                try {
+                    String safe = filename.replaceAll("[^A-Za-z0-9._ -]", "_");
+                    File f = new File(ShareProvider.shareDir(MainActivity.this), safe);
+                    try (FileOutputStream out = new FileOutputStream(f)) {
+                        out.write(Base64.decode(b64, Base64.DEFAULT));
+                    }
+                    Uri uri = ShareProvider.uriFor(safe);
+                    String type = mime == null || mime.isEmpty() ? "application/octet-stream" : mime;
+                    Intent i = new Intent(share ? Intent.ACTION_SEND : Intent.ACTION_VIEW);
+                    if (share) {
+                        i.setType(type);
+                        i.putExtra(Intent.EXTRA_STREAM, uri);
+                        i.setClipData(ClipData.newRawUri(safe, uri));
+                    } else {
+                        i.setDataAndType(uri, type);
+                    }
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(i, share ? "Teilen" : "Öffnen mit").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION));
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "Dafür gibt es auf diesem Gerät keine passende App", Toast.LENGTH_LONG).show();
                 }
             });
         }
@@ -898,6 +977,92 @@ public class MainActivity extends Activity {
                 }
                 js("window.App && App.onSyncWritten && App.onSyncWritten(" + JSONObject.quote(reqId) + "," + ok + ")");
             }).start();
+        }
+
+        // ------------------------------------------------------------ Schulplan Max: Abgleich zwischen eigenen Geräten
+
+        @JavascriptInterface
+        public void mxPick(boolean create, String suggestedName) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(create ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType(create ? "application/json" : "*/*");
+                    if (create) i.putExtra(Intent.EXTRA_TITLE, suggestedName);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(i, REQ_MX_PICK);
+                } catch (Exception e) {
+                    js("window.App && App.onMxPicked && App.onMxPicked(false, '')");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String mxInfo() {
+            String u = mxPrefs().getString("uri", "");
+            if (u.isEmpty()) return "";
+            try {
+                JSONObject o = new JSONObject();
+                o.put("uri", u);
+                o.put("name", mxPrefs().getString("name", "Schulplan-Max-Abgleich.json"));
+                return o.toString();
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void mxClear() {
+            String u = mxPrefs().getString("uri", "");
+            if (!u.isEmpty()) {
+                try {
+                    getContentResolver().releasePersistableUriPermission(Uri.parse(u),
+                            Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+            }
+            mxPrefs().edit().clear().apply();
+        }
+
+        @JavascriptInterface
+        public void mxWrite(String reqId, String content) {
+            String u = mxPrefs().getString("uri", "");
+            new Thread(() -> {
+                boolean ok = false;
+                try {
+                    if (!u.isEmpty()) {
+                        writeUri(Uri.parse(u), content);
+                        ok = true;
+                    }
+                } catch (Exception ignored) {
+                }
+                js("window.App && App.onMxWritten && App.onMxWritten(" + JSONObject.quote(reqId) + "," + ok + ")");
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void mxRead(String reqId) {
+            String u = mxPrefs().getString("uri", "");
+            new Thread(() -> {
+                boolean ok = false;
+                String content = "";
+                try {
+                    if (!u.isEmpty()) {
+                        content = readUri(Uri.parse(u));
+                        ok = true;
+                    }
+                } catch (Exception e) {
+                    content = String.valueOf(e.getMessage());
+                }
+                js("window.App && App.onMxData && App.onMxData(" + JSONObject.quote(reqId) + "," + ok + "," + JSONObject.quote(content) + ")");
+            }).start();
+        }
+
+        /** Vollbild ohne Systemleisten (Stunden-Cockpit, Beamer, Tafel) */
+        @JavascriptInterface
+        public void immersive(boolean on) {
+            runOnUiThread(() -> setFullscreen(on));
         }
 
         // ------------------------------------------------------------ Schulplan Kids: automatisch verteilen (Lehrer-App)

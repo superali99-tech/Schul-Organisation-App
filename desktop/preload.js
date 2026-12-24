@@ -2,8 +2,8 @@
 'use strict';
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
-const syncFns = ['loadData', 'saveData', 'listBackups', 'readBackup', 'isSystemDark', 'notificationsAllowed', 'appVersion', 'versionCode', 'getLaunchRoute', 'getIncoming', 'syncInfo', 'installDownloaded', 'widgetEnabled', 'clearBackups', 'kfInfo'];
-const asyncFns = ['saveFile', 'shareFile', 'shareText', 'shareApk', 'print', 'printPage', 'syncReminders', 'requestNotificationPermission', 'setBarColors', 'setPageBackground', 'vibrate', 'keepScreenOn', 'setSecure', 'toast', 'exitApp', 'appReady', 'updateWidgets', 'setUpdateUrls', 'checkUpdate', 'startUpdate', 'syncPick', 'syncClear', 'syncRead', 'syncWrite', 'kfPick', 'kfClear', 'kfWrite', 'kfHttp', 'toggleWidget', 'widgetClose', 'widgetPin', 'openRoute', 'notifyNow'];
+const syncFns = ['loadData', 'saveData', 'listBackups', 'readBackup', 'isSystemDark', 'notificationsAllowed', 'appVersion', 'versionCode', 'getLaunchRoute', 'getIncoming', 'syncInfo', 'installDownloaded', 'widgetEnabled', 'clearBackups', 'kfInfo', 'mxInfo'];
+const asyncFns = ['saveFile', 'shareFile', 'shareText', 'shareApk', 'print', 'printPage', 'syncReminders', 'requestNotificationPermission', 'setBarColors', 'setPageBackground', 'vibrate', 'keepScreenOn', 'setSecure', 'toast', 'exitApp', 'appReady', 'updateWidgets', 'setUpdateUrls', 'checkUpdate', 'startUpdate', 'syncPick', 'syncClear', 'syncRead', 'syncWrite', 'kfPick', 'kfClear', 'kfWrite', 'kfHttp', 'mxPick', 'mxClear', 'mxRead', 'mxWrite', 'toggleWidget', 'widgetClose', 'widgetPin', 'openRoute', 'notifyNow'];
 
 const api = { isDesktop: true };
 syncFns.forEach((n) => { api[n] = (...args) => ipcRenderer.sendSync('sync', n, args); });

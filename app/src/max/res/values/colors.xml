@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Eigene Farben für Schulplan Max: Tinte auf hellem Grau, ein Gelb -->
+    <color name="ic_bg">#14181D</color>
+    <color name="window_bg">#EEF0F3</color>
+    <color name="w_text">#FF12161B</color>
+    <color name="w_sub">#FF56657A</color>
+    <color name="w_accent">#FF12161B</color>
+    <color name="w_soft">#FFE4E8EC</color>
+    <color name="w_next">#FF12161B</color>
+</resources>

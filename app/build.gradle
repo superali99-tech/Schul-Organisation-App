@@ -48,6 +48,12 @@ android {
             dimension 'edition'
             applicationIdSuffix '.pro'
         }
+        // Schulplan Max: eigene App mit eigenem Aussehen und den Max-Funktionen (Dateien in app/src/max liegen über den gemeinsamen)
+        // („max“ allein ist in Groovy schon eine Funktion, deshalb create)
+        create('max') {
+            dimension 'edition'
+            applicationIdSuffix '.max'
+        }
     }
 
     signingConfigs {
