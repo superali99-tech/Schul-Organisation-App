@@ -37,7 +37,7 @@ const MxCam = {
     return MxCam.on;
   },
   // Ohne Kamera: Bilder auswählen
-  async files(o) { const l = await MxCam.pick('image/*', !!o.multi); for (const f of l) await o.shot(f, null); if (o.close) o.close(l.length); return null; },
+  async files(o) { const l = await MxCam.pick(o.accept || 'image/*', !!o.multi); for (const f of l) await o.shot(f, null); if (o.close) o.close(l.length); return null; },
   pick(accept, many) {
     return new Promise((res) => {
       const i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = !!many; i.style.display = 'none';
