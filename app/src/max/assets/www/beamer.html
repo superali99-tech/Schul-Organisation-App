@@ -10,13 +10,16 @@
 <div id="scr"><div class="bm bm-wait"><p>Der Beamer wartet auf Schulplan Max.</p></div></div>
 <button id="full" type="button">Vollbild</button>
 <script src="js/max/beamer-screen.js"></script>
+<script src="js/max/board-paint.js"></script>
 <script>
 (function () {
-  var scr = document.getElementById('scr'), full = document.getElementById('full'), tm = null, last = '';
+  var scr = document.getElementById('scr'), full = document.getElementById('full'), tm = null, last = '', T = null, im = {};
   function show(m) {
+    if (m && m.t === 'strich') { if (T) WB.screen(scr, T, m.l); return; }
     if (!m || m.t !== 'bild') return;
     tm = m.timer;
     if (m.html !== last) { last = m.html; scr.innerHTML = m.html; BmScreen.fit(scr); }
+    if (m.tafel) { if (m.tafel.im) im = m.tafel.im; m.tafel.im = im; T = m.tafel; WB.screen(scr, T); } else T = null;
     BmScreen.tick(scr, tm);
   }
   var ch = null;
@@ -24,8 +27,8 @@
   window.addEventListener('message', function (e) { if (e.origin === location.origin) show(e.data); });
   window.addEventListener('pagehide', function () { if (ch) ch.postMessage({ t: 'weg' }); });
   setInterval(function () { BmScreen.tick(scr, tm); }, 250);
-  addEventListener('resize', function () { BmScreen.fit(scr); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { BmScreen.fit(scr); });
+  addEventListener('resize', function () { BmScreen.fit(scr); if (T) WB.screen(scr, T); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { BmScreen.fit(scr); if (T) WB.screen(scr, T); });
   full.onclick = function () { document.documentElement.requestFullscreen().catch(function () {}); };
   document.addEventListener('fullscreenchange', function () { full.hidden = !!document.fullscreenElement; });
   if (/[?&]voll/.test(location.search) || matchMedia('(display-mode: fullscreen)').matches) full.hidden = true;

@@ -18,7 +18,7 @@ const MxToc = {
         { l: 'Klassenbuch und Planung', i: 'notebook-pen', nav: '/planning', k: 'reihen thema stoff' },
         { l: 'Jahresplaner', i: 'calendar-range', nav: '/mx/jahr', k: 'stoffverteilung ferien themen verteilen' },
         { l: 'Hausaufgaben', i: 'book-open', nav: '/homework', k: 'ha', ...c(S.homework.filter((h) => !h.done).length) },
-        { l: 'Digitale Tafel', i: 'presentation', nav: '/mx/tafel', k: 'whiteboard schreiben zeichnen kreide' },
+        { l: 'Digitale Tafel', i: 'pen-tool', nav: '/mx/tafel', k: 'whiteboard schreiben zeichnen kreide' },
         { l: 'Beamer-Ansicht', i: 'projector', act: 'mx-beamer', show: typeof MxBeamer !== 'undefined', k: 'klasse zeigen vollbild präsentation' },
         { l: 'Dateien zu den Stunden', i: 'paperclip', nav: '/mx/ablage', k: 'ablage fotos arbeitsblatt anhang' },
         { l: 'Lernkarten und Quiz', i: 'layers', nav: '/mx/karten', k: 'vokabeln abzeichen kinder üben' },

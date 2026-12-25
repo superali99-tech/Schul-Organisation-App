@@ -11,7 +11,7 @@ const BM_MODES = [
 const BM_TEXTS = ['Lest den Text und unterstreicht das Wichtigste.', 'Löst die Aufgaben auf dem Arbeitsblatt.', 'Vergleicht eure Ergebnisse zu zweit.', 'Schreibt den Hefteintrag ab.', 'Räumt auf und stellt die Stühle hoch.'];
 
 const MxBeamer = {
-  ch: null, win: null, open: false, iv: null, board: '',
+  ch: null, win: null, open: false, iv: null, board: '', tafel: null, _im: '',
   st() { return Max.part('beamer', { cid: '', text: '', mode: '', timer: true, hw: false, pick: '', groups: null, mine: [] }); },
   c() { const s = MxBeamer.st(); return cls(s.cid) || cls(MxCmd.ctx().cid) || activeClasses()[0] || null; },
   timer() { return { t: Timer.total, l: Timer.left, e: Timer.endAt, r: Timer.running, d: Timer.done }; },
@@ -20,6 +20,8 @@ const MxBeamer = {
   html() {
     const s = MxBeamer.st(), c = MxBeamer.c(), col = c ? classColor(c) : MX_INK, { cur } = nowNext(), L = cur && c && cur.l.classId === c.id ? cur.l : null, h = s.hw ? MxBeamer.hw(c) : null, m = BM_MODES.find((x) => x.v === s.mode);
     const lines = (s.text || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    // Digitale Tafel: füllt das ganze Bild, nur ein laufender Timer bleibt in der Ecke
+    if (MxBeamer.tafel) return `<div class="bm bm-wb" style="background:${(WB_LOOK[MxBeamer.tafel.look] || WB_LOOK.gruen).bg}"><canvas class="wb-a"></canvas><canvas class="wb-z"></canvas>${s.timer && Timer.running ? '<div class="bm-timer"><b>00:00</b><i></i></div>' : ''}</div>`;
     let main;
     if (MxBeamer.board) main = `<img class="bm-board" src="${MxBeamer.board}" alt="">`;
     else if (s.groups && s.groups.length) main = `<div class="bm-groups" data-cols="${[1, 2, 3, 4, 5].filter((n) => n <= s.groups.length).join(',')}"><div data-fit="5.2">${s.groups.map((g, i) => `<section><b>${i + 1}</b><p>${g.map((x) => `<span>${esc(x)}</span>`).join('')}</p></section>`).join('')}</div></div>`;
@@ -33,26 +35,30 @@ const MxBeamer = {
       <div class="bm-b${side ? '' : ' solo'}">${main}${side ? `<div class="bm-side">${side}</div>` : ''}</div>
       ${h ? `<div class="bm-f"><b>Hausaufgabe</b><span>${esc(h.title)}</span><em>bis ${esc(dow(h.due) >= 0 ? WD[dow(h.due)] : '')}, ${fmtDS(h.due)}</em></div>` : ''}</div>`;
   },
-  msg() { return { t: 'bild', html: MxBeamer.html(), timer: MxBeamer.timer() }; },
+  // Bilder der Tafel nur mitschicken, wenn neue dazugekommen sind
+  msg(all) { const m = { t: 'bild', html: MxBeamer.html(), timer: MxBeamer.timer() }, T = MxBeamer.tafel; if (T) { const k = Object.keys(T.im || {}).join(); m.tafel = { ...T }; if (!all && k === MxBeamer._im) delete m.tafel.im; MxBeamer._im = k; } return m; },
+  // Striche, die gerade entstehen
+  strokes(l) { if (!MxBeamer.tafel) return; const m = { t: 'strich', l }; if (MxBeamer.open || (MxBeamer.win && !MxBeamer.win.closed)) { if (MxBeamer.ch) MxBeamer.ch.postMessage(m); else if (MxBeamer.win) MxBeamer.win.postMessage(m, location.origin); } const f = document.querySelector('#bm-full .bm-scr'); if (f) WB.screen(f, MxBeamer.tafel, l); },
   // Änderung zeigen: im zweiten Fenster, im Vollbild und in der Vorschau
   push(x) {
     const s = MxBeamer.st();
+    if (x && (x.text || x.groups || x.pick)) MxBeamer.tafel = null;
     if (x) { if (x.pick !== undefined && !Object.keys(x).some((k) => k !== 'pick')) s.pick = x.pick; else Object.assign(s, x); save(); }
     MxBeamer.send(); MxBeamer.draw();
   },
-  send() {
+  send(all) {
     if (!MxBeamer.open && !(MxBeamer.win && !MxBeamer.win.closed)) return;
-    const m = MxBeamer.msg();
+    const m = MxBeamer.msg(all);
     if (MxBeamer.ch) MxBeamer.ch.postMessage(m); else if (MxBeamer.win && !MxBeamer.win.closed) MxBeamer.win.postMessage(m, location.origin);
   },
   boot() {
     if (MxBeamer.ch || !window.BroadcastChannel) return;
     MxBeamer.ch = new BroadcastChannel('schulplan-max-beamer');
-    MxBeamer.ch.onmessage = (e) => { const t = e.data && e.data.t; if (t === 'da') { MxBeamer.open = true; MxBeamer.send(); MxBeamer.state(); } else if (t === 'weg') { MxBeamer.open = false; MxBeamer.state(); } };
+    MxBeamer.ch.onmessage = (e) => { const t = e.data && e.data.t; if (t === 'da') { MxBeamer.open = true; MxBeamer.send(true); MxBeamer.state(); } else if (t === 'weg') { MxBeamer.open = false; MxBeamer.state(); } };
   },
   draw() {
     const h = MxBeamer.html();
-    ['#bm-prev', '#bm-full .bm-scr'].forEach((q) => { const el = document.querySelector(q); if (el) { el.innerHTML = h; BmScreen.fit(el); BmScreen.tick(el, MxBeamer.timer()); } });
+    ['#bm-prev', '#bm-full .bm-scr'].forEach((q) => { const el = document.querySelector(q); if (el) { if (!MxBeamer.tafel || el._h !== h) el.innerHTML = h; el._h = h; if (MxBeamer.tafel) WB.screen(el, MxBeamer.tafel); BmScreen.fit(el); BmScreen.tick(el, MxBeamer.timer()); } });
   },
   tick() { const t = MxBeamer.timer(); ['#bm-prev', '#bm-full .bm-scr'].forEach((q) => BmScreen.tick(document.querySelector(q), t)); const g = $('#bm-go'); if (g && g.dataset.r !== String(Timer.running)) { g.dataset.r = Timer.running; g.innerHTML = icon(Timer.running ? 'pause' : 'play') + (Timer.running ? 'Pause' : 'Start'); } },
   loop(on) { clearInterval(MxBeamer.iv); if (on) MxBeamer.iv = setInterval(MxBeamer.tick, 250); },
@@ -65,7 +71,7 @@ const MxBeamer = {
     try { if (window.screen.isExtended && window.getScreenDetails) { const d = await window.getScreenDetails(), x = d.screens.find((q) => !q.isPrimary) || d.screens.find((q) => q !== d.currentScreen); if (x) pos = `left=${x.availLeft},top=${x.availTop},width=${x.availWidth},height=${x.availHeight}`; } } catch (e) { /* nicht erlaubt: normales Fenster */ }
     MxBeamer.win = window.open('beamer.html', 'schulplan-beamer', 'popup,' + pos);
     if (!MxBeamer.win && !window.SCHULPLAN_DESKTOP) { MxBeamer.full(); return; }
-    setTimeout(() => { MxBeamer.open = true; MxBeamer.send(); MxBeamer.state(); }, 700);
+    setTimeout(() => { MxBeamer.open = true; MxBeamer.send(true); MxBeamer.state(); }, 700);
   },
   // Auf diesem Gerät zeigen (gespiegeltes Tablet, Handy am Beamer)
   full() {
@@ -100,7 +106,7 @@ const MxBeamer = {
             <div class="chips bm-tx">${texts.map((t) => chip('bm-tpl', t, t.split('\n')[0].length > 44 ? t.split('\n')[0].slice(0, 42) + ' …' : t.split('\n')[0], s.text === t)).join('')}</div></div>
           <div class="card"><div class="card-h"><h3>Timer</h3><button class="link" data-act="bm-tog" data-v="timer">${s.timer ? 'Ausblenden' : 'Einblenden'}</button></div><div class="row bm-tr"><button class="btn btn-sm btn-primary" id="bm-go" data-act="ck-timer">${icon('play')}Start</button>${[1, 3, 5, 10, 15, 20].map((m) => `<button class="chip" data-act="ck-min" data-m="${m}">${m}</button>`).join('')}</div></div>
           <div class="card"><div class="card-h"><h3>Arbeitsform</h3></div><div class="chips">${BM_MODES.map((m) => chip('bm-mode', m.v, m.l, s.mode === m.v, m.i)).join('')}</div></div>
-          <div class="card"><div class="card-h"><h3>Einblenden</h3></div><div class="chips">${chip('bm-draw', '', s.pick ? `${s.pick} ist dran` : 'Wer ist dran?', !!s.pick, 'shuffle')}${[2, 3, 4, 5].map((n) => chip('bm-gr', n, `${n}er-Gruppen`, !!s.groups && s.gn === n, 'users')).join('')}${chip('bm-tog', 'hw', 'Hausaufgabe', s.hw, 'book-open')}</div></div>
+          <div class="card"><div class="card-h"><h3>Einblenden</h3></div><div class="chips">${chip('bm-draw', '', s.pick ? `${s.pick} ist dran` : 'Wer ist dran?', !!s.pick, 'shuffle')}${[2, 3, 4, 5].map((n) => chip('bm-gr', n, `${n}er-Gruppen`, !!s.groups && s.gn === n, 'users')).join('')}${chip('bm-tog', 'hw', 'Hausaufgabe', s.hw, 'book-open')}${typeof MxBoard !== 'undefined' ? (MxBeamer.tafel ? chip('wb-off', '', 'Tafel wegnehmen', true, 'pen-tool') : chip('wb-go', '', 'Digitale Tafel', false, 'pen-tool')) : ''}</div></div>
         </div></div>`,
       mount: () => { MxBeamer.draw(); MxBeamer.state(); MxBeamer.tick(); MxBeamer.loop(true); if (document.fonts) document.fonts.ready.then(() => MxBeamer.draw()); if (!MxBeamer.ro && window.ResizeObserver) MxBeamer.ro = new ResizeObserver(() => { const e = $('#bm-prev'); if (e) BmScreen.fit(e); }); if (MxBeamer.ro) { MxBeamer.ro.disconnect(); MxBeamer.ro.observe($('#bm-prev')); } },
       unmount: () => { if (!$('#bm-full')) MxBeamer.loop(false); },
@@ -123,7 +129,7 @@ if (Max.on()) {
   A['bm-gr'] = (el) => { const s = MxBeamer.st(), n = +el.dataset.v; if (s.groups && s.gn === n) MxBeamer.push({ groups: null, gn: 0 }); else { s.gn = n; MxBeamer.groups(n); } App.render(false); };
   A['bm-draw'] = (el) => { const s = MxBeamer.st(); if (s.pick && el.classList.contains('on')) { MxBeamer.push({ pick: '' }); App.render(false); return; } const c = MxBeamer.c(), k = c && MxCmd.draw1(c.id); if (!k) { UI.toast('Heute ist niemand da'); return; } MxBeamer.push({ pick: k.firstName || sName(k) }); if ($('#bm-prev') && !$('#bm-full')) App.render(false); };
   A['bm-timer'] = () => { A['ck-timer'](); };
-  A['bm-clear'] = () => { const s = MxBeamer.st(), old = deepCopy(s); MxBeamer.board = ''; MxBeamer.push({ text: '', mode: '', pick: '', groups: null, gn: 0, hw: false }); App.render(false); UI.toast('Beamer geleert', { undo: () => { MxBeamer.push(old); App.render(false); } }); };
+  A['bm-clear'] = () => { const s = MxBeamer.st(), old = deepCopy(s); MxBeamer.board = ''; MxBeamer.tafel = null; if (typeof MxBoard !== 'undefined') MxBoard.on = false; MxBeamer.push({ text: '', mode: '', pick: '', groups: null, gn: 0, hw: false }); App.render(false); UI.toast('Beamer geleert', { undo: () => { MxBeamer.push(old); App.render(false); } }); };
   const back = App.handleBack; App.handleBack = function () { if (MxBeamer.shut()) return true; return back.apply(this, arguments); };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#bm-full')) { e.stopPropagation(); MxBeamer.shut(); } }, true);
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#bm-full') && !Native.has) MxBeamer.shut(); });

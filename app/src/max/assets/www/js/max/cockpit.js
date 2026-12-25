@@ -150,6 +150,7 @@ const Cockpit = {
       html: `<div class="ck-top" style="${Max.floodCss(classColor(c))}">
           <button class="tb-btn" data-act="ck-exit" aria-label="Zurück">${icon('arrow-left')}</button>
           <div class="ck-t"><h1>${esc(c.name)}</h1><p>${esc(mxList([subName(l.subjectId), `${l.period + 1}. Stunde`]))}, <span id="ck-left"></span></p></div>
+          <button class="tb-btn" data-act="wb-go" data-id="${c.id}" aria-label="Tafel" title="Tafel">${icon('pen-tool')}</button>
           <button class="tb-btn" data-act="mx-beamer" data-id="${c.id}" aria-label="Beamer" title="Beamer">${icon('presentation')}</button>
           <button class="tb-btn" data-act="mx-full" aria-label="Vollbild" title="Vollbild">${icon('maximize')}</button>
           <i class="ck-bar"><i id="ck-bar"></i></i></div>
