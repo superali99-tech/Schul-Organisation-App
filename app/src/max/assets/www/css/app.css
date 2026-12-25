@@ -401,6 +401,7 @@ textarea.inline-input { resize: vertical; min-height: 70px; line-height: 1.45 }
 .grade-pad.p16 { grid-template-columns: repeat(4, 1fr) }
 .gin { width: 64px; text-align: center; border: 1.5px solid var(--line); background: var(--bg); border-radius: 14px; padding: 8px 4px; outline: none; font-weight: 650 }
 .gin:focus { border-color: var(--accent); background: var(--card) }
+.gin.invalid { border-color: var(--danger) !important; color: var(--danger) }
 .kbd-hint { font-size: .8rem; color: var(--muted) }
 .ob { text-align: center; padding: 10px 0 }
 .ob-logo { width: 84px; height: 84px; border-radius: 26px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; margin: 6px auto 16px; box-shadow: none }

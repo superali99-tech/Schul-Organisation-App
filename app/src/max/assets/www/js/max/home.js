@@ -190,14 +190,14 @@ const MxHome = {
     if (kx.length) b('mail', kx.length === 1 ? `Neues von ${esc(sName(stu(kx[0].sid)))}` : `${kx.length} neue Nachrichten von Kindern und Eltern`, '', kx.length === 1 ? `data-act="kx-open" data-id="${kx[0].id}"` : 'data-nav="/mail"', 'hot');
     if (Team.on()) openJobsForMe().slice(0, 1).forEach((j) => b('clipboard-check', `Auftrag: ${esc(j.title || '')}`, j.due ? 'bis ' + relDay(j.due) : '', `data-act="job-open" data-id="${j.id}"`));
     const lb = st.lastBackup;
-    if ((S.students.length || S.assessments.length) && (!lb || daysBetween(lb.slice(0, 10), d) > 30)) b('database', 'Zeit für eine Sicherung', lb ? `Die letzte ist ${daysBetween(lb.slice(0, 10), d)} Tage alt` : 'Du hast noch keine', 'data-nav="/settings/backup"');
+    if ((S.students.length || S.assessments.length) && (lb ? daysBetween(lb.slice(0, 10), d) > 30 : daysBetween(String(S.created || '2000-01-01').slice(0, 10), d) > 2)) b('database', 'Zeit für eine Sicherung', lb ? `Die letzte ist ${daysBetween(lb.slice(0, 10), d)} Tage alt` : 'Du hast noch keine', 'data-nav="/settings/backup"');
     return out.length ? `<div class="hints">${out.join('')}</div>` : '';
   },
   welcome() {
     if (S.classes.length || S.timetable.length) return '';
     const web = MxImport.found();
     return `<div class="card start"><div class="card-h"><h3>Los geht’s</h3></div><ol class="steps">
-      <li>${web ? `<b>Deine Daten aus ${esc(web.name)} holen</b><button class="btn btn-primary btn-sm" data-act="mx-import-web">${icon('download')}Jetzt übernehmen</button>` : `<b>Schon Schulplan benutzt? Sicherung laden</b><button class="btn btn-primary btn-sm" data-act="backup-import">${icon('upload')}Sicherung laden</button>`}</li>
+      <li>${web ? `<b>Deine Daten aus ${esc(web.name)} holen</b><button class="btn btn-primary btn-sm" data-act="mx-import-web">${icon('download')}Jetzt übernehmen</button>` : `<b>Schon Schulplan benutzt?</b><button class="btn btn-primary btn-sm" data-act="backup-import">${icon('upload')}Sicherung laden</button>`}</li>
       <li><b>Klassen und Fächer anlegen</b><button class="btn btn-sm" data-act="class-add">${icon('plus')}Klasse</button></li>
       <li><b>Stundenplan eintragen</b><button class="btn btn-sm" data-nav="/timetable" data-root>${icon('calendar-days')}Öffnen</button></li>
     </ol></div>`;

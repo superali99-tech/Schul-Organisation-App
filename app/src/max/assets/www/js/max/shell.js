@@ -233,7 +233,7 @@ if (Max.on()) {
   };
   // Farbige Schrift überall gut lesbar halten, auch in Fenstern
   Max.onDraw.push((el) => Max.toneAll(el));
-  const baseOpen = UI.open; UI.open = function (o) { const m = baseOpen.call(this, o); Max.toneAll(m.el); m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); }); return m; };
+  const baseOpen = UI.open; UI.open = function (o) { const m = baseOpen.call(this, o); Max.toneAll(m.el); if ($('#toasts').childElementCount) MxShell.toasts(); m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); }); const shut = m.close; m.close = (v) => { shut(v); if ($('#toasts').childElementCount) MxShell.toasts(); }; return m; };
   // Immer nur ein Hinweis. Ist ein Fenster offen, steht er oben, damit er keine Knöpfe verdeckt.
   const baseToast = UI.toast; UI.toast = function (...a) { $('#toasts').replaceChildren(); MxShell.toasts(); baseToast.apply(this, a); };
   // Nach jedem Speichern: Zähler in der Seitenleiste nachziehen

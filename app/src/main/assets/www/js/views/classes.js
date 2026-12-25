@@ -135,16 +135,17 @@ function editClass(c) {
     title: isNew ? 'Neue Klasse / neuer Kurs' : 'Klasse bearbeiten',
     fields: [
       { k: 'name', label: 'Name', req: true, ph: 'z. B. 7a, Q1 Mathe GK' },
-      { k: 'subjects', label: 'Meine Fächer in dieser Klasse', type: 'multi', opts: subjectOptions() },
-      { k: 'newSubject', label: 'Neues Fach anlegen (optional)', ph: 'z. B. Mathematik', hint: 'Wird angelegt und dieser Klasse zugeordnet' },
+      S.subjects.length ? { k: 'subjects', label: 'Meine Fächer in dieser Klasse', type: 'multi', opts: subjectOptions() } : null,
+      S.subjects.length ? { k: 'newSubject', label: 'Neues Fach anlegen (optional)', ph: 'z. B. Mathematik', hint: 'Wird angelegt und dieser Klasse zugeordnet' } : { k: 'newSubject', label: 'Fach', ph: 'z. B. Mathematik' },
       { k: 'room', label: 'Raum', half: true },
-      { k: 'gradeSystem', label: 'Notensystem', type: 'select', half: true, opts: [{ v: '', l: `Standard (${GRADE_SYSTEMS[S.settings.gradeSystem].label})` }, { v: 'noten', l: 'Noten 1–6' }, { v: 'punkte', l: 'Punkte 0–15' }] },
+      { k: 'gradeSystem', label: 'Notensystem', type: 'select', half: true, opts: [{ v: '', l: S.settings.gradeSystem === 'punkte' ? 'Standard (0–15)' : 'Standard (1–6)' }, { v: 'noten', l: 'Noten 1–6' }, { v: 'punkte', l: 'Punkte 0–15' }] },
       { k: 'color', label: 'Farbe', type: 'color', allowEmpty: true, colors: ['', ...COLORS] },
       { k: 'isOwn', label: 'Ich bin Klassenleitung', type: 'switch' },
       { k: 'notes', label: 'Notizen', type: 'textarea', rows: 2 },
     ],
     values: c ? { ...c } : { subjects: [], color: '' },
     onSave: (v) => {
+      v.subjects = v.subjects || [];
       if (v.newSubject) {
         const ex = S.subjects.find((s) => s.name.toLowerCase() === v.newSubject.toLowerCase());
         const s = ex || upsert('subjects', { name: v.newSubject, short: v.newSubject.slice(0, 3), color: COLORS[S.subjects.length % COLORS.length] });

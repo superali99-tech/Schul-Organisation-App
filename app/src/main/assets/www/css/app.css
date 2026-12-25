@@ -520,6 +520,7 @@ textarea.inline-input { resize: vertical; min-height: 70px; line-height: 1.45; }
 .grade-pad.p16 { grid-template-columns: repeat(4, 1fr); }
 .gin { width: 64px; text-align: center; border: 1.5px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 4px; outline: none; font-weight: 650; }
 .gin:focus { border-color: var(--accent); background: var(--card); }
+.gin.invalid { border-color: var(--danger) !important; color: var(--danger); }
 
 .kbd-hint { font-size: .8rem; color: var(--muted); }
 

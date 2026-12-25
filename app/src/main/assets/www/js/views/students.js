@@ -10,8 +10,8 @@ function classStudentsTab(c) {
   const gs = gsOf(c.id);
   if (!studs.length) {
     return UI.empty('user-plus', 'Noch keine Schüler:innen in dieser Klasse.', `<div class="btn-row" style="justify-content:center">
-      <button class="btn btn-primary" data-act="student-add" data-id="${c.id}">${icon('user-plus')}Einzeln</button>
-      <button class="btn btn-soft" data-act="student-bulk" data-id="${c.id}">${icon('list')}Als Liste</button>
+      <button class="btn btn-primary" data-act="student-bulk" data-id="${c.id}">${icon('list')}Als Liste</button>
+      <button class="btn btn-soft" data-act="student-add" data-id="${c.id}">${icon('user-plus')}Einzeln</button>
       <button class="btn btn-soft" data-act="student-csv" data-id="${c.id}">${icon('file-up')}CSV</button></div>`);
   }
   const sort = App.stuSort || 'last';
