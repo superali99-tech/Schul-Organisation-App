@@ -251,8 +251,8 @@ App.def('/assessment/:id', (p) => {
       <div class="card pad0"><div class="list">${studs.map((s) => {
         const g = (a.grades && a.grades[s.id]) || {};
         return `<div class="li" id="row-${s.id}">${UI.avatar(s, 'sm')}<div class="li-main" data-act="grade-cell" data-a="${a.id}" data-s="${s.id}"><div class="li-t">${esc(sName(s))}</div>${g.note ? `<div class="li-s">${esc(g.note)}</div>` : ''}</div>
-          ${a.maxPoints ? `<input class="gin" type="number" inputmode="decimal" step="0.5" min="0" max="${a.maxPoints}" placeholder="P." value="${g.p ?? ''}" data-change="as-points" data-a="${a.id}" data-s="${s.id}">` : ''}
-          <input class="gin" inputmode="${gs.id === 'punkte' ? 'numeric' : 'text'}" placeholder="Note" value="${esc(g.v != null ? gs.format(g.v) : '')}" data-change="as-grade" data-a="${a.id}" data-s="${s.id}" style="width:58px">
+          ${a.maxPoints ? `<input class="gin" type="number" inputmode="decimal" enterkeyhint="next" step="0.5" min="0" max="${a.maxPoints}" placeholder="P." value="${g.p ?? ''}" data-change="as-points" data-a="${a.id}" data-s="${s.id}">` : ''}
+          <input class="gin" inputmode="${gs.id === 'punkte' ? 'numeric' : 'text'}" enterkeyhint="next" placeholder="Note" value="${esc(g.v != null ? gs.format(g.v) : '')}" data-change="as-grade" data-a="${a.id}" data-s="${s.id}" style="width:58px">
         </div>`;
       }).join('')}</div></div>`;
   }
@@ -293,6 +293,14 @@ A['as-grade'] = (el) => {
   save();
   $('#as-stats').innerHTML = assessStatsHTML(a);
 };
+// „Weiter" auf der Tastatur springt zum nächsten Kind, nicht ins Nachbarfeld
+document.addEventListener('keydown', (e) => {
+  const el = e.target;
+  if (e.key !== 'Enter' || e.isComposing || !el || !el.matches || !el.matches('input[data-change="as-points"], input[data-change="as-grade"]')) return;
+  e.preventDefault();
+  const l = $$(`#view input[data-change="${el.dataset.change}"]`), n = l[l.indexOf(el) + (e.shiftKey ? -1 : 1)];
+  if (n) { n.focus(); n.select(); } else el.blur();
+});
 A['assess-key'] = (el) => {
   const a = byId('assessments', el.dataset.id);
   const gs = gsOf(a.classId);

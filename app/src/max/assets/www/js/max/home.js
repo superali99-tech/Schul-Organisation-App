@@ -254,6 +254,10 @@ if (Max.on()) {
   const repack = debounce(() => { const g = document.getElementById('mx-grid'); if (g && !MxHome.drag) MxHome.pack(g); }, 60);
   window.addEventListener('resize', repack);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(repack);
+  // Wer die Startseite verlässt, ist mit dem Ändern fertig. Die Zurück-Taste beendet nur das Ändern, nicht die App
+  Max.onDraw.push(() => { if (MxHome.edit && App.path !== '/today') MxHome.edit = false; });
+  const back = App.handleBack;
+  App.handleBack = function () { if (MxHome.edit && App.path === '/today' && !UI.stack.length && !Lock.active) { MxHome.edit = false; App.refresh(); return true; } return back.apply(App, arguments); };
   App.def('/mx/start', () => { MxHome.edit = true; App.stack = ['/today']; setTimeout(() => App.render(), 0); return null; });
 }
 
@@ -299,7 +303,7 @@ MxHome.bind = (grid) => {
   let hold = 0, start = null;
   const pick = (el, e) => {
     const r = el.getBoundingClientRect();
-    MxHome.drag = { el, ox: e.clientX - r.left, oy: e.clientY - r.top, id: el.dataset.tid, moved: false };
+    MxHome.drag = { el, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, id: el.dataset.tid, moved: false };
     el.classList.add('drag'); Native.call('vibrate', 15);
   };
   const place = (e) => {
@@ -320,8 +324,10 @@ MxHome.bind = (grid) => {
       const far = Math.abs(e.clientX - start.x) + Math.abs(e.clientY - start.y);
       if (start.mouse && far > 6) pick(start.el, start.e); else { if (far > 12) { clearTimeout(hold); start = null; } return; }
     }
-    const g = MxHome.drag; g.moved = true; e.preventDefault();
-    place(e);
+    const g = MxHome.drag; e.preventDefault();
+    // Ein ruhender Finger wackelt: Erst ab ein paar Pixeln wird gezogen, sonst bleibt es ein Antippen
+    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 7) return;
+    g.moved = true; place(e);
     const k = slot(g, e);
     if (k >= 0) { const o = tiles().filter((x) => x !== g.el); flip(() => grid.insertBefore(g.el, o[k] || (o.length ? o[o.length - 1].nextSibling : null))); place(e); }
     // Am Rand mitscrollen
@@ -331,8 +337,9 @@ MxHome.bind = (grid) => {
   const end = () => {
     clearTimeout(hold); start = null;
     const g = MxHome.drag; if (!g) return;
-    MxHome.drag = null; MxHome.skip = Date.now();
-    g.el.classList.remove('drag'); g.el.style.transform = ''; g.el.style.transition = '';
+    MxHome.drag = null; g.el.classList.remove('drag'); g.el.style.transform = ''; g.el.style.transition = '';
+    if (!g.moved) return;
+    MxHome.skip = Date.now();
     const ids = [...grid.querySelectorAll('.tile2[data-tid]')].map((x) => x.dataset.tid);
     const by = new Map(MxHome.st().tiles.map((x) => [x.id, x]));
     MxHome.save(ids.map((i) => by.get(i)).filter(Boolean));

@@ -762,6 +762,22 @@ document.addEventListener('keydown', (e) => {
 
 A['app-back'] = () => App.back();
 
+// Tastatur am Handy offen (das Bild wird niedriger, ein Textfeld ist aktiv): Leiste unten und runder Knopf machen Platz,
+// damit nichts das Feld verdeckt, in das man gerade schreibt
+const KeysUp = { full: {} };
+KeysUp.check = () => {
+  const e = document.activeElement, w = window.innerWidth, h = window.innerHeight;
+  const text = !!e && (e.isContentEditable || e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|file|color|image)$/.test(e.type)));
+  const full = KeysUp.full[w] = Math.max(KeysUp.full[w] || 0, h), on = text && w < 900 && h < full - 130;
+  if (!document.body || document.body.classList.contains('keys') === on) return;
+  document.body.classList.toggle('keys', on);
+  if (on) e.scrollIntoView({ block: 'nearest' });
+};
+window.addEventListener('resize', KeysUp.check);
+document.addEventListener('focusin', KeysUp.check);
+document.addEventListener('focusout', () => setTimeout(KeysUp.check, 80));
+KeysUp.check();
+
 // Für Aufrufe aus der nativen Hülle (Android/Windows): „window.App" muss existieren
 window.App = App;
 window.UI = UI;

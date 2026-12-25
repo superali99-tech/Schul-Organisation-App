@@ -2572,3 +2572,8 @@ button.kl-d { cursor: pointer; } button.kl-d:active { transform: scale(.98); }
 @keyframes kl-pop { from { transform: scale(.3); opacity: 0; } } @keyframes kl-no { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) { .kl-i, .kl-u, .kl-p button { transition: none; } .kl-m, .kl-p .no { animation: none; } }
 @media (min-width: 900px) { .modal.kl .sheet { height: min(88%, 780px); max-width: 720px; } .kl-p { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Tastatur am Handy offen (KeysUp in ui.js): Leiste und runder Knopf machen Platz, Eingabezeilen rutschen nach unten */
+@media (max-width: 899px) { .view { scroll-padding: 10px 0 calc(var(--nav-h) + var(--nav-gap) + 26px + env(safe-area-inset-bottom, 0px)); } }
+body.keys { --nav-h: 0px; --nav-gap: 2px; }
+body.keys #bottomnav, body.keys .fab { display: none !important; }
