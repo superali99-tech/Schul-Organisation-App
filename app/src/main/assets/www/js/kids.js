@@ -148,6 +148,7 @@ const Kids = {
     if (!l.fat || obj.at >= l.fat) { l.f = obj.f ? String(obj.f) : ''; l.fat = obj.at; }
     // Nachrichten aus Links, die vor diesem Update kamen, stehen jetzt im Update (oder wurden von der Lehrkraft gelöscht)
     if (l.xm) l.xm = l.xm.filter((m) => (m.pat || 0) > obj.at);
+    if (l.xd) l.xd = l.xd.filter((d) => (d.pat || 0) > obj.at); // ebenso Lernkarten
     if (typeof KidsAuto !== 'undefined') {
       KidsAuto.seen([...(data.push || []), ...((me && me.push) || [])].map((x) => `${l.h}:${l.c}|${x.i}`));
       if (l.f !== fBefore) setTimeout(() => KidsAuto.register(), 0);
@@ -210,10 +211,11 @@ const Kids = {
     const l = k.links.find((x) => x.h === p.h && x.c === p.c);
     if (!l) { UI.toast(`Diese Nachricht ist von ${p.t || 'einer Lehrkraft'} (Klasse ${p.cn || '?'}). Verbinde dich zuerst mit deinem persönlichen Code.`, { type: 'err', ms: 6000 }); return false; }
     if (!(await Sig.verify(p, p.sig, l.pub))) { UI.toast('Achtung: Diese Nachricht ist nicht von deiner Lehrkraft unterschrieben und wurde nicht übernommen.', { type: 'err', ms: 6000 }); return false; }
-    const got = [];
+    const got = [], decks = [];
     let broken = false;
-    if (p.d) { try { ((await KCrypto.open(l.k, p.d)).msg || []).forEach((m) => got.push({ m, me: false })); } catch (e) { broken = true; } }
-    if (p.s && p.s[l.tag]) { try { ((await KCrypto.open(l.s, p.s[l.tag])).msg || []).forEach((m) => got.push({ m, me: true })); } catch (e) { broken = true; } }
+    const take = (o, me) => { (o.msg || []).forEach((m) => got.push({ m, me })); (Array.isArray(o.dk) ? o.dk : []).forEach((d) => { const x = KCards.norm(d); if (x) decks.push(x); }); };
+    if (p.d) { try { take(await KCrypto.open(l.k, p.d), false); } catch (e) { broken = true; } }
+    if (p.s && p.s[l.tag]) { try { take(await KCrypto.open(l.s, p.s[l.tag]), true); } catch (e) { broken = true; } }
     if (!got.length) {
       UI.toast(broken ? 'Die Nachricht konnte nicht geöffnet werden. Frag deine Lehrkraft nach einem neuen Code.' : 'Diese Nachricht ist für andere Kinder deiner Klasse.', { type: broken ? 'err' : '', ms: 5000 });
       return false;
@@ -230,9 +232,11 @@ const Kids = {
     const now = Date.now();
     const has = new Set([...(((l.data || {}).msg) || []), ...(((l.me || {}).msg) || [])].map((m) => m.id));
     l.xm = (l.xm || []).filter((m) => kmsgLive(m) || (m.at || 0) > now - 30 * 86400000);
+    // Lernkarten: Ein neuerer Stapel ersetzt den alten, das Gelernte bleibt
+    decks.forEach((d) => { const old = (l.xd || []).find((x) => x.i === d.i); if (old && old.pat > p.at) return; l.xd = [...(l.xd || []).filter((x) => x.i !== d.i), { ...d, pat: p.at }]; });
     let added = 0;
     got.forEach(({ m, me }) => {
-      const x = { id: String(m.id || ''), ty: KMSG[m.ty] ? m.ty : 'info', t: String(m.t || '').slice(0, 300), x: String(m.x || '').slice(0, 5000), at: Number(m.at) || p.at, ud: String(m.ud || ''), ut: String(m.ut || ''), me, pat: p.at, a: m.a === 'eltern' ? 'eltern' : '', ...(m.q && typeof m.q === 'object' ? { q: m.q } : {}) };
+      const x = { id: String(m.id || ''), ty: KMSG[m.ty] ? m.ty : 'info', t: String(m.t || '').slice(0, 300), x: String(m.x || '').slice(0, 5000), at: Number(m.at) || p.at, ud: String(m.ud || ''), ut: String(m.ut || ''), me, pat: p.at, a: m.a === 'eltern' ? 'eltern' : '', ...(m.q && typeof m.q === 'object' ? { q: m.q } : {}), ...(m.dk ? { dk: String(m.dk).slice(0, 40) } : {}) };
       if (!x.id) return;
       const i = l.xm.findIndex((y) => y.id === x.id);
       if (i < 0 && !has.has(x.id)) added++;
@@ -451,7 +455,7 @@ const Kids = {
 
   // ---------------------------------------------------------------- Benachrichtigungen
   nset() {
-    const d = { on: true, auto: true, msg: true, news: true, g: true, hw: true, hwTime: '17:00', ex: true, lesson: false, lessonMin: 5, brief: false, briefTime: '06:45', quiet: true, qFrom: '20:00', qTo: '07:00' };
+    const d = { on: true, auto: true, msg: true, news: true, g: true, hw: true, hwTime: '17:00', ex: true, cards: true, cardsTime: '16:30', lesson: false, lessonMin: 5, brief: false, briefTime: '06:45', quiet: true, qFrom: '20:00', qTo: '07:00' };
     S.settings.knotif = Object.assign(d, S.settings.knotif || {});
     return S.settings.knotif;
   },
@@ -476,6 +480,7 @@ const Kids = {
     const td = today();
     if (n.msg) Kids.allMsgs().forEach((m) => { if (m.at > nowMs && kmsgLive(m, m.at)) add('m' + m._k, m.at, `${kmsgType(m).l}: ${m.t}`, [m._l.t || 'Deine Lehrkraft', kmsgBody(m)].filter(Boolean).join(' – ').slice(0, 160), '/k/msgs'); });
     if (n.msg && typeof KAsk !== 'undefined') KAsk.reminders(add);
+    if (n.cards) KCards.reminders(add, n);
     if (n.hw) Kids.all('hw').forEach((h) => { if (h.due && !k.done[h._k]) add('hw' + h._k, dateTimeMs(addDays(h.due, -1), n.hwTime || '17:00'), `Morgen fällig: ${h.s || 'Hausaufgabe'}`, h.t, '/k/hw'); });
     if (n.ex) Kids.all('ex').forEach((e) => {
       add('ex' + e._k, dateTimeMs(addDays(e.d, -3), '16:00'), `In 3 Tagen: ${e.t}`, `${e.s || ''} – jetzt lernen lohnt sich!`, '/k/exams');
@@ -668,6 +673,7 @@ A['k-unlink'] = async (el) => {
   k.links = k.links.filter((x) => x.id !== l.id);
   Object.keys(k.seen).forEach((key) => { if (key.startsWith(l.id + ':')) { delete k.seen[key]; delete k.fresh[key]; delete k.done[key]; } });
   Object.keys(k.read).forEach((key) => { if (key.startsWith(l.id + ':')) delete k.read[key]; });
+  KCards.forget(l.id);
   k.outbox.forEach((o) => { o.links = o.links.filter((x) => x !== l.id); });
   k.outbox = k.outbox.filter((o) => o.links.length);
   save(); App.refresh(); UI.toast('Verbindung entfernt');
@@ -733,7 +739,7 @@ function kMsgCard(m, nav) {
   const par = m.a === 'eltern' ? `<div class="k-msg-tags"><span class="badge k-par">${icon('users')}${Kids.parent() ? 'An die Eltern' : 'Für deine Eltern'}</span></div>` : '';
   const ask = typeof KAsk !== 'undefined' ? KAsk.card(m, nav) : '', tx = kmsgBody(m);
   const reply = !nav && m._l && !ask ? `<div class="k-msg-ft"><button class="btn btn-sm btn-soft" data-act="k-reply" data-k="${esc(m._k)}">${icon('reply')}Antworten</button></div>` : '';
-  return `<div class="k-msg ${unread ? 'unread' : ''}" style="--mc:${t.c}" ${nav ? 'data-nav="/k/msgs"' : ''}><div class="k-msg-h"><span class="k-msg-ic">${icon(t.i)}</span><div class="k-msg-t"><b>${esc(m.t)}</b><small>${esc([t.l, m._l.t || 'Lehrkraft', m._me ? 'nur für dich' : '', kmsgTime(m.at)].filter(Boolean).join(' · '))}</small></div>${unread ? '<span class="badge red">Neu</span>' : ''}</div>${par}${tx ? `<p>${nl2br(tx)}</p>` : ''}${ask}${m.ud && !ask ? `<div class="k-msg-until">${icon('calendar-clock')}${esc(kmsgUntil(m))}</div>` : ''}${reply}</div>`;
+  return `<div class="k-msg ${unread ? 'unread' : ''}" style="--mc:${t.c}" ${nav ? 'data-nav="/k/msgs"' : ''}><div class="k-msg-h"><span class="k-msg-ic">${icon(t.i)}</span><div class="k-msg-t"><b>${esc(m.t)}</b><small>${esc([t.l, m._l.t || 'Lehrkraft', m._me ? 'nur für dich' : '', kmsgTime(m.at)].filter(Boolean).join(' · '))}</small></div>${unread ? '<span class="badge red">Neu</span>' : ''}</div>${par}${tx ? `<p>${nl2br(tx)}</p>` : ''}${ask}${KCards.msg(m)}${m.ud && !ask ? `<div class="k-msg-until">${icon('calendar-clock')}${esc(kmsgUntil(m))}</div>` : ''}${reply}</div>`;
 }
 function kSeenLater(...types) { return () => setTimeout(() => Kids.seenType(...types), 2500); }
 
@@ -750,6 +756,7 @@ App.def('/k', () => {
     const um0 = Kids.unreadMsgs();
     if (um0.length) html += `<div class="section-title">${icon('message-circle')}Nachrichten <span class="badge red">${um0.length}</span></div><div class="k-msgs">${um0.slice(0, 2).map((m) => kMsgCard(m, true)).join('')}</div>`;
     if (typeof KAsk !== 'undefined') html += KAsk.open(um0);
+    html += KCards.home();
     html += `<div class="kids-welcome"><div class="kw-ic">${icon('download')}</div><h2>Fast geschafft!</h2><p>Du bist verbunden. Jetzt brauchst du noch das <b>Klassen-Update</b> von deiner Lehrkraft – eine Datei, die sie z. B. in der Klassen-Gruppe teilt.</p><div class="kw-btns"><button class="btn btn-primary btn-lg" data-act="k-open-file">${icon('folder-open')}Update-Datei öffnen</button></div></div>`;
     return { title: KIDS_NAME, tab: 'k', icon: 'smile', html };
   }
@@ -760,6 +767,7 @@ App.def('/k', () => {
   const um = Kids.unreadMsgs();
   if (um.length) html += `<div class="section-title">${icon('message-circle')}Nachrichten <span class="badge red">${um.length}</span></div><div class="k-msgs">${um.slice(0, 2).map((m) => kMsgCard(m, true)).join('')}</div>${um.length > 2 ? `<button class="btn btn-ghost btn-block" data-nav="/k/msgs">Alle ${um.length} Nachrichten ansehen</button>` : ''}`;
   if (typeof KAsk !== 'undefined') html += KAsk.open(um);
+  html += KCards.home();
   // Überblick in Zahlen
   const lsToday = hol ? 0 : ls.filter((x) => !x.cancel).length;
   const openHw = Kids.all('hw').filter((x) => !k.done[x._k] && (!x.due || x.due >= td)).length;
@@ -990,6 +998,7 @@ App.def('/k/notify', () => {
       ${sw('hw', 'Hausaufgaben', 'Neue Hausaufgaben und am Tag vor der Abgabe')}
       ${n.hw ? time('hwTime', 'Uhrzeit') : ''}
       ${sw('ex', 'Klassenarbeiten', 'Neue Termine, 3 Tage und 1 Tag vorher')}
+      ${KCards.decks().length ? sw('cards', 'Lernkarten', 'Wenn Karten zum Üben dran sind') + (n.cards ? time('cardsTime', 'Uhrzeit') : '') : ''}
       ${sw('brief', 'Tagesüberblick am Morgen', 'Wie viele Stunden und was heute fällig ist')}
       ${n.brief ? time('briefTime', 'Uhrzeit') : ''}
       ${sw('lesson', 'Vor jeder Stunde', 'Fach und Raum')}
@@ -1037,6 +1046,7 @@ App.def('/k/more', () => {
   const um = Kids.unreadMsgs().length;
   const html = `<div class="section-title">Schule</div><div class="tiles">
       ${tile('/k/msgs', 'inbox', 'Postfach', '#0ea5e9', um)}
+      ${KCards.decks().length ? tile('/k/cards', 'layers', 'Lernkarten', '#7c3aed', KCards.due()) : ''}
       ${tile('/k/lessons', 'notebook-pen', 'Unterricht & Themen', '#16a34a', Kids.freshCount('ls'))}
       ${tile('/k/units', 'layers', 'Planung', '#0d9488', Kids.freshCount('un'))}
       ${tile('/k/exams', 'file-text', 'Klassen&shy;arbeiten', '#dc2626', Kids.freshCount('ex'))}

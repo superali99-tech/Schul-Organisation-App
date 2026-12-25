@@ -7,7 +7,7 @@ const MX_DETAIL = [
   /^\/pro\/(ruecklauf|foerder|raster|aufgaben|entwurf)\/./, /^\/mx\/(akte|was|ausflug|umfrage|monat|deck|ablage|test|plan)\/./,
 ];
 // Seiten, die immer die ganze Breite brauchen (neben ihnen geht nichts auf)
-const MX_SOLO = [/^\/(studio|update|upgrade|legal|about)(\/|$)/, /^\/mx\/(cockpit|tafel|zeugnis|sitz)(\/|$)/, /^\/tool\//];
+const MX_SOLO = [/^\/(studio|update|upgrade|legal|about)(\/|$)/, /^\/mx\/(cockpit|tafel|zeugnis|sitz|quiz)(\/|$)/, /^\/tool\//];
 
 // Zeichen der App: M mit farbiger Spitze
 const mxLogo = (bg = 'var(--nav)', a = '#fff', v = 'var(--hi)') => `<svg class="mx-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="${bg}"/><path d="M11.4 12.2 20 22.5 28.6 12.2" fill="none" stroke="${v}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.2" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/><rect x="25.4" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/></svg>`;
@@ -171,6 +171,7 @@ if (Max.on()) {
       fab.setAttribute('aria-label', v.fab.label || 'Neu');
       fab.hidden = false;
     } else fab.hidden = true;
+    const ts = $('#toasts'); if (ts.childElementCount && !UI.stack.length) ts.className = !fab.hidden && fab.offsetWidth ? 'fb' : '';
     // Detailbereich
     const pane = $('#pane');
     pane.hidden = !d;

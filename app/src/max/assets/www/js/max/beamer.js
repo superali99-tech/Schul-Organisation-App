@@ -11,7 +11,7 @@ const BM_MODES = [
 const BM_TEXTS = ['Lest den Text und unterstreicht das Wichtigste.', 'Löst die Aufgaben auf dem Arbeitsblatt.', 'Vergleicht eure Ergebnisse zu zweit.', 'Schreibt den Hefteintrag ab.', 'Räumt auf und stellt die Stühle hoch.'];
 
 const MxBeamer = {
-  ch: null, win: null, open: false, iv: null, board: '', tafel: null, _im: '',
+  ch: null, win: null, open: false, iv: null, board: '', tafel: null, quiz: null, _im: '',
   st() { return Max.part('beamer', { cid: '', text: '', mode: '', timer: true, hw: false, pick: '', groups: null, mine: [] }); },
   c() { const s = MxBeamer.st(); return cls(s.cid) || cls(MxCmd.ctx().cid) || activeClasses()[0] || null; },
   timer() { return { t: Timer.total, l: Timer.left, e: Timer.endAt, r: Timer.running, d: Timer.done }; },
@@ -20,6 +20,7 @@ const MxBeamer = {
   html() {
     const s = MxBeamer.st(), c = MxBeamer.c(), col = c ? classColor(c) : MX_INK, { cur } = nowNext(), L = cur && c && cur.l.classId === c.id ? cur.l : null, h = s.hw ? MxBeamer.hw(c) : null, m = BM_MODES.find((x) => x.v === s.mode);
     const lines = (s.text || '').split('\n').map((x) => x.trim()).filter(Boolean);
+    if (MxBeamer.quiz) return MxBeamer.quiz; // Klassen-Quiz (js/max/cards.js)
     // Digitale Tafel: füllt das ganze Bild, nur ein laufender Timer bleibt in der Ecke
     if (MxBeamer.tafel) return `<div class="bm bm-wb" style="background:${(WB_LOOK[MxBeamer.tafel.look] || WB_LOOK.gruen).bg}"><canvas class="wb-a"></canvas><canvas class="wb-z"></canvas>${s.timer && Timer.running ? '<div class="bm-timer"><b>00:00</b><i></i></div>' : ''}</div>`;
     let main;
