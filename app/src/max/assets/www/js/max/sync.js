@@ -194,4 +194,10 @@ if (Max.on()) {
   // Behalten: Der eigene Stand gilt, die Datei bekommt alles zurück
   A['sy-keep'] = async () => { const c = MxSync.cfg(); c.ask = null; MxSync.put(c); await MxDB.set('kv', 'sync-snaps', []); MxSync.run({ loud: true, force: true }); };
   A['sy-off'] = async () => { if (!(await UI.confirm('Den Abgleich auf diesem Gerät beenden? Deine Daten bleiben hier, werden aber nicht mehr abgeglichen.', { ok: 'Beenden', danger: true }))) return; Native.call('mxClear'); MxSync.h = null; try { await MxDB.del('kv', 'sync-handle'); await MxDB.del('kv', 'sync-snaps'); } catch (e) { /* egal */ } MxSync.put(null); App.refresh(); UI.toast('Abgleich beendet'); };
+  // „Alle Daten löschen“ und „Konto löschen“: erst den Abgleich trennen (das andere Gerät behält seine Daten), dann Dateien, Tafeln und Scans leeren
+  App.onWipe = () => {
+    Native.call('mxClear'); MxSync.h = null; MxSync.pend = null; MxSync.put(null); MxFiles.cache.clear(); MxBoard.th.clear(); MxBoard.cur = null;
+    const all = Promise.all(['kv', 'files'].map((n) => MxDB.clear(n).catch(() => {})));
+    return Promise.race([all, new Promise((r) => { setTimeout(r, 4000); })]);
+  };
 }

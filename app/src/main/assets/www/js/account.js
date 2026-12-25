@@ -180,12 +180,14 @@ const Account = {
   wipe(keepLicense) {
     const lic = { proApp: S.settings.proApp, maxApp: S.settings.maxApp, license: S.settings.license, pro: S.settings.pro };
     const look = { theme: S.settings.theme, themeColor: S.settings.themeColor, kidsInit: S.settings.kidsInit };
+    const done = App.onWipe ? App.onWipe() : null; // eigene Speicher einer Ausgabe leeren
     Store.replace(authKids() ? {} : defaultData(), { fresh: true });
     Object.assign(S.settings, look);
     if (keepLicense) Object.keys(lic).forEach((k) => { if (lic[k]) S.settings[k] = lic[k]; });
     Store.save.flush();
     Native.call('clearBackups');
     Account.quiet();
+    return done;
   },
   // Beim Start: erst anmelden (und in Schulplan bzw. Schulplan Pro die Lizenz prüfen), dann geht es weiter
   ensure(cont) {
@@ -874,6 +876,6 @@ A['acc-delete'] = async () => {
   if (!(await UI.confirm('Dein <b>Konto und alle Daten</b> (Klassen, Noten, Termine, Nachrichten …) werden von diesem Gerät gelöscht – auch die automatischen Sicherungen. Das lässt sich nicht rückgängig machen.', { title: 'Konto löschen', danger: true, ok: 'Weiter' }))) return;
   const txt = await UI.prompt('Zur Bestätigung „LÖSCHEN“ eintippen', { ph: 'LÖSCHEN' });
   if ((txt || '').trim().toUpperCase() !== 'LÖSCHEN') { UI.toast('Abgebrochen'); return; }
-  Account.wipe(false);
+  await Account.wipe(false);
   location.reload();
 };

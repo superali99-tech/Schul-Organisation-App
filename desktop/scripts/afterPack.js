@@ -30,7 +30,8 @@ exports.default = async function afterPack(context) {
   }
   if (context.electronPlatformName !== 'win32') return;
   const exe = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.exe`);
-  const ico = path.join(__dirname, '..', 'build', 'icon.ico');
+  const ico = path.join(__dirname, '..', (context.packager.config.win || {}).icon || 'build/icon.ico');
+  const name = context.packager.appInfo.productName; // Schulplan oder Schulplan Max
   const version = context.packager.appInfo.version;
   const exeObj = ResEdit.NtExecutable.from(fs.readFileSync(exe), { ignoreCert: true });
   const res = ResEdit.NtExecutableResource.from(exeObj);
@@ -46,12 +47,12 @@ exports.default = async function afterPack(context) {
   const langs = vi.getAllLanguagesForStringValues();
   const lang = langs[0] || { lang: 1033, codepage: 1200 };
   vi.setStringValues(lang, {
-    FileDescription: 'Schulplan',
-    ProductName: 'Schulplan',
+    FileDescription: name,
+    ProductName: name,
     CompanyName: 'Astrid Lindgren Schule',
     LegalCopyright: 'Astrid Lindgren Schule',
-    OriginalFilename: 'Schulplan.exe',
-    InternalName: 'Schulplan',
+    OriginalFilename: `${name}.exe`,
+    InternalName: name,
     FileVersion: version,
     ProductVersion: version,
   });

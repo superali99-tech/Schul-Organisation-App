@@ -8,7 +8,11 @@ const os = require('os');
 const { pathToFileURL } = require('url');
 const { spawn } = require('child_process');
 
-app.setAppUserModelId('app.schulorga.lehrer.desktop');
+// Dieselbe Hülle für zwei Programme: Schulplan und Schulplan Max (scripts/build-max.js). Beide haben eigene Daten.
+const MAX = require('./package.json').name === 'schulplan-max';
+const NAME = MAX ? 'Schulplan Max' : 'Schulplan';
+const SETUP = MAX ? 'Schulplan-Max-Setup' : 'Schulplan-Setup';
+app.setAppUserModelId(MAX ? 'app.schulorga.lehrer.max.desktop' : 'app.schulorga.lehrer.desktop');
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 
 const WWW = app.isPackaged ? path.join(process.resourcesPath, 'www') : path.join(__dirname, 'www');
@@ -16,7 +20,7 @@ const DATA = () => app.getPath('userData');
 const FILE = () => path.join(DATA(), 'schulplan-data.json');
 const BACKUPS = () => path.join(DATA(), 'auto-backups');
 const CONF = () => path.join(DATA(), 'desktop-config.json');
-const INSTALLER_URL = 'https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe';
+const INSTALLER_URL = `https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/${SETUP}.exe`;
 const IS_MAC = process.platform === 'darwin';
 const IS_LINUX = process.platform === 'linux';
 const APPIMAGE = IS_LINUX ? process.env.APPIMAGE || '' : '';
@@ -97,7 +101,7 @@ function scheduleReminders(list) {
     if (delay <= 0 || delay > 2000000000) continue;
     reminderTimers.push(setTimeout(() => {
       if (!Notification.isSupported()) return;
-      const n = new Notification({ title: r.title || 'Schulplan', body: r.text || '', icon: path.join(__dirname, 'build', 'icon.png') });
+      const n = new Notification({ title: r.title || NAME, body: r.text || '', icon: path.join(__dirname, 'build', 'icon.png') });
       n.on('click', () => { showWindow(); if (r.route) call('navigate', r.route); });
       n.show();
     }, delay));
@@ -122,7 +126,7 @@ function createWindow() {
     minWidth: 380, minHeight: 560,
     backgroundColor: bg,
     show: false,
-    title: 'Schulplan',
+    title: NAME,
     icon: path.join(__dirname, 'build', 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, spellcheck: true, devTools: !app.isPackaged },
@@ -142,9 +146,9 @@ function createWindow() {
       win.hide();
       if (!conf().trayHintShown) {
         setConf({ trayHintShown: true });
-        new Notification({ title: 'Schulplan läuft weiter', body: IS_LINUX
-          ? 'Schulplan läuft im Hintergrund weiter, damit Erinnerungen ankommen. Zurück über das Symbol in der oberen Leiste oder durch erneutes Öffnen. Strg+Q beendet die App ganz.'
-          : 'Schulplan ist unten rechts im Infobereich, damit Erinnerungen ankommen. Rechtsklick → „Beenden" schließt die App ganz.' }).show();
+        new Notification({ title: `${NAME} läuft weiter`, body: IS_LINUX
+          ? `${NAME} läuft im Hintergrund weiter, damit Erinnerungen ankommen. Zurück über das Symbol in der oberen Leiste oder durch erneutes Öffnen. Strg+Q beendet die App ganz.`
+          : `${NAME} ist unten rechts im Infobereich, damit Erinnerungen ankommen. Rechtsklick → „Beenden“ schließt die App ganz.` }).show();
       }
     }
   });
@@ -192,10 +196,10 @@ function linuxMenu() {
 
 function macMenu() {
   return Menu.buildFromTemplate([
-    { label: 'Schulplan', submenu: [
-      { role: 'about', label: 'Über Schulplan' }, { type: 'separator' },
-      { role: 'hide', label: 'Schulplan ausblenden' }, { role: 'hideOthers', label: 'Andere ausblenden' }, { type: 'separator' },
-      { label: 'Schulplan beenden', accelerator: 'Cmd+Q', click: () => { quitting = true; app.quit(); } },
+    { label: NAME, submenu: [
+      { role: 'about', label: `Über ${NAME}` }, { type: 'separator' },
+      { role: 'hide', label: `${NAME} ausblenden` }, { role: 'hideOthers', label: 'Andere ausblenden' }, { type: 'separator' },
+      { label: `${NAME} beenden`, accelerator: 'Cmd+Q', click: () => { quitting = true; app.quit(); } },
     ] },
     { label: 'Bearbeiten', submenu: [
       { role: 'undo', label: 'Widerrufen' }, { role: 'redo', label: 'Wiederholen' }, { type: 'separator' },
@@ -208,7 +212,7 @@ function macMenu() {
       { label: 'Kalender', accelerator: 'Cmd+4', click: () => { showWindow(); call('navigate', '/calendar'); } },
       { type: 'separator' }, { role: 'togglefullscreen', label: 'Vollbild' },
     ] },
-    { label: 'Fenster', submenu: [{ role: 'minimize', label: 'Im Dock ablegen' }, { role: 'zoom', label: 'Zoomen' }, { label: 'Schulplan anzeigen', click: showWindow }, { type: 'separator' },
+    { label: 'Fenster', submenu: [{ role: 'minimize', label: 'Im Dock ablegen' }, { role: 'zoom', label: 'Zoomen' }, { label: `${NAME} anzeigen`, click: showWindow }, { type: 'separator' },
       { label: 'Desktop-Widget anzeigen', type: 'checkbox', checked: !!conf().widget, accelerator: 'Cmd+Shift+W', click: (item) => setWidget(item.checked) }] },
   ]);
 }
@@ -225,7 +229,7 @@ function createWidget() {
     x: b.x != null ? b.x : area.x + area.width - 340, y: b.y != null ? b.y : area.y + 20,
     minWidth: 260, minHeight: 220, frame: false, transparent: true, resizable: true, skipTaskbar: true,
     alwaysOnTop: !!c.widgetPinned, minimizable: false, maximizable: false, fullscreenable: false, hasShadow: false,
-    show: false, title: 'Schulplan Widget', backgroundColor: '#00000000',
+    show: false, title: `${NAME} Widget`, backgroundColor: '#00000000',
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false },
   });
   if (IS_MAC) widget.setVisibleOnAllWorkspaces(true);
@@ -253,7 +257,7 @@ function updateMenus() {
 
 function trayMenu() {
   return Menu.buildFromTemplate([
-    { label: 'Schulplan öffnen', click: showWindow },
+    { label: `${NAME} öffnen`, click: showWindow },
     { label: 'Heute', click: () => { showWindow(); call('navigate', '/today'); } },
     { label: 'Stundenplan', click: () => { showWindow(); call('navigate', '/timetable'); } },
     { type: 'separator' },
@@ -266,7 +270,7 @@ function trayMenu() {
 function createTray() {
   try {
     tray = new Tray(path.join(__dirname, 'build', 'icon.png'));
-    tray.setToolTip('Schulplan');
+    tray.setToolTip(NAME);
     tray.setContextMenu(trayMenu());
     tray.on('click', showWindow);
     tray.on('double-click', showWindow);
@@ -311,10 +315,10 @@ function spawnChecked(file, args) {
 async function windowsUpdate(url) {
   const buf = await httpGet(url, (pct) => call('onUpdateProgress', pct));
   // Lokaler (nicht servergespeicherter) Ordner, wie bei anderen Desktop-Apps üblich
-  const dir = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'schulplan-updater');
+  const dir = path.join(process.env.LOCALAPPDATA || os.tmpdir(), MAX ? 'schulplan-max-updater' : 'schulplan-updater');
   fs.mkdirSync(dir, { recursive: true });
   for (const n of fs.readdirSync(dir)) { try { fs.unlinkSync(path.join(dir, n)); } catch (e) { /* noch in Benutzung */ } }
-  const file = path.join(dir, `Schulplan-Setup-${Date.now()}.exe`);
+  const file = path.join(dir, `${SETUP}-${Date.now()}.exe`);
   fs.writeFileSync(file, buf);
   updatePhase = 'installing';
   call('onUpdateState', 'installing', '');
@@ -329,7 +333,7 @@ async function windowsUpdate(url) {
   const shellErr = await shell.openPath(file);
   if (!shellErr) { exitForUpdate(); return; }
   let hint = '';
-  try { const f = saveToDownloads(buf, 'Schulplan-Setup.exe'); shell.showItemInFolder(f); hint = ' Der Installer liegt jetzt in deinem Download-Ordner: „Schulplan-Setup.exe“ doppelklicken – deine Daten bleiben erhalten.'; } catch (e) { /* egal */ }
+  try { const f = saveToDownloads(buf, SETUP + '.exe'); shell.showItemInFolder(f); hint = ` Der Installer liegt jetzt in deinem Download-Ordner: „${SETUP}.exe“ doppelklicken – deine Daten bleiben erhalten.`; } catch (e) { /* egal */ }
   throw new Error(`Das Update konnte nicht automatisch gestartet werden (${(err && (err.code || err.message)) || shellErr}).${hint}`);
 }
 
@@ -439,6 +443,8 @@ const sync = {
   getIncoming: () => { const t = pendingIncoming; pendingIncoming = ''; return t; },
   syncInfo: () => { const c = conf(); return c.syncFile ? JSON.stringify({ uri: c.syncFile, name: path.basename(c.syncFile) }) : ''; },
   // Schulplan Kids: Datei für das automatische Verteilen (z. B. im OneDrive-, Google-Drive- oder Dropbox-Ordner)
+  // Schulplan Max: Daten aus dem normalen Schulplan auf diesem PC (nur lesen, zum Übernehmen beim ersten Start)
+  mxOld: () => { if (!MAX) return ''; try { return fs.readFileSync(path.join(app.getPath('appData'), 'Schulplan', 'schulplan-data.json'), 'utf8'); } catch (e) { return ''; } },
   mxInfo: () => { const c = conf(); return c.mxFile ? JSON.stringify({ uri: c.mxFile, name: path.basename(c.mxFile) }) : ''; },
   kfInfo: () => { const c = conf(); return c.kfFile ? JSON.stringify({ uri: c.kfFile, name: path.basename(c.kfFile) }) : ''; },
   installDownloaded: () => false,
@@ -480,7 +486,7 @@ const async_ = {
   updateWidgets() { refreshWidget(); },
   notifyNow(title, text, route) {
     if (!Notification.isSupported()) return;
-    const n = new Notification({ title: title || 'Schulplan', body: text || '', icon: path.join(__dirname, 'build', 'icon.png') });
+    const n = new Notification({ title: title || NAME, body: text || '', icon: path.join(__dirname, 'build', 'icon.png') });
     n.on('click', () => { showWindow(); if (route) call('navigate', route); });
     n.show();
   },
@@ -615,7 +621,7 @@ if (!app.requestSingleInstanceLock()) {
       quitting = false;
       quitAfterUpdate = true;
       [win, widget].forEach((w) => { if (w && !w.isDestroyed()) w.hide(); });
-      try { new Notification({ title: 'Schulplan wird aktualisiert', body: 'Das Update wird im Hintergrund fertig installiert. Danach startet Schulplan neu.' }).show(); } catch (err) { /* egal */ }
+      try { new Notification({ title: `${NAME} wird aktualisiert`, body: `Das Update wird im Hintergrund fertig installiert. Danach startet ${NAME} neu.` }).show(); } catch (err) { /* egal */ }
       return;
     }
     quitting = true;

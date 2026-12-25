@@ -516,6 +516,7 @@ A['set-reset'] = async () => {
   const txt = await UI.prompt('Zur Bestätigung „LÖSCHEN" eintippen', { ph: 'LÖSCHEN' });
   if ((txt || '').trim().toUpperCase() !== 'LÖSCHEN') { UI.toast('Abgebrochen'); return; }
   const signed = typeof Account !== 'undefined' && Account.signedIn();
+  if (App.onWipe) await App.onWipe();
   Store.replace(defaultData());
   if (signed) { Account.applyProfile(); S.settings.onboarded = true; Store.save.flush(); }
   applyTheme();

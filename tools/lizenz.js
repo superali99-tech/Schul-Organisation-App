@@ -9,6 +9,10 @@
      node tools/lizenz.js pro --privat schulplan-lizenz-PRIVAT.json --name "Anna Muster" --bis 2027-01-31
      (optional: --nr SPP-2026-0001)
 
+   Schlüssel für die App Schulplan Max erzeugen (mit eigenem Zugangspasswort für jede Kundin und jeden Kunden):
+     node tools/lizenz.js max --privat schulplan-lizenz-PRIVAT.json --name "Anna Muster" --bis 2027-01-31
+     (optional: --passwort "eigenes Passwort"  --nr SPM-2026-0001; ohne --passwort wird ein zufälliges erzeugt)
+
    Schlüssel prüfen (Schullizenz SPL1-… oder Pro SPP1-…):
      node tools/lizenz.js pruefen SPL1-...
 
@@ -51,7 +55,18 @@ async function create() {
   console.log('✓ Geprüft: Die App wird diesen Schlüssel annehmen.');
 }
 
-async function createPro() {
+// Zugangspasswort: im Schlüssel steht nur ein gesalzener Prüfwert (wie maxPassIs in js/edition.js)
+async function passCheck(pass) {
+  const salt = webcrypto.getRandomValues(new Uint8Array(16));
+  const base = await subtle.importKey('raw', Buffer.from(pass, 'utf8'), 'PBKDF2', false, ['deriveBits']);
+  return { s: b64u(salt), h: b64u(await subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, base, 256)) };
+}
+function randomPass() {
+  const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  return Array.from({ length: 12 }, (_, i) => (i && i % 4 === 0 ? '-' : '') + abc[require('crypto').randomInt(abc.length)]).join('');
+}
+
+async function createPro(max) {
   const file = arg('privat');
   const name = arg('name').trim();
   const until = arg('bis').trim();
@@ -59,12 +74,15 @@ async function createPro() {
   const jwk = JSON.parse(fs.readFileSync(file, 'utf8')).privat;
   const key = await subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const date = new Date().toISOString().slice(0, 10);
-  const nr = arg('nr') || `SPP-${date.slice(0, 4)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+  const nr = arg('nr') || `${max ? 'SPM' : 'SPP'}-${date.slice(0, 4)}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
   const payload = { v: 1, t: 'pro', n: name, no: nr, u: until, d: date };
+  const pass = max ? arg('passwort').trim() || randomPass() : '';
+  if (max) { payload.p = 'max'; payload.z = await passCheck(pass); }
   const data = b64u(Buffer.from(JSON.stringify(payload), 'utf8'));
   const sig = await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, Buffer.from(data, 'utf8'));
   const lic = `SPP1-${data}.${b64u(sig)}`;
-  console.log(`\nPro-Schlüssel für ${name} · Nr. ${nr} · gültig bis ${until}:\n\n${lic}\n`);
+  console.log(`\n${max ? 'Max' : 'Pro'}-Schlüssel für ${name} · Nr. ${nr} · gültig bis ${until}:\n\n${lic}\n`);
+  if (max) console.log(`Zugangspasswort (getrennt vom Schlüssel mitteilen): ${pass}\n`);
   if (!(await verify(lic))) throw new Error('Der Schlüssel passt nicht zum öffentlichen Schlüssel der App – falsche Datei?');
   console.log('✓ Geprüft: Die App wird diesen Schlüssel annehmen.');
 }
@@ -93,6 +111,7 @@ async function keypair() {
   const cmd = process.argv[2];
   if (cmd === 'neu') await create();
   else if (cmd === 'pro') await createPro();
+  else if (cmd === 'max') await createPro(true);
   else if (cmd === 'pruefen') { const p = await verify(process.argv[3]); console.log(p ? '✓ Gültig: ' + JSON.stringify(p) : '✗ Ungültig'); process.exitCode = p ? 0 : 1; }
   else if (cmd === 'schluesselpaar') await keypair();
   else console.log(fs.readFileSync(__filename, 'utf8').split('*/')[0]);

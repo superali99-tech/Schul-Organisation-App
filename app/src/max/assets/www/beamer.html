@@ -31,6 +31,9 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { BmScreen.fit(scr); if (T) WB.screen(scr, T); });
   full.onclick = function () { document.documentElement.requestFullscreen().catch(function () {}); };
   document.addEventListener('fullscreenchange', function () { full.hidden = !!document.fullscreenElement; });
+  // Der Knopf „Vollbild“ verschwindet nach ein paar Sekunden und kommt wieder, sobald sich die Maus bewegt
+  var hide = 0; function peek() { full.classList.remove('weg'); clearTimeout(hide); hide = setTimeout(function () { full.classList.add('weg'); }, 3500); }
+  addEventListener('pointermove', peek); addEventListener('pointerdown', peek); peek();
   if (/[?&]voll/.test(location.search) || matchMedia('(display-mode: fullscreen)').matches) full.hidden = true;
   addEventListener('keydown', function (e) { if (e.key === 'f' || e.key === 'F11') { e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else full.onclick(); } });
 })();

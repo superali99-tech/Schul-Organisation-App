@@ -12,6 +12,7 @@
     "start": "npm run copy-www && electron .",
     "dist": "node scripts/patch-builder.js && npm run copy-www && electron-builder --win nsis --x64",
     "postinstall": "node scripts/patch-builder.js",
+    "dist-max": "node scripts/patch-builder.js && node scripts/build-max.js",
     "dist-mac": "node scripts/patch-builder.js && npm run copy-www && electron-builder --mac zip --arm64 --x64",
     "dist-linux": "node scripts/patch-builder.js && npm run copy-www && electron-builder --linux deb --x64 && SCHULPLAN_APPIMAGE=1 electron-builder --linux AppImage --x64"
   },

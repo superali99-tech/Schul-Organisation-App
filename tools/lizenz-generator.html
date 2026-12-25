@@ -13,7 +13,7 @@
   .muted { color: var(--muted); font-size: .9rem; }
   .card { background: var(--card); border-radius: 18px; padding: 18px; margin-top: 16px; box-shadow: 0 8px 24px -14px rgba(15,18,34,.25); }
   label { display: block; font-weight: 600; font-size: .85rem; margin: 12px 0 4px; }
-  input { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
+  input, select { width: 100%; font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: #fff; }
   button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 11px 18px; background: var(--a); color: #fff; cursor: pointer; margin-top: 14px; }
   button.soft { background: #eef0ff; color: var(--a); }
   textarea { width: 100%; min-height: 110px; font: .8rem/1.4 ui-monospace, Menlo, monospace; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); word-break: break-all; }
@@ -54,18 +54,22 @@
     <button id="print" class="soft">Lizenzbescheinigung drucken / als PDF</button>
   </div>
 
-  <h1 style="margin-top:34px">Pro-Schlüssel erzeugen</h1>
-  <p class="muted">Für das Abo <b>Schulplan Pro</b> (19,99 € pro Monat). Nach jedem Zahlungseingang einen neuen Schlüssel schicken – er gilt bis zum gewählten Datum (Ende des bezahlten Zeitraums). Oben zuerst die geheime Schlüsseldatei wählen.</p>
+  <h1 style="margin-top:34px">Schlüssel für Schulplan Pro oder Max</h1>
+  <p class="muted">Für das Abo <b>Schulplan Pro</b> (19,99 € pro Monat) oder die App <b>Schulplan Max</b>. Nach jedem Zahlungseingang einen neuen Schlüssel schicken – er gilt bis zum gewählten Datum (Ende des bezahlten Zeitraums). Oben zuerst die geheime Schlüsseldatei wählen.</p>
   <div class="card">
+    <label for="pw">Für welche App?</label>
+    <select id="pw"><option value="pro">Schulplan Pro</option><option value="max">Schulplan Max</option></select>
     <label for="pn">Name der Kundin / des Kunden</label>
     <input id="pn" placeholder="z. B. Anna Muster">
     <label for="pu">Gültig bis (einschließlich)</label>
     <input id="pu" type="date">
     <label for="pnr">Kundennummer</label>
     <input id="pnr" placeholder="z. B. SPP-2026-0001">
-    <button id="pgo">Pro-Schlüssel erzeugen</button>
+    <div id="pmax" hidden><label for="pz">Zugangspasswort (für diese Kundin / diesen Kunden)</label>
+    <input id="pz" autocomplete="off" spellcheck="false"></div>
+    <button id="pgo">Schlüssel erzeugen</button>
     <div id="pout" hidden>
-      <label for="pk">Pro-Schlüssel – in die E-Mail kopieren</label>
+      <label for="pk">Schlüssel – in die E-Mail kopieren</label>
       <textarea id="pk" readonly></textarea>
       <div id="pstate"></div>
       <button id="pcopy" class="soft">Kopieren</button>
@@ -121,12 +125,25 @@ $('go').addEventListener('click', async () => {
 // Pro-Schlüssel (Abo): gilt standardmäßig einen Monat ab heute
 (() => { const d = new Date(); const e = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate() - 1); $('pu').value = `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, '0')}-${String(e.getDate()).padStart(2, '0')}`; })();
 $('pnr').value = `SPP-${today.slice(0, 4)}-${String(Date.now()).slice(-4)}`;
+// Schulplan Max: eigenes Zugangspasswort, wird beim Freischalten einmal abgefragt
+$('pw').addEventListener('change', () => {
+  const max = $('pw').value === 'max', abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+  $('pmax').hidden = !max; $('pnr').value = $('pnr').value.replace(/^SP[PM]-/, max ? 'SPM-' : 'SPP-');
+  if (max && !$('pz').value) $('pz').value = Array.from(crypto.getRandomValues(new Uint32Array(12)), (x, i) => (i && i % 4 === 0 ? '-' : '') + abc[x % abc.length]).join('');
+});
 $('pgo').addEventListener('click', async () => {
   const n = $('pn').value.trim();
   const u = $('pu').value;
   if (!priv) { alert('Bitte zuerst oben die geheime Schlüsseldatei wählen.'); return; }
   if (!n || !u) { alert('Bitte Name und „Gültig bis“ eingeben.'); return; }
   const payload = { v: 1, t: 'pro', n, no: $('pnr').value.trim() || undefined, u, d: today };
+  if ($('pw').value === 'max') {
+    const pass = $('pz').value.trim();
+    if (!pass) { alert('Bitte ein Zugangspasswort eingeben.'); return; }
+    // Im Schlüssel steht nur ein gesalzener Prüfwert (wie maxPassIs in js/edition.js)
+    const salt = crypto.getRandomValues(new Uint8Array(16)), base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveBits']);
+    payload.p = 'max'; payload.z = { s: b64u(salt), h: b64u(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 210000, hash: 'SHA-256' }, base, 256)) };
+  }
   const data = b64u(new TextEncoder().encode(JSON.stringify(payload)));
   const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, priv, new TextEncoder().encode(data));
   const key = `SPP1-${data}.${b64u(sig)}`;

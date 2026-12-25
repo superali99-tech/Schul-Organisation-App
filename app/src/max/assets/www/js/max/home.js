@@ -205,9 +205,14 @@ const MxHome = {
   find(id) { return MxHome.st().tiles.find((x) => x.id === id); },
 };
 
-// Daten aus der normalen Schulplan- oder Pro-Web-App im selben Browser übernehmen
+// Daten aus der normalen Schulplan- oder Pro-Web-App im selben Browser übernehmen, am PC aus dem installierten Schulplan
 const MxImport = {
+  pc: undefined,
   found() {
+    if (window.SCHULPLAN_DESKTOP === true) {
+      if (MxImport.pc === undefined) { MxImport.pc = null; try { const d = JSON.parse(Native.call('mxOld') || 'null'); if (d && Array.isArray(d.classes) && d.classes.length) MxImport.pc = { name: 'Schulplan', d }; } catch (e) { /* egal */ } }
+      return MxImport.pc;
+    }
     if (Native.has) return null;
     for (const [k, name] of [['schulorga-data-pro', 'Schulplan Pro'], ['schulorga-data', 'Schulplan']]) {
       try { const d = JSON.parse(localStorage.getItem(k) || 'null'); if (d && Array.isArray(d.classes) && d.classes.length) return { k, name, d }; } catch (e) { /* egal */ }

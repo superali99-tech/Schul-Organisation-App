@@ -217,4 +217,15 @@ if (Max.on()) {
         ${setItem('scale', 'Bedingungen', 'AGB, Datenschutz und Impressum', 'data-nav="/legal"')}
       </div></div>` };
   });
+  Max.page('/about', () => {
+    return { title: 'Über die App', tab: 'more', back: true, html: `
+      <div class="hero mxp" style="--tc:var(--nav);--ti:var(--on-nav);--ts:var(--nav2);--tm:var(--nav-dim)">${mxLogo('var(--nav2)')}<div><h2>Schulplan Max</h2><p>Version ${esc(Update.versionName())}</p></div></div>
+      <div class="card"><h3>Deine Daten bleiben bei dir</h3><p class="text2">Schulplan Max speichert alles auf diesem Gerät. Es gibt keinen Server von Schulplan, keine Werbung und keine Auswertung. Ins Internet geht die App nur, um nach Updates zu suchen, und wenn du selbst etwas verschickst oder verbindest: Nachrichten, Kollegium, den Abgleich über deine eigene Cloud oder den KI-Modus.</p></div>
+      <div class="section-title">Mehr</div><div class="card pad0"><div class="list">
+        ${setItem('sparkles', 'Was Max kann', 'Alle Funktionen auf einen Blick', 'data-nav="/pro"')}
+        ${setItem('refresh-cw', 'App-Updates', 'Nach einer neuen Version suchen', 'data-nav="/update"')}
+        ${setItem('shield-check', 'Datenschutz und Recht', 'Rechtstexte, Zustimmungen und Kontakt', 'data-nav="/legal"')}
+        ${setItem('package', 'Lizenzen', 'Verwendete Software und Schriften', 'data-legal="licenses"')}
+      </div></div>` };
+  });
 }
