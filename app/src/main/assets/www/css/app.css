@@ -1364,10 +1364,10 @@ body.plain-bg { background: var(--bg) !important; }
    ===================================================================== */
 .list.swipe-clip { overflow: hidden; }
 .li.swiping { position: relative; z-index: 1; background: var(--card); touch-action: pan-y; }
-.li.swiping::before, .li.swiping::after { position: absolute; top: 0; bottom: 0; width: 150px; display: flex; align-items: center; font-weight: 750; font-size: .86rem; color: #fff; padding: 0 18px; transition: filter .15s; }
-.li.swiping::before { content: "✓  Erledigt"; right: 100%; justify-content: flex-end; background: #16a34a; filter: saturate(.4) brightness(1.1); }
-.li.swiping::after { content: "Neuer Termin"; left: 100%; justify-content: flex-start; background: #f59e0b; filter: saturate(.4) brightness(1.1); }
-.li.swiping.sw-r::before, .li.swiping.sw-l::after { filter: none; }
+.li.swiping::before, .li.swiping::after { position: absolute; top: 0; bottom: 0; width: 150px; display: flex; align-items: center; font-weight: 750; font-size: .86rem; color: #fff; padding: 0 14px; white-space: nowrap; transition: filter .15s; }
+.li.swiping::before { content: "✓  Erledigt"; right: 100%; justify-content: flex-end; background: #15803d; filter: saturate(.4) brightness(1.1); }
+.li.swiping::after { content: "Neuer Termin"; left: 100%; justify-content: flex-start; background: #b45309; filter: saturate(.4) brightness(1.1); }
+.li.swiping.swipe-r::before, .li.swiping.swipe-l::after { filter: none; }
 .li.swiping .chev { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .li.swiping { transition: none !important; } }
 

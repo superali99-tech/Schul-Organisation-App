@@ -130,7 +130,7 @@ const MxHome = {
   // Kacheln lückenlos packen: Höhe messen und auf ein Raster von 28 Pixeln aufrunden
   pack(grid) {
     if (!grid || !grid.clientWidth) return;
-    const w = grid.clientWidth, n = w < 600 ? 4 : w < 1080 ? 8 : 12;
+    const w = grid.clientWidth, n = w < 600 ? 4 : w < 1080 ? 8 : 12, v = grid.closest('.view'), y = v ? v.scrollTop : 0;
     grid.style.setProperty('--cols', n);
     const els = [...grid.children];
     grid.classList.add('measure');
@@ -138,6 +138,7 @@ const MxHome = {
     grid.classList.remove('measure');
     const gap = parseFloat(getComputedStyle(grid).rowGap) || 10;
     els.forEach((e, i) => { e.style.gridRowEnd = 'span ' + Math.max(4, Math.ceil((h[i] + gap - 1) / 28)); });
+    if (v && v.scrollTop !== y) v.scrollTop = y; // beim Messen ist die Seite kurz niedriger
   },
   // Große Fläche oben: was jetzt dran ist
   hero(acts) {
@@ -280,6 +281,21 @@ MxHome.bind = (grid) => {
       requestAnimationFrame(() => { e.style.transition = 'transform .18s'; e.style.transform = ''; });
     });
   };
+  const tiles = () => [...grid.querySelectorAll('.tile2[data-tid]')];
+  // Wohin gehört die gezogene Kachel? Rechnet für jede Stelle der Reihenfolge aus, wo das Raster (dense, Zeilen zu 28 Pixeln)
+  // sie hinlegen würde, und nimmt die Stelle, die dem Finger am nächsten ist. So springt nichts hin und her.
+  const slot = (g, e) => {
+    const R = grid.getBoundingClientRect(), n = +grid.style.getPropertyValue('--cols') || 4, gap = parseFloat(getComputedStyle(grid).columnGap) || 10, cw = (R.width + gap) / n, occ = [];
+    const span = (x) => [Math.min(n, Math.round((x.offsetWidth + gap) / cw)), parseInt(x.style.gridRowEnd.replace(/\D+/g, ''), 10) || 4];
+    const fit = ([w, h]) => { for (let r = 0; ; r++) for (let c = 0; c + w <= n; c++) { const m = ((1 << w) - 1) << c; let ok = true; for (let i = r; ok && i < r + h; i++) ok = !(occ[i] & m); if (ok) return { c, r, m, h }; } };
+    const x = e.clientX - g.ox - R.left, y = e.clientY - g.oy - R.top, me = span(g.el), all = tiles(), cur = all.indexOf(g.el), o = all.filter((q) => q !== g.el), d = [];
+    for (let k = 0; k <= o.length; k++) {
+      const f = fit(me); d.push(Math.hypot(f.c * cw - x, f.r * 28 - y));
+      if (k < o.length) { const q = fit(span(o[k])); for (let i = q.r; i < q.r + q.h; i++) occ[i] = (occ[i] || 0) | q.m; }
+    }
+    let b = cur; d.forEach((v, k) => { if (v < d[b] - 1 || (v < d[b] + 1 && Math.abs(k - cur) < Math.abs(b - cur))) b = k; });
+    return b !== cur && d[b] + 14 < d[cur] ? b : -1;
+  };
   let hold = 0, start = null;
   const pick = (el, e) => {
     const r = el.getBoundingClientRect();
@@ -306,15 +322,8 @@ MxHome.bind = (grid) => {
     }
     const g = MxHome.drag; g.moved = true; e.preventDefault();
     place(e);
-    const others = [...grid.querySelectorAll('.tile2[data-tid]')].filter((x) => x !== g.el);
-    const hit = others.find((x) => { const r = x.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
-    if (hit && hit !== g.last) {
-      g.last = hit;
-      const all = [...grid.children]; const before = all.indexOf(g.el) > all.indexOf(hit);
-      flip(() => grid.insertBefore(g.el, before ? hit : hit.nextSibling));
-      place(e);
-      setTimeout(() => { if (MxHome.drag === g) g.last = null; }, 220);
-    }
+    const k = slot(g, e);
+    if (k >= 0) { const o = tiles().filter((x) => x !== g.el); flip(() => grid.insertBefore(g.el, o[k] || (o.length ? o[o.length - 1].nextSibling : null))); place(e); }
     // Am Rand mitscrollen
     const v = $('#view'), b = v.getBoundingClientRect();
     if (e.clientY > b.bottom - 60) v.scrollTop += 10; else if (e.clientY < b.top + 60) v.scrollTop -= 10;
@@ -349,7 +358,7 @@ A['mx-tile-menu'] = (el) => {
   const cur = x.c || '';
   const m = UI.open({
     title: T.l.replace(/&shy;/g, ''), cls: 'modal-dialog tile-dlg',
-    body: `<div class="field"><span>Größe</span><div class="seg">${T.sz.map((s) => `<button type="button" class="${s === x.s ? 'on' : ''}" data-sz="${s}">${MX_SIZES[s]}</button>`).join('')}</div></div>
+    body: `<div class="field"><span>Größe</span><div class="seg">${Object.keys(MX_SIZES).filter((s) => T.sz.includes(s)).map((s) => `<button type="button" class="${s === x.s ? 'on' : ''}" data-sz="${s}">${MX_SIZES[s]}</button>`).join('')}</div></div>
       <div class="field"><span>Farbe</span><div class="covers">${['', ...MX_COVERS].map((c) => `<button type="button" class="${c === cur ? 'on' : ''}" data-col="${c}" style="background:${c || 'var(--sheet)'};color:${c ? mxInk(c) : 'var(--text)'}" aria-label="${c ? 'Farbe ' + c : 'Ohne Farbe'}">${c === cur ? icon('check') : c ? '' : 'A'}</button>`).join('')}</div></div>`,
     foot: `<button class="btn btn-danger" data-x="del">${icon('trash-2')}Entfernen</button><span class="sp"></span><button class="btn btn-primary" data-x="ok">Fertig</button>`,
     onMount: (sh, mm) => {

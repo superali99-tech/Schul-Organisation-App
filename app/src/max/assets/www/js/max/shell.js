@@ -110,6 +110,12 @@ const MxShell = {
       return { title: 'Fehler', html: `<div class="banner warn">${icon('triangle-alert')}<div>Beim Anzeigen ist ein Fehler aufgetreten.<br><small>${esc(e.message)}</small></div></div>` };
     }
   },
+  // Platz für Hinweise: über dem runden Knopf, über der Leiste von Tafel und Cockpit oder oben, wenn ein Fenster offen ist
+  toasts() {
+    const b = $('#toasts'), f = $('#fab'), up = UI.stack.length, bar = !up && $('#app').classList.contains('stage') && $('#view').querySelector('#wb-bar, .ck-foot'), y = bar ? bar.getBoundingClientRect().top : 0;
+    b.className = up ? 'up' : f && !f.hidden && f.offsetWidth ? 'fb' : '';
+    b.style.bottom = y > window.innerHeight / 2 ? `${Math.round(window.innerHeight - y + 12)}px` : '';
+  },
   leave(v) { if (v && v.unmount) { try { v.unmount(); } catch (e) { console.error(e); } } },
   fill(el, v, path, { top, restore }) {
     const prev = el.scrollTop;
@@ -119,10 +125,12 @@ const MxShell = {
     // Lesbare Schrift auf Klassenfarben (Stundenplan)
     el.querySelectorAll('[style*="--cc:"]').forEach((x) => { const c = mxCover(x.style.getPropertyValue('--cc').trim()); x.style.setProperty('--cc', c); x.style.setProperty('--ci', mxInk(c)); });
     if (top) el.classList.add('enter'); // die Teile sind neu, die Bewegung startet also von selbst
-    if (top && !restore) el.scrollTop = 0;
-    else if (restore && App._scroll[path] != null) el.scrollTop = App._scroll[path];
-    else el.scrollTop = prev;
+    const y = top && !restore ? 0 : restore && App._scroll[path] != null ? App._scroll[path] : prev;
+    el.scrollTop = y;
+    const cut = el.scrollTop;
     if (v.mount) { try { v.mount(el); } catch (e) { console.error(e); } }
+    // Kacheln und Listen bekommen ihre Höhe erst beim Aufbauen: danach an die alte Stelle zurück
+    if (y > cut + 1 && el.scrollTop === cut) el.scrollTop = y;
     Max.onDraw.forEach((f) => f(el));
   },
 };
@@ -172,7 +180,7 @@ if (Max.on()) {
       fab.setAttribute('aria-label', v.fab.label || 'Neu');
       fab.hidden = false;
     } else fab.hidden = true;
-    const ts = $('#toasts'); if (ts.childElementCount && !UI.stack.length) ts.className = !fab.hidden && fab.offsetWidth ? 'fb' : '';
+    if ($('#toasts').childElementCount && !UI.stack.length) MxShell.toasts();
     // Detailbereich
     const pane = $('#pane');
     pane.hidden = !d;
@@ -227,7 +235,7 @@ if (Max.on()) {
   Max.onDraw.push((el) => Max.toneAll(el));
   const baseOpen = UI.open; UI.open = function (o) { const m = baseOpen.call(this, o); Max.toneAll(m.el); m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); }); return m; };
   // Immer nur ein Hinweis. Ist ein Fenster offen, steht er oben, damit er keine Knöpfe verdeckt.
-  const baseToast = UI.toast; UI.toast = function (...a) { const b = $('#toasts'), f = $('#fab'); b.replaceChildren(); b.className = UI.stack.length ? 'up' : f && !f.hidden && f.offsetWidth ? 'fb' : ''; baseToast.apply(this, a); };
+  const baseToast = UI.toast; UI.toast = function (...a) { $('#toasts').replaceChildren(); MxShell.toasts(); baseToast.apply(this, a); };
   // Nach jedem Speichern: Zähler in der Seitenleiste nachziehen
   Store.onSave(debounce(() => { if (App.views && App.views.main) MxShell.drawSide(App._main || App.path, App.views.main); }, 300));
 }

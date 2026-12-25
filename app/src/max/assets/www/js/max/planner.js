@@ -9,9 +9,12 @@ function mxSort(box, item, handle, done) {
     let y0 = e.clientY, moved = false; it.classList.add('mxd');
     const near = (k) => { let n = it[k]; while (n && !n.matches(item)) n = n[k]; return n; };
     const move = (v) => {
-      it.style.transform = `translateY(${v.clientY - y0}px)`; const r = it.getBoundingClientRect(), a = near('previousElementSibling'), b = near('nextElementSibling');
-      const swap = (put) => { const t = it.offsetTop; put(); y0 += it.offsetTop - t; it.style.transform = `translateY(${v.clientY - y0}px)`; moved = true; Native.call('vibrate', 8); };
-      if (a && r.top < a.getBoundingClientRect().top + a.offsetHeight / 2 - 4) swap(() => box.insertBefore(it, a)); else if (b && r.bottom > b.getBoundingClientRect().top + b.offsetHeight / 2 + 4) swap(() => box.insertBefore(b, it));
+      it.style.transform = `translateY(${v.clientY - y0}px)`; const y = v.clientY, a = near('previousElementSibling'), b = near('nextElementSibling');
+      // Der Finger entscheidet, nicht die Höhe der Zeile: So landet auch eine hohe Zeile genau dort, wo man sie hinzieht
+      const half = (n) => Math.min(it.offsetHeight, n.offsetHeight) / 2, mid = (n) => { const q = n.getBoundingClientRect(); return q.top + q.height / 2; };
+      const swap = (put) => { const o = it.offsetTop; put(); y0 += it.offsetTop - o; it.style.transform = `translateY(${v.clientY - y0}px)`; moved = true; Native.call('vibrate', 8); };
+      // Verschoben wird immer der Nachbar: Die gezogene Zeile bleibt im Baum, sonst verliert sie den Finger
+      if (a && y - half(a) < mid(a) - 4) swap(() => box.insertBefore(a, it.nextSibling)); else if (b && y + half(b) > mid(b) + 4) swap(() => box.insertBefore(b, it));
     };
     const up = () => { h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); it.classList.remove('mxd'); it.style.transform = ''; if (moved) done([...box.querySelectorAll(item)].map((x) => x.dataset.id)); };
     h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);

@@ -448,7 +448,7 @@ async function checkFlow(el, { title, later, laterSub, done, postpone, edit, rem
   let st = null;
   const reset = (li) => {
     li.style.transition = 'transform .28s cubic-bezier(.2, .8, .2, 1)'; li.style.transform = '';
-    setTimeout(() => { li.style.transition = ''; li.classList.remove('swiping', 'sw-r', 'sw-l'); const l = li.closest('.list'); if (l) l.classList.remove('swipe-clip'); }, 300);
+    setTimeout(() => { li.style.transition = ''; li.classList.remove('swiping', 'swipe-r', 'swipe-l'); const l = li.closest('.list'); if (l) l.classList.remove('swipe-clip'); }, 300);
   };
   document.addEventListener('touchstart', (e) => {
     st = null;
@@ -475,7 +475,7 @@ async function checkFlow(el, { title, later, laterSub, done, postpone, edit, rem
     st.li.style.transform = `translateX(${st.dx}px)`;
     const r = st.dx > 80, l = st.dx < -80;
     if ((r || l) && !st.buzz) { st.buzz = true; Native.call('vibrate', 10); } else if (!r && !l) st.buzz = false;
-    st.li.classList.toggle('sw-r', r); st.li.classList.toggle('sw-l', l);
+    st.li.classList.toggle('swipe-r', r); st.li.classList.toggle('swipe-l', l);
   }, { passive: false });
   const end = () => {
     if (!st) return;
