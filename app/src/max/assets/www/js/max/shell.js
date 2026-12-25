@@ -4,7 +4,7 @@
 // Seiten, die am PC rechts neben ihrer Liste aufgehen
 const MX_DETAIL = [
   /^\/(student|assessment|lesson|attendance|room)\/./, /^\/(mail|chat|settings|kids)\/./,
-  /^\/pro\/(ruecklauf|foerder|raster|aufgaben|entwurf)\/./, /^\/mx\/(akte|was|ausflug|umfrage|deck|ablage|test|plan)\/./,
+  /^\/pro\/(ruecklauf|foerder|raster|aufgaben|entwurf)\/./, /^\/mx\/(akte|was|ausflug|umfrage|monat|deck|ablage|test|plan)\/./,
 ];
 // Seiten, die immer die ganze Breite brauchen (neben ihnen geht nichts auf)
 const MX_SOLO = [/^\/(studio|update|upgrade|legal|about)(\/|$)/, /^\/mx\/(cockpit|tafel|zeugnis|sitz)(\/|$)/, /^\/tool\//];

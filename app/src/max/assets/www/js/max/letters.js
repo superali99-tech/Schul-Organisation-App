@@ -28,7 +28,7 @@ const MxLetter = {
   val(k, s, L = {}) {
     const o = L.o || MxLetter.span(), m = s.gender === 'm', w = s.gender === 'w', V = s.firstName || sName(s), cap = (x) => x[0].toUpperCase() + x.slice(1);
     switch (k) {
-      case 'Anrede': return s.parentName ? `Guten Tag ${s.parentName}` : `Liebe Eltern von ${V}`;
+      case 'Anrede': return s.parentName ? `Guten Tag ${s.parentName.replace(/^Fam\.\s*/i, 'Familie ')}` : `Liebe Eltern von ${V}`;
       case 'Vorname': return V; case 'Nachname': return s.lastName || ''; case 'Name': return sName(s); case 'Klasse': return cName(s.classId); case 'Eltern': return s.parentName || `Eltern von ${V}`;
       case 'er/sie': return m ? 'er' : w ? 'sie' : V; case 'Er/Sie': return cap(MxLetter.val('er/sie', s, L)); case 'ihn/sie': return m ? 'ihn' : w ? 'sie' : V; case 'ihm/ihr': return m ? 'ihm' : w ? 'ihr' : V;
       case 'sein/ihr': return m ? 'sein' : w ? 'ihr' : V + 's'; case 'Sein/Ihr': return cap(MxLetter.val('sein/ihr', s, L));
@@ -80,6 +80,13 @@ const MxLetter = {
     if (!rec.to.length) return false;
     rec.labels = Object.keys(by).map((cid) => `${plural(by[cid].length, 'Brief', 'Briefe')} an Eltern der ${cName(cid)}`); rec.kids = by; st.sent = [rec, ...st.sent].slice(0, 300); save();
     const ids = Object.keys(by), run = (i) => { if (i < ids.length) KidsHub.sendMsg(ids[i], by[ids[i]], { onClose: () => setTimeout(() => run(i + 1), 300) }); }; run(0); return true;
+  },
+  // Fertige Briefe verschicken: Wer Schulplan Kids hat, bekommt sie dort, der Rest wird gedruckt. done(how, briefe) merkt sich, was raus ist.
+  async go(l, title, { print = (x) => MxLetter.print(x, title), done = () => {} } = {}) {
+    const on = l.filter((x) => MxLetter.on(x.s)), off = l.filter((x) => !MxLetter.on(x.s)), pr = (x) => { x.forEach((q) => MxLetter.log(q.s, q.subj, 'print', q.text)); done('print', x); print(x); };
+    if (!on.length) { UI.menu('Noch ist kein Kind verbunden', [{ l: 'Alle drucken', s: plural(l.length, 'Seite', 'Seiten'), i: 'printer', fn: () => pr(l) }, { l: 'Schulplan Kids verbinden', s: 'Dann kommen die Briefe direkt bei den Eltern an', i: 'smile', fn: () => App.navigate('/kids') }]); return; }
+    if (off.length) { const v = await UI.menu(`${plural(on.length, 'Brief geht', 'Briefe gehen')} an Schulplan Kids`, [{ v: 'both', l: 'Senden, den Rest drucken', s: plural(off.length, 'Seite zum Drucken', 'Seiten zum Drucken'), i: 'printer' }, { v: 'on', l: 'Nur senden', i: 'send' }]); if (!v) return; if (v === 'both') pr(off); }
+    done('kids', on); MxLetter.kids(on, title);
   },
   // Einzelner fertiger Brief (Automatik, Schülerakte)
   one(s, o) {
@@ -145,11 +152,9 @@ if (Max.on()) {
   A['lt-step'] = (el) => { const n = MxLetter.to(MxLetter.get(MxLetter.cur)).length; if (n) { MxLetter.i = (MxLetter.i + Number(el.dataset.v) + n) % n; MxLetter.prev(); } };
   A['lt-print'] = (el) => { const L = L_(el), l = MxLetter.letters(L); l.forEach((x) => MxLetter.log(x.s, x.subj, 'print', x.text)); MxLetter.mark(L, 'print', l.length); MxLetter.print(l, L.t); };
   A['lt-send'] = async (el) => {
-    const L = L_(el), l = MxLetter.letters(L), on = l.filter((x) => MxLetter.on(x.s)), off = l.filter((x) => !MxLetter.on(x.s)), open = /\[[^\]\n]+\]/.exec(l.map((x) => x.text).join('\n'));
+    const L = L_(el), l = MxLetter.letters(L), open = /\[[^\]\n]+\]/.exec(l.map((x) => x.text).join('\n'));
     if (open && !(await UI.confirm(`Im Text steht noch ${esc(open[0])}. Trotzdem senden?`, { ok: 'Trotzdem senden' }))) return;
-    if (!on.length) { UI.menu('Noch ist kein Kind verbunden', [{ l: 'Alle drucken', s: plural(l.length, 'Seite', 'Seiten'), i: 'printer', fn: () => A['lt-print'](el) }, { l: 'Schulplan Kids verbinden', s: 'Dann kommen die Briefe direkt bei den Eltern an', i: 'smile', nav: '/kids', fn: () => App.navigate('/kids') }]); return; }
-    if (off.length) { const v = await UI.menu(`${plural(on.length, 'Brief geht', 'Briefe gehen')} an Schulplan Kids`, [{ v: 'both', l: 'Senden, den Rest drucken', s: plural(off.length, 'Seite zum Drucken', 'Seiten zum Drucken'), i: 'printer' }, { v: 'on', l: 'Nur senden', i: 'send' }]); if (!v) return; if (v === 'both') { off.forEach((x) => MxLetter.log(x.s, x.subj, 'print', x.text)); MxLetter.print(off, L.t); } }
-    MxLetter.mark(L, 'kids', on.length); MxLetter.kids(on, L.t);
+    MxLetter.go(l, L.t, { done: (how, x) => MxLetter.mark(L, how, x.length) });
   };
   A['lt-menu'] = (el) => { const L = L_(el); UI.menu(L.t, [{ l: 'Umbenennen', i: 'pencil', fn: async () => { const n = await UI.prompt('Name des Briefs', { value: L.t }); if (n && n.trim()) { L.t = n.trim(); re(); } } }, { l: 'Kopie anlegen', i: 'copy', fn: () => { const n = { ...deepCopy(L), id: uid(), t: L.t + ' (Kopie)', sent: [], at: new Date().toISOString() }; MxLetter.st().list.unshift(n); save(); App.navigate('/mx/brief/' + n.id, { replace: true }); } }, { l: 'Löschen', i: 'trash-2', danger: true, fn: () => { const l = MxLetter.st().list, i = l.indexOf(L); l.splice(i, 1); save(); App.back(); UI.toast('Brief gelöscht', { undo: () => { l.splice(i, 0, L); save(); App.refresh(); } }); } }]); };
 }
