@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de" class="mx">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef0f3">
+  <title>Schulplan Max</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Schulplan Max">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <script>
+    // Farbschema sofort setzen (verhindert helles Aufblitzen beim Start)
+    (function () {
+      var t = null, b = null;
+      try { t = localStorage.getItem('sp-theme'); b = localStorage.getItem('sp-max-bg'); } catch (e) {}
+      if (!t) { try { t = window.Android && Android.isSystemDark() ? 'dark' : (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) { t = 'light'; } }
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.style.background = b || (t === 'dark' ? '#0c0f12' : '#eef0f3');
+    })();
+  </script>
+  <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/all.css">
+  <link rel="preload" href="js/all.js" as="script">
+</head>
+<body class="edition-max">
+  <div id="app">
+    <aside id="side" aria-label="Navigation"></aside>
+    <header id="topbar"></header>
+    <main id="view" class="view"></main>
+    <section id="pane" class="pane" hidden aria-label="Details"><div class="pane-h" id="pane-h"></div><div class="view" id="pane-v"></div></section>
+    <button id="fab" class="fab" hidden></button>
+    <nav id="bottomnav">
+      <button data-nav="/today" data-root data-tab="today"><span class="nav-ic" id="nav-today"></span><span class="nav-l">Start</span></button>
+      <button data-nav="/timetable" data-root data-tab="timetable"><span class="nav-ic" id="nav-tt"></span><span class="nav-l">Plan</span></button>
+      <button class="nav-cmd" data-act="mx-cmd" aria-label="Suchen oder Befehl geben"><span class="nav-ic" id="nav-cal"></span></button>
+      <button data-nav="/classes" data-root data-tab="classes"><span class="nav-ic" id="nav-cl"></span><span class="nav-l">Klassen</span></button>
+      <button data-nav="/more" data-root data-tab="more"><span class="nav-ic" id="nav-more"></span><span class="nav-l">Mehr</span></button>
+    </nav>
+  </div>
+  <div id="modals"></div>
+  <div id="mx-layer"></div>
+  <div id="toasts"></div>
+  <div id="lock" hidden></div>
+  <div id="print-area"></div>
+
+  <script src="js/all.js"></script>
+</body>
+</html>

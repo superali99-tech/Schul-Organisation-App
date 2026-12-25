@@ -448,7 +448,7 @@ async function checkFlow(el, { title, later, laterSub, done, postpone, edit, rem
   let st = null;
   const reset = (li) => {
     li.style.transition = 'transform .28s cubic-bezier(.2, .8, .2, 1)'; li.style.transform = '';
-    setTimeout(() => { li.style.transition = ''; li.classList.remove('swiping', 'sw-r', 'sw-l'); const l = li.closest('.list'); if (l) l.classList.remove('swipe-clip'); }, 300);
+    setTimeout(() => { li.style.transition = ''; li.classList.remove('swiping', 'swipe-r', 'swipe-l'); const l = li.closest('.list'); if (l) l.classList.remove('swipe-clip'); }, 300);
   };
   document.addEventListener('touchstart', (e) => {
     st = null;
@@ -475,7 +475,7 @@ async function checkFlow(el, { title, later, laterSub, done, postpone, edit, rem
     st.li.style.transform = `translateX(${st.dx}px)`;
     const r = st.dx > 80, l = st.dx < -80;
     if ((r || l) && !st.buzz) { st.buzz = true; Native.call('vibrate', 10); } else if (!r && !l) st.buzz = false;
-    st.li.classList.toggle('sw-r', r); st.li.classList.toggle('sw-l', l);
+    st.li.classList.toggle('swipe-r', r); st.li.classList.toggle('swipe-l', l);
   }, { passive: false });
   const end = () => {
     if (!st) return;
@@ -705,7 +705,7 @@ const Lock = {
     const draw = (err) => {
       el.innerHTML = `<div class="lock-box">
         <div class="lock-ic">${icon('lock')}</div>
-        <h2>${esc(st.teacher ? 'Hallo ' + st.teacher : 'Schulplan')}</h2>
+        <h2>${esc(st.teacher ? ['Hallo', st.title, st.teacher].filter(Boolean).join(' ') : 'Schulplan')}</h2>
         <p class="muted">PIN eingeben</p>
         <div class="pin-dots ${err ? 'err' : ''}">${[0, 1, 2, 3, 4, 5].slice(0, Math.max(4, entered.length)).map((i) => `<i class="${i < entered.length ? 'on' : ''}"></i>`).join('')}</div>
         <div class="pin-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div>
@@ -761,6 +761,22 @@ document.addEventListener('keydown', (e) => {
 });
 
 A['app-back'] = () => App.back();
+
+// Tastatur am Handy offen (das Bild wird niedriger, ein Textfeld ist aktiv): Leiste unten und runder Knopf machen Platz,
+// damit nichts das Feld verdeckt, in das man gerade schreibt
+const KeysUp = { full: {} };
+KeysUp.check = () => {
+  const e = document.activeElement, w = window.innerWidth, h = window.innerHeight;
+  const text = !!e && (e.isContentEditable || e.tagName === 'TEXTAREA' || (e.tagName === 'INPUT' && !/^(checkbox|radio|range|button|submit|reset|file|color|image)$/.test(e.type)));
+  const full = KeysUp.full[w] = Math.max(KeysUp.full[w] || 0, h), on = text && w < 900 && h < full - 130;
+  if (!document.body || document.body.classList.contains('keys') === on) return;
+  document.body.classList.toggle('keys', on);
+  if (on) e.scrollIntoView({ block: 'nearest' });
+};
+window.addEventListener('resize', KeysUp.check);
+document.addEventListener('focusin', KeysUp.check);
+document.addEventListener('focusout', () => setTimeout(KeysUp.check, 80));
+KeysUp.check();
 
 // Für Aufrufe aus der nativen Hülle (Android/Windows): „window.App" muss existieren
 window.App = App;

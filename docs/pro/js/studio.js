@@ -1324,7 +1324,7 @@ App.def('/studio', () => {
   }
   h += `<p class="small text2 stg-foot">${icon('shield-check')} Designs, Fotos und Bilder bleiben auf deinem Gerät und sind in deiner Datensicherung enthalten. Fotos von Schüler:innen nur mit Einwilligung verwenden.</p>`;
   return {
-    title: 'Designstudio', icon: 'palette', tab: 'more', html: h, sub: pro ? 'Mit Schulplan Pro' : '',
+    title: 'Designstudio', icon: 'palette', tab: 'more', html: h, sub: typeof edMax === 'function' && edMax() ? 'Alle Vorlagen und Werkzeuge' : pro ? 'Mit Schulplan Pro' : '',
     actions: [{ icon: 'file-plus', act: 'st-blank', label: 'Neues Design' }],
     mount: () => Studio.mountGallery(),
   };

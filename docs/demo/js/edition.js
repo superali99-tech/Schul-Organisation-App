@@ -20,6 +20,34 @@ function lcB64(s) {
 // Geheime Hausschlüssel für Pro, Schullizenz, Pro-App und die normale Schulplan-App: Im Code steht nur
 // ein gesalzener PBKDF2-Fingerabdruck, nie der Schlüssel selbst. Groß-/Kleinschreibung, Leerzeichen und Bindestriche spielen keine Rolle.
 const MASTER_KEYS = { pro: { s: '6GPQUmyraupNew-XjhV6oQ', h: 'EmZM4aqYQWIC5hjiF95lcrs26k9fNHyzsLg_Zep1fes' }, lic: { s: 'dw-iMQEI-hMf-2cBHvY35w', h: '9vyH1f4--dvuhVdI8kjViZmgWDxnZPfrrSoWVYOkPj8' }, app: { s: 'rw2rfyxCasGw-dkv5Cs6eQ', h: 'XrIo2mbmjy8JqlAJC_rWJunFirtOqZfEnU57VZnPbx8' }, plan: { s: '7TRJIglmGmyY42XvxfqFMQ', h: 'fR0gQEJiaWeLHAlbUKRNvSG4kE692K-injs3rOv0tJg' } };
+MASTER_KEYS.max = { s: 'gEUsZWgReV3ARYNE4_pNqA', h: 'zE1lyAVF-BGPmfDDZEwQbqpjrhaxsEjCRbLM045ALs4' };
+// Zugangspasswort von Schulplan Max: Der Prüfwert hängt am Lizenzschlüssel – ohne ihn lässt sich das Passwort nicht durchprobieren
+const MAX_PASS = { s: 'NqlBe8vRHaYMippwn3GrAg', h: 'urJ7RJbnnXemUzn3aBXkRVHSz1vVaX7CN404ZKfcetA' };
+// Eigene Apps mit eigenem Lizenzschlüssel: Schulplan Pro und Schulplan Max (Max enthält alles aus Pro)
+function edOwn() { return typeof EDITION !== 'undefined' && (EDITION === 'pro' || EDITION === 'max'); }
+function edMax() { return typeof EDITION !== 'undefined' && EDITION === 'max'; }
+// Passwort gegen einen Prüfwert { s, h } prüfen (PBKDF2). Beim Hausschlüssel gehört der Schlüssel zum Prüfwert.
+async function maxPassIs(pass, m, key) {
+  const t = String(pass || '').trim() + (key ? '|' + String(key).toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
+  if (!m || !m.s || !m.h || !String(pass || '').trim() || !(window.crypto && crypto.subtle)) return false;
+  try {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(t), 'PBKDF2', false, ['deriveBits']);
+    const got = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: lcB64(m.s), iterations: 210000, hash: 'SHA-256' }, base, 256));
+    const want = lcB64(m.h);
+    let d = got.length ^ want.length;
+    for (let i = 0; i < got.length; i++) d |= got[i] ^ want[i];
+    return d === 0;
+  } catch (e) { return false; }
+}
+// Schutz vor Ausprobieren: nach 5 falschen Versuchen Wartezeit (30 s, dann immer länger, höchstens 15 Minuten)
+const MaxTry = {
+  K: 'sp-max-try',
+  get() { try { return JSON.parse(localStorage.getItem(MaxTry.K)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } },
+  set(v) { try { if (v) localStorage.setItem(MaxTry.K, JSON.stringify(v)); else localStorage.removeItem(MaxTry.K); } catch (e) { /* egal */ } },
+  left() { return Math.max(0, Math.ceil((MaxTry.get().until - Date.now()) / 1000)); },
+  fail() { const t = MaxTry.get(); t.n += 1; if (t.n >= 5) t.until = Date.now() + Math.min(900, 30 * 2 ** (t.n - 5)) * 1000; MaxTry.set(t); },
+  text() { const s = MaxTry.left(); return `Zu viele falsche Versuche. Bitte warte ${s >= 60 ? plural(Math.ceil(s / 60), 'Minute', 'Minuten') : plural(s, 'Sekunde', 'Sekunden')}.`; },
+};
 async function masterKeyIs(kind, input) {
   const m = MASTER_KEYS[kind];
   const k = String(input || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -121,7 +149,8 @@ const Edition = {
   apply() {
     document.body.classList.toggle('edition-demo', Edition.demo());
     document.body.classList.toggle('edition-pro', EDITION === 'pro');
-    document.title = { demo: 'Schulplan Demo', pro: 'Schulplan Pro' }[EDITION] || 'Schulplan';
+    document.body.classList.toggle('edition-max', edMax());
+    document.title = { demo: 'Schulplan Demo', pro: 'Schulplan Pro', max: 'Schulplan Max' }[EDITION] || 'Schulplan';
     if (EDITION === 'pro') {
       // Schulplan Pro: Startseite heißt „Zentrale“
       const n = document.getElementById('nav-today');

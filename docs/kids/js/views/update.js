@@ -5,6 +5,20 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '5.0.0', items: [
+    'Schulplan Max: Neues Aussehen: Startseite aus Kacheln, ein Feld für Suche und Befehle, Liste und Details nebeneinander, Stunden-Cockpit und Beamer-Ansicht',
+    'Schulplan Max: Zeit sparen: Handy und PC auf gleichem Stand, Automatik, Serienbriefe, Vertretungs-Vorschlag, Fotos und Dateien zu jeder Stunde',
+    'Schulplan Max: Noten und Zeugnis: Zeugnis-Assistent, „Was wäre, wenn …“, Noten-Warnung, Schülerakte und Ankreuztests mit der Kamera',
+    'Schulplan Max: Unterricht: Jahresplaner, Sitzplan und Gruppen mit Regeln, digitale Tafel und Ausflugs-Planer',
+    'Schulplan Max: Eltern und Kinder: Zustimmung mit Unterschrift, Sprechtag, Umfragen, Monatsbericht, Lernkarten und Quiz',
+    'Kollegium: In deinem Profil kannst du deine Unterrichtszeiten zeigen. Andere sehen nur Tag, Stunde und Klasse und wissen so, wer eine Vertretung übernehmen kann',
+    'Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe, Förderpläne und Zugänge dazu. „Rückgängig“ holt alles zurück',
+    'Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung',
+    'Neu als eigene App: Schulplan Max mit 24 zusätzlichen Funktionen. Mehr dazu auf der Website',
+    'Schulplan Kids: Fragen deiner Lehrkraft beantworten: zustimmen (auf Wunsch mit Unterschrift), einen Termin für den Sprechtag aussuchen oder bei einer Umfrage mitmachen',
+    'Schulplan Kids: Lernkarten von deiner Lehrkraft üben, mit Karten, Quiz und Paaren. Fürs Üben gibt es Abzeichen',
+    'Schulplan Kids: neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung',
+  ] },
   { v: '4.5.0', items: [
     'Neu: die Schul-Mail – ein eigenes Postfach in Schulplan. Schreib E-Mails an einzelne Kolleg:innen, an das ganze Kollegium, an Klassen, einzelne Kinder oder ihre Eltern und an jede andere E-Mail-Adresse',
     'Schul-Mail ohne Server: E-Mails im Kollegium sind Ende-zu-Ende verschlüsselt und kommen mit dem Team-Abgleich an, Kinder und Eltern erreichst du über Schulplan Kids',
@@ -261,6 +275,7 @@ function cmpVersion(a, b) {
 }
 
 const UPD_SITE = 'https://superali99-tech.github.io/Schul-Organisation-App/';
+const updMax = () => typeof edMax === 'function' && edMax();
 const UPD_KEY = 'schulplan-upd-' + (typeof EDITION !== 'undefined' ? EDITION : 'full');
 function updOpen(url) { if (Native.has) location.href = url; else window.open(url, '_blank', 'noopener'); }
 function updApp() { return typeof authAppName === 'function' ? authAppName() : 'Schulplan'; }
@@ -322,7 +337,7 @@ const Update = {
   },
   platformIcon() { const p = Update.platform(); return p === 'Android' || p === 'iPhone & iPad' ? 'smartphone' : p === 'Web-App' ? 'globe' : p === 'Mac' ? 'laptop' : 'monitor'; },
   auto() { return S.settings.updAuto !== false; },
-  siteUrl() { return UPD_SITE + (typeof EDITION !== 'undefined' && EDITION === 'kids' ? '#kids' : Update.kind() === 'ios' ? '#iphone' : '#download'); },
+  siteUrl() { return UPD_SITE + (updMax() ? 'schulplan-max.html#download' : typeof EDITION !== 'undefined' && EDITION === 'kids' ? '#kids' : Update.kind() === 'ios' ? '#iphone' : '#download'); },
   /** Android prüft auch im Hintergrund: ohne Adressen (automatische Suche aus) bleibt das aus */
   syncNative() { if (Native.has) Native.call('setUpdateUrls', Update.auto() ? JSON.stringify(Update.urls()) : '[]'); },
   fetchInfo() {
@@ -520,17 +535,18 @@ const Update = {
     const items = [];
     if (k !== 'web') items.push(setItem('refresh-cw', 'Automatisch suchen', k === 'native' && !window.SCHULPLAN_DESKTOP ? 'Beim Start und 2× täglich' : 'Beim Start und nach Pausen', 'title="Auch im Hintergrund – es werden keine Daten übertragen"', sw('upd-auto', Update.auto())));
     if (k === 'native' && !kids) items.push(setItem('sparkles', 'Neuerungen zeigen', 'Nach jedem Update einmal', '', sw('upd-news', S.settings.updNews !== false)));
-    items.push(setItem('globe', 'Downloads', kids ? 'Schulplan Kids auf der Website' : k === 'web' ? 'Für Android, Windows, Mac, Linux' : 'Selbst laden und installieren', 'data-act="upd-site"', icon('external-link', 'chev')));
+    items.push(setItem('globe', 'Downloads', kids ? 'Schulplan Kids auf der Website' : k === 'web' ? (updMax() ? 'Für Android und Windows' : 'Für Android, Windows, Mac, Linux') : 'Selbst laden und installieren', 'data-act="upd-site"', icon('external-link', 'chev')));
     items.push(setItem('copy', 'App-Infos kopieren', 'Version und letzte Prüfung', 'data-act="upd-copy"'));
     if (!kids) items.push(setItem('link', 'Update-Quelle', own ? 'Eigene Adresse aktiv' : 'Standard · Fortgeschritten', 'data-act="upd-source"'));
     return `<div class="section-title">${icon('settings')}Einstellungen</div><div class="card pad0"><div class="list">${items.join('')}</div></div>`;
   },
-  /** Neuerungen – in Schulplan Kids nur das, was die Kinder-App betrifft */
+  /** Neuerungen – in Schulplan Kids nur das, was die Kinder-App betrifft; Zeilen zu Schulplan Max nur dort */
   logList() {
     if (typeof EDITION !== 'undefined' && EDITION === 'kids') {
       return CHANGELOG.map((c) => ({ v: c.v, items: c.items.filter((n) => /^Schulplan Kids: /.test(n)).map((n) => n.replace(/^Schulplan Kids: /, '')) })).filter((c) => c.items.length);
     }
-    return CHANGELOG;
+    const own = /^Schulplan Max: /, max = updMax();
+    return CHANGELOG.map((c) => ({ ...c, items: c.items.filter((n) => max ? !/^Neu als eigene App: Schulplan Max/.test(n) : !own.test(n)).map((n) => n.replace(own, '')) }));
   },
   logHTML() {
     const raw = Update.q.trim(), q = raw.toLowerCase(), cur = Update.versionName();
@@ -672,10 +688,10 @@ function showWhatsNew() {
   save();
   if (!S.settings.onboarded || S.settings.updNews === false) return;
   // Ohne gespeicherte Version (erstes Update mit dieser Funktion) nur die aktuelle Version zeigen
-  const items = seen ? CHANGELOG.filter((c) => cmpVersion(c.v, v) <= 0 && cmpVersion(c.v, seen) > 0) : CHANGELOG.filter((c) => c.v === v);
+  const log = Update.logList(), items = seen ? log.filter((c) => cmpVersion(c.v, v) <= 0 && cmpVersion(c.v, seen) > 0) : log.filter((c) => c.v === v);
   if (!items.length) return;
   UI.open({
-    title: `Neu in Schulplan ${v} 🎉`,
+    title: `Neu in ${updMax() ? 'Schulplan Max' : 'Schulplan'} ${v} 🎉`,
     body: `${items.map((c) => `${c.video ? howtoVideoHTML(c.video, 'sm') : ''}<div class="f-section">${icon('sparkles')}Version ${c.v}</div><ul class="upd-notes">${c.items.map((n) => `<li>${icon('check')}<span>${esc(n)}</span></li>`).join('')}</ul>`).join('')}`,
     foot: '<span class="sp"></span><button class="btn btn-primary" data-x="ok">Super!</button>',
     onMount: (el, m) => { mountHowto(el); el.querySelector('[data-x="ok"]').addEventListener('click', () => m.close()); },

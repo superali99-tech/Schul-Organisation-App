@@ -1,0 +1,30 @@
+{
+  "name": "Schulplan Max",
+  "short_name": "Schulplan Max",
+  "description": "Schulplan Max: die Oberklasse von Schulplan – Startseite aus Kacheln, Stunden-Cockpit, digitale Tafel, Zeugnis-Assistent und alles aus Schulplan und Schulplan Pro. Mit Lizenzschlüssel.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14181d",
+  "theme_color": "#eef0f3",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "schulplan-max"
+}

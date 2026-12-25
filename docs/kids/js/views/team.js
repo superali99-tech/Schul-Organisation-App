@@ -82,6 +82,22 @@ function teamMemberName(id, short = false) {
 }
 
 // ------------------------------------------------------------------ Team-Logik
+// Unterrichtszeiten im Kollegium (freiwillig, im eigenen Profil einschaltbar): nur Wochentag, Stunde und Klasse
+const TeamTimes = {
+  build() {
+    const o = { A: {}, B: {} };
+    S.timetable.forEach((l) => { const c = cName(l.classId) || ''; (l.week === 'A' ? ['A'] : l.week === 'B' ? ['B'] : ['A', 'B']).forEach((w) => { (o[w][l.day] = o[w][l.day] || {})[l.period] = c; }); });
+    return o;
+  },
+  // Vor jedem Teilen auf den neuesten Stand bringen
+  refresh() {
+    const me = Team.me();
+    if (!me || !me.tt) return;
+    const n = TeamTimes.build();
+    if (JSON.stringify(n) !== JSON.stringify(me.tt)) { me.tt = n; me.updatedAt = Date.now(); me.by = me.id; }
+  },
+};
+
 const Team = {
   on() { return !!(S.team && S.team.id); },
   me() { return Team.on() ? S.team.members.find((m) => m.id === S.team.me) : null; },
@@ -111,6 +127,7 @@ const Team = {
   },
   collect() {
     const t = S.team;
+    TeamTimes.refresh();
     return deepCopy({ members: t.members, events: S.events.filter((e) => e.team === t.id), posts: t.posts, subs: t.subs, classes: t.classes, school: t.school, deleted: t.deleted,
       acks: t.acks || [], absences: t.absences || [], leader: t.leader || null, delSig: t.delSig || {}, removed: t.removed || {},
       duties: t.duties || [], rooms: t.rooms || [], bookings: t.bookings || [], polls: t.polls || [], votes: t.votes || [],
@@ -983,9 +1000,10 @@ function editMember(m) {
       { k: 'classes', label: 'Klassenleitung in', ph: 'z. B. 7a' },
       { k: 'email', label: 'Dienstliche E-Mail', type: 'email', half: true },
       { k: 'phone', label: 'Telefon', type: 'tel', half: true },
+      { k: 'times', label: 'Meine Unterrichtszeiten zeigen', type: 'switch', hint: 'Freiwillig: Dein Kollegium sieht nur Tag, Stunde und Klasse. So ist klar, wer eine Vertretung übernehmen kann.' },
     ],
-    values: m,
-    onSave: (v) => { Object.assign(m, v, { short: (v.short || '').toUpperCase(), updatedAt: Date.now(), by: m.id }); Team.changed(); App.refresh(); },
+    values: { ...m, times: !!m.tt },
+    onSave: (v) => { const on = v.times; delete v.times; m.tt = on ? TeamTimes.build() : null; Object.assign(m, v, { short: (v.short || '').toUpperCase(), updatedAt: Date.now(), by: m.id }); Team.changed(); App.refresh(); },
   });
 }
 

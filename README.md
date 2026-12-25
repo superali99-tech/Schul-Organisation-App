@@ -9,9 +9,12 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 🐧 **Linux:** [`Schulplan-Linux.deb`](release/Schulplan-Linux.deb) (Ubuntu, Linux Mint, Debian) · [`Schulplan-Linux.AppImage`](release/Schulplan-Linux.AppImage) (alle anderen, 64 Bit)  
 📱 **iPhone/iPad (IPA):** selbst bauen aus [`ios/`](ios/README.md) – oder die Web-App in Safari „Zum Home-Bildschirm“  
 🧒 **Schulplan Kids (für Schüler:innen und Eltern):** [`release/Schulplan-Kids.apk`](release/Schulplan-Kids.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/kids/  
-💎 **Schulplan Pro-App (mit Lizenzschlüssel):** [`release/Schulplan-Pro.apk`](release/Schulplan-Pro.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/pro/
+💎 **Schulplan Pro-App (mit Lizenzschlüssel):** [`release/Schulplan-Pro.apk`](release/Schulplan-Pro.apk) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/pro/  
+🟨 **Schulplan Max (eigene App, mit Lizenzschlüssel und Zugangspasswort):** [`release/Schulplan-Max.apk`](release/Schulplan-Max.apk) · Windows: [`release/Schulplan-Max-Setup.exe`](release/Schulplan-Max-Setup.exe) · Web-App: https://superali99-tech.github.io/Schul-Organisation-App/max/ · [Bilder und Funktionen](https://superali99-tech.github.io/Schul-Organisation-App/schulplan-max.html)
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
+
+**Neu in 5.0:** **Schulplan Max** – eine eigene App (Android, Windows, Web) mit ganz anderem Aussehen und 24 zusätzlichen Funktionen, z. B. Startseite aus Kacheln, Stunden-Cockpit, Beamer-Ansicht, Zeugnis-Assistent, digitale Tafel, Ankreuztests mit der Kamera und Zustimmung der Eltern mit Unterschrift. **Schulplan Kids** beantwortet Fragen der Lehrkraft und bekommt Lernkarten mit Quiz und Abzeichen. Beim Löschen eines Kindes oder einer Klasse verschwindet jetzt auch alles, was daran hängt.
 
 **Neu in 4.5:** Die **Schul-Mail** – ein eigenes Postfach in Schulplan: E-Mails an einzelne Kolleg:innen, das ganze Kollegium, Klassen, einzelne Kinder, ihre Eltern und an jede andere E-Mail-Adresse. Ganz **ohne Server**: Im Kollegium Ende-zu-Ende verschlüsselt über den Team-Abgleich, Kinder und Eltern über Schulplan Kids. Posteingang, Gesendet, Entwürfe, Archiv, Suche, Antworten, Allen antworten und Weiterleiten. Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt im Posteingang. In **Schulplan Kids** gibt es dafür das neue **Postfach** – Kinder und **Eltern** schreiben mit Betreff, die Nachricht wird ein verschlüsselter Link (per E-Mail, WhatsApp & Co.). Außerdem: **Anmelden und Registrieren getrennt** – nach dem Abmelden meldest du dich einfach wieder an; **Abmelden** steht unten in den Einstellungen.
 
@@ -130,6 +133,18 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 - **Pro-Schlüssel** (gelten bis zu einem Datum, Verlängerung jeden Monat): `node tools/lizenz.js pro --privat <geheime-Datei> --name "Name" --bis 2027-01-31` oder im `tools/lizenz-generator.html`.
 - **Kündigen und widerrufen:** *Verträge hier kündigen* und *Vertrag hier widerrufen* in der App und auf der Website (`docs/kuendigen.html`), jeweils mit Bestätigung samt Datum und Uhrzeit. Mit einem Zahlungsanbieter kann `PRO_SHOP.cancelUrl` auf dessen Kundenportal zeigen.
 
+## Schulplan Max
+
+- **Eigene App** (Kennung `app.schulorga.lehrer.max`, Android, Windows und Web-App unter `docs/max/`) mit allem aus Schulplan und Schulplan Pro und dazu **24 Funktionen**:
+  - *Neues Aussehen:* Startseite aus Kacheln, ein Feld für Suche und Befehle, Liste und Details nebeneinander, Stunden-Cockpit, Beamer-Ansicht
+  - *Zeit sparen:* Handy und PC auf gleichem Stand, Automatik, Serienbriefe, Vertretungs-Vorschlag, Fotos und Dateien zu jeder Stunde
+  - *Noten und Zeugnis:* Zeugnis-Assistent, „Was wäre, wenn …“, Noten-Warnung, Schülerakte, Ankreuztests mit der Kamera
+  - *Unterricht:* Jahresplaner, Sitzplan und Gruppen mit Regeln, digitale Tafel, Ausflugs-Planer
+  - *Eltern und Kinder:* Zustimmung mit Unterschrift, Sprechtag, Umfragen, Monatsbericht, Lernkarten und Quiz (Gegenstück in Schulplan Kids)
+- **Freischalten:** einmal mit Lizenzschlüssel und Zugangspasswort, danach öffnet sich die App direkt. In der App stehen nur Prüfwerte (PBKDF2), nie Schlüssel oder Passwort; nach fünf Fehlversuchen gibt es eine Pause. Eigene Schlüssel mit Ablaufdatum: `node tools/lizenz.js max --privat <geheime-Datei> --name "Name" --bis 2027-12-31 --passwort "…"`.
+- **Ohne Server:** Der Abgleich zwischen Handy und PC läuft über eine Ende-zu-Ende verschlüsselte Datei in der eigenen Cloud. Antworten der Eltern kommen als verschlüsselte Nachricht aus Schulplan Kids zurück.
+- **Code:** `app/src/max/assets/www` liegt über der normalen Oberfläche (`js/max/*.js`, `css/max.css`). Android: `./gradlew assembleMaxRelease`, Web: `node tools/build-webapp.js --max`, Windows: `cd desktop && npm run dist-max`. Alle Skripte werden dabei zu einer Datei zusammengefasst (`tools/bundle.js`).
+
 ## Schulplan Demo & Schullizenz
 
 - **Schulplan Demo** ist dieselbe App mit eingeschränkten Funktionen (eine Klasse, 10 Schüler:innen, kein Kollegium, keine Noten …), eigenem Namen und eigener Kennung – sie lässt sich neben der normalen App installieren. Downloads: `release/Schulplan-Demo.apk` und die Web-Demo unter `docs/demo/`.
@@ -235,10 +250,11 @@ Alle Team-Daten sind Ende-zu-Ende verschlüsselt (AES-256-GCM). Den Schlüssel h
 1. In `app/build.gradle` `versionCode` um 1 erhöhen und `versionName` anpassen.
 2. In `app/src/main/assets/www/js/views/update.js` einen Eintrag oben in `CHANGELOG` ergänzen (wird nach dem Update als „Neu in …“ angezeigt).
 3. `./gradlew assembleRelease` und die APK nach `release/Schulplan.apk` kopieren.
-4. In `release/version.json` `versionCode`, `versionName`, `date` und `notes` anpassen (ebenso `version-demo.json` und `version-kids.json` für Demo und Kids).
+4. In `release/version.json` `versionCode`, `versionName`, `date` und `notes` anpassen (ebenso `version-demo.json`, `version-kids.json`, `version-pro.json` und `version-max.json`).
 5. Windows: In `desktop/package.json` `version` anpassen, `cd desktop && npm install && npm run dist`, dann `desktop/dist/Schulplan-Setup.exe` nach `release/` kopieren und in `release/version.json` den Block `desktop` anpassen.
    Mac: `npm run dist-mac`, die beiden ZIPs aus `desktop/dist/` als `Schulplan-Mac-AppleSilicon.zip` / `Schulplan-Mac-Intel.zip` nach `release/` kopieren und den Block `mac` anpassen.
    Linux: `npm run dist-linux`, `Schulplan-Linux.deb` und `Schulplan-Linux.AppImage` aus `desktop/dist/` nach `release/` kopieren und den Block `linux` anpassen.
+   Schulplan Max: `npm run dist-max`, `desktop/dist-max/Schulplan-Max-Setup.exe` nach `release/` kopieren und in `release/version-max.json` den Block `desktop` anpassen.
 6. Committen und pushen – alle installierten Apps sehen die neue Version beim nächsten Öffnen bzw. per Benachrichtigung (Prüfung etwa zweimal täglich).
 
 Die App lädt `https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/version.json`. Das Repository muss dafür öffentlich sein (oder in der App unter *App-Updates → Update-Quelle* eine andere Adresse eingetragen werden). Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist.
@@ -275,4 +291,4 @@ cd app/src/main/assets/www && python3 -m http.server 8765
 
 **Signatur:** Der Schlüssel unter `keystore/` dient nur der Sideload-Installation. Er ist absichtlich im Repository, damit jede Neuerstellung die installierte App aktualisieren kann, ohne Datenverlust. Für eine Veröffentlichung im Play Store bitte einen eigenen, geheimen Schlüssel verwenden (Umgebungsvariablen `SCHULORGA_KEYSTORE`, `SCHULORGA_STORE_PASSWORD`, `SCHULORGA_KEY_ALIAS`, `SCHULORGA_KEY_PASSWORD`).
 
-Symbole: [Lucide](https://lucide.dev) (ISC-Lizenz, `tools/LUCIDE-LICENSE.txt`) · Schrift: [Inter](https://rsms.me/inter/) (SIL Open Font License, `tools/INTER-FONT-LICENSE.txt`) · QR-Codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) und [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0, `tools/JSQR-LICENSE.txt`).
+Symbole: [Lucide](https://lucide.dev) (ISC-Lizenz, `tools/LUCIDE-LICENSE.txt`) · Schrift: [Inter](https://rsms.me/inter/) (SIL Open Font License, `tools/INTER-FONT-LICENSE.txt`), in Schulplan Max [Figtree](https://github.com/erikdkennedy/figtree) (SIL Open Font License) · QR-Codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) und [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0, `tools/JSQR-LICENSE.txt`).

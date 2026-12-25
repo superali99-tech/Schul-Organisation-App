@@ -38,7 +38,7 @@ const KidsPush = {
     switch (type) {
       case 'msg':
         if (!kmsgLive(it)) return null;
-        return { k: 'msg', ti: `${kmsgType(it).l}: ${cut(it.t, 80)}`, tx: cut(it.x) || 'Neue Nachricht von deiner Lehrkraft', at: it.at || 0, r: '/k/msgs' };
+        return { k: 'msg', ti: `${it.q && it.q.k !== 'fix' ? 'Bitte antworten' : kmsgType(it).l}: ${cut(it.t, 80)}`, tx: cut(kmsgBody(it)) || 'Neue Nachricht von deiner Lehrkraft', at: it.at || 0, r: '/k/msgs' };
       case 'hw':
         if (it.due && it.due < td) return null;
         return { k: 'hw', ti: (isNew ? 'Neue Hausaufgabe' : 'Hausaufgabe geändert') + sub(it.s), tx: cut([it.t, it.due ? 'bis ' + fmtDW(it.due) : ''].filter(Boolean).join(' · ')), r: '/k/hw' };
@@ -72,7 +72,7 @@ const KidsPush = {
   diff(sent, data, types) {
     const out = [];
     types.forEach((type) => (data[type] || []).forEach((it) => {
-      const h = hashInt(JSON.stringify(it));
+      const h = kHash(it);
       const prev = sent[type + ':' + it.id];
       if (prev !== h) out.push({ type, it, isNew: prev == null, h });
     }));
@@ -111,7 +111,7 @@ const KidsPush = {
       });
     }
     x.sent = {};
-    ['msg', 'g'].forEach((type) => (sd[type] || []).forEach((it) => { x.sent[type + ':' + it.id] = hashInt(JSON.stringify(it)); }));
+    ['msg', 'g'].forEach((type) => (sd[type] || []).forEach((it) => { x.sent[type + ':' + it.id] = kHash(it); }));
     x.lastUpd = now;
     x.push = KidsPush.prune(x.push, now);
     return x.push;

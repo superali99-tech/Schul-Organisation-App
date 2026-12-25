@@ -154,14 +154,6 @@ App.def('/pro/woche/:d?', ({ d }) => PP.page('woche', () => {
   h += `<div class="section-title">${icon('calendar-range')}Ausblick nächste Woche</div><div class="card">${nx.length ? `<ul class="pp-ul">${nx.join('')}</ul>` : '<p class="muted" style="margin:0">Nichts Besonderes geplant.</p>'}</div>`;
   return { sub: `KW ${isoWeek(ws)}`, html: h };
 }));
-function isoWeek(s) {
-  const d = pd(s);
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = t.getUTCDay() || 7;
-  t.setUTCDate(t.getUTCDate() + 4 - day);
-  const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
-  return Math.ceil(((t - y0) / 86400000 + 1) / 7);
-}
 A['pp-wb-go'] = (el) => App.navigate('/pro/woche/' + el.dataset.d, { replace: true });
 A['pp-wb-copy'] = (el) => Files.copy(wbText(wbData(el.dataset.d)));
 A['pp-wb-share'] = (el) => Files.share('Wochenbericht', wbText(wbData(el.dataset.d)));

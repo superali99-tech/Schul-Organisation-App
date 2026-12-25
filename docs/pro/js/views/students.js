@@ -10,8 +10,8 @@ function classStudentsTab(c) {
   const gs = gsOf(c.id);
   if (!studs.length) {
     return UI.empty('user-plus', 'Noch keine Schüler:innen in dieser Klasse.', `<div class="btn-row" style="justify-content:center">
-      <button class="btn btn-primary" data-act="student-add" data-id="${c.id}">${icon('user-plus')}Einzeln</button>
-      <button class="btn btn-soft" data-act="student-bulk" data-id="${c.id}">${icon('list')}Als Liste</button>
+      <button class="btn btn-primary" data-act="student-bulk" data-id="${c.id}">${icon('list')}Als Liste</button>
+      <button class="btn btn-soft" data-act="student-add" data-id="${c.id}">${icon('user-plus')}Einzeln</button>
       <button class="btn btn-soft" data-act="student-csv" data-id="${c.id}">${icon('file-up')}CSV</button></div>`);
   }
   const sort = App.stuSort || 'last';
@@ -95,6 +95,7 @@ async function deleteStudent(s) {
   S.assessments.forEach((a) => { if (a.grades) delete a.grades[s.id]; });
   S.attendance.forEach((r) => { if (r.e) delete r.e[s.id]; });
   Object.values(S.seating).forEach((p) => { Object.keys(p.seats || {}).forEach((k) => { if (p.seats[k] === s.id) delete p.seats[k]; }); });
+  forgetKids([s.id]);
   save();
   if (App.path.startsWith('/student/')) App.back(); else App.refresh();
   UI.toast('Gelöscht', { undo: () => { Store.replace(snap); App.refresh(); } });

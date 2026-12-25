@@ -20,11 +20,11 @@ const pzCsv = (rows) => '\uFEFF' + rows.map((r) => r.map((x) => { const t = Stri
 
 const ProApp = {
   wk: 0, cls: '', tick: 0,
-  on() { return typeof EDITION !== 'undefined' && EDITION === 'pro'; },
+  on() { return edOwn(); },
   // Beim ersten Start: eigene Farbwelt (Aurora, Violett)
   init() {
     const st = S.settings;
-    if (st.proInit) return;
+    if (st.proInit || edMax()) return;
     st.proInit = true;
     st.themeColor = 'aurora';
     save();

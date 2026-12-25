@@ -34,14 +34,14 @@ const Consent = {
     S.settings.consent = c; save();
   },
   doc(doc) {
-    if (doc === 'licenses') return { title: 'Lizenzen', lead: 'Schulplan nutzt Software und Schriften anderer Projekte. Es gelten deren Lizenzen.', sections: [['dritt', 'Verwendete Software', `<p>Symbole: Lucide Icons (ISC) · Schrift: Inter (SIL Open Font License 1.1) · QR-Codes: qrcode-generator (MIT) und jsQR (Apache License 2.0) · KI-Modus: Anthropic TypeScript SDK (Apache License 2.0) · Desktop: Electron (MIT) und Chromium (BSD-3-Clause und weitere).</p><p>Die Nutzungsrechte an Schulplan selbst stehen in den <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</p>`]] };
+    if (doc === 'licenses') return { title: 'Lizenzen', lead: 'Schulplan nutzt Software und Schriften anderer Projekte. Es gelten deren Lizenzen.', sections: [['dritt', 'Verwendete Software', `<p>Symbole: Lucide Icons (ISC) · Schrift: ${typeof edMax === 'function' && edMax() ? 'Figtree und Inter' : 'Inter'} (SIL Open Font License 1.1) · QR-Codes: qrcode-generator (MIT) und jsQR (Apache License 2.0) · KI-Modus: Anthropic TypeScript SDK (Apache License 2.0) · Desktop: Electron (MIT) und Chromium (BSD-3-Clause und weitere).</p><p>Die Nutzungsrechte an Schulplan selbst stehen in den <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</p>`]] };
     const all = legalDocs('app');
     return all[doc] || all.terms;
   },
   // Welche Rechtstexte es in dieser Ausgabe gibt
   list() {
     const ed = typeof EDITION !== 'undefined' ? EDITION : 'full';
-    return ['terms', 'privacy', ...(ed === 'kids' ? [] : ['agb']), ...(ed === 'full' || ed === 'pro' ? ['agbpro'] : []), 'imprint', 'licenses'];
+    return ['terms', 'privacy', ...(ed === 'kids' ? [] : ['agb']), ...(ed === 'full' || edOwn() ? ['agbpro'] : []), 'imprint', 'licenses'];
   },
   // „1. Text“ bzw. „§ 1 Text“ → ['1.', 'Text']
   splitH(h) { const m = /^(§\s?\d+|\d+\.)\s+(.*)$/.exec(h); return m ? [m[1], m[2]] : ['', h]; },
@@ -122,7 +122,7 @@ const Consent = {
         <div class="cg-ic">${icon('shield-check')}</div>
         <h2>Bitte stimme zu</h2>
         <p class="text2">${intro}</p>
-        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : typeof edMax === 'function' && edMax() ? [...LEGAL_SUMMARY, ...LEGAL_SUMMARY_MAX] : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
         <label class="cg-check"><input type="checkbox" id="cg-terms"><span>Ich akzeptiere die <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</span></label>
         <label class="cg-check"><input type="checkbox" id="cg-priv"><span>Ich habe die <a class="lk" data-legal="privacy">Datenschutzerklärung</a> gelesen.</span></label>
         <button class="btn btn-primary btn-block btn-lg" id="cg-ok" disabled>${icon('check')}Zustimmen und weiter</button>

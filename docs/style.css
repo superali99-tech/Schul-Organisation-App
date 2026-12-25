@@ -238,7 +238,7 @@ tr:last-child td { border-bottom: 0; }
 .site-footer a { color: var(--ink-2); text-decoration: none; }
 .site-footer a:hover { color: var(--accent); }
 .site-footer .legal { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 18px; color: var(--muted); font-size: .86rem; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
-@media (max-width: 760px) { .site-footer .wrap { grid-template-columns: 1fr 1fr; } .site-footer .about { grid-column: 1 / -1; } }
+@media (max-width: 880px) { .site-footer .wrap { grid-template-columns: 1fr 1fr; } .site-footer .about { grid-column: 1 / -1; } }
 
 /* Korrekturen: Menüknopf nur auf kleinen Bildschirmen, lesbarer Download-Knopf, Heftrand am Handy */
 .site-header .menu-btn { display: none; }
@@ -280,3 +280,12 @@ tr:last-child td { border-bottom: 0; }
 .cmp-y svg, .cmp-n svg { width: 15px; height: 15px; }
 @media (max-width: 480px) { .cmp-t th, .cmp-t td { padding: 10px 8px; } .cmp-t { font-size: .88rem; } .cmp-t td small { font-size: .8rem; } }
 .feature h3 .badge-new { display: inline-block; vertical-align: middle; margin-left: 6px; font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); letter-spacing: .02em; }
+
+/* Karte zu Schulplan Max: zeigt schon das andere Aussehen */
+.maxcard { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px 44px; align-items: center; padding: clamp(24px, 4vw, 52px); border-radius: 32px; background: #ffd23f; color: #12161b; }
+.maxcard-t { display: grid; gap: 18px; justify-items: start; }
+.maxcard p { font-size: 1.1rem; }
+.maxcard .btn { background: #12161b; color: #fff; border-radius: 99px; }
+.maxcard small { color: #3b3318; font-size: .92rem; }
+.maxcard img { border-radius: 18px; }
+@media (max-width: 860px) { .maxcard { grid-template-columns: minmax(0, 1fr); border-radius: 26px; } .maxcard .btn { width: 100%; } }

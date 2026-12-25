@@ -5,14 +5,15 @@
 const AUTH = { codeMin: 10, resendS: 30, tries: 5 };
 function authEd() { return typeof EDITION !== 'undefined' ? EDITION : 'full'; }
 function authKids() { return authEd() === 'kids'; }
-function authAppName() { return { kids: 'Schulplan Kids', demo: 'Schulplan Demo', pro: 'Schulplan Pro' }[authEd()] || 'Schulplan'; }
-function authAppIcon() { return { kids: 'smile', pro: 'gem' }[authEd()] || 'graduation-cap'; }
+function authAppName() { return { kids: 'Schulplan Kids', demo: 'Schulplan Demo', pro: 'Schulplan Pro', max: 'Schulplan Max' }[authEd()] || 'Schulplan'; }
+function authAppIcon() { return { kids: 'smile', pro: 'gem', max: 'layers' }[authEd()] || 'graduation-cap'; }
 const AUTH_EMPTY_WIDGET = () => JSON.stringify({ v: 1, day: today(), school: '', days: {}, tasks: [], taskCount: 0, agenda: [] });
 
 // ------------------------------------------------------------------ Lizenz der Schulplan Pro-App
 // Gültig sind der geheime Schlüssel des Anbieters (nur als Prüfwert im Code) oder ein signierter Pro-Schlüssel (SPP1-…).
 const ProLicense = {
-  st() { const s = S.settings; if (!s.proApp || typeof s.proApp !== 'object') s.proApp = {}; return s.proApp; },
+  // Schulplan Max merkt sich die Lizenz getrennt: Eine Sicherung aus der Pro-App schaltet Max nicht frei
+  st() { const s = S.settings, k = edMax() ? 'maxApp' : 'proApp'; if (!s[k] || typeof s[k] !== 'object') s[k] = {}; return s[k]; },
   ok() { const p = ProLicense.st(); return !!(p.ok && (p.master || (p.until && today() <= p.until))); },
   expired() { const p = ProLicense.st(); return !!(p.ok && !p.master && p.until && today() > p.until); },
   label() {
@@ -20,9 +21,10 @@ const ProLicense = {
     if (!ProLicense.ok()) return ProLicense.expired() ? 'Lizenz abgelaufen am ' + fmtD(p.until) : 'Noch keine Lizenz';
     return p.master ? 'Unbegrenzt lizenziert' : 'Lizenziert bis ' + fmtD(p.until) + (p.name ? ' · ' + p.name : '');
   },
-  async activate(key) {
+  async activate(key, pass) {
     const raw = String(key || '').trim();
     if (!raw) return 'empty';
+    if (edMax()) return ProLicense.activateMax(raw, pass);
     if (!/^SPP1-/i.test(raw) && (await masterKeyIs('app', raw))) {
       Object.assign(ProLicense.st(), { ok: true, master: true, key: '', name: '', no: '', until: '', at: new Date().toISOString() });
       save();
@@ -35,9 +37,32 @@ const ProLicense = {
     save();
     return 'ok';
   },
+  // Schulplan Max: Lizenzschlüssel und Zugangspasswort (einmal beim Freischalten)
+  async activateMax(raw, pass) {
+    if (MaxTry.left()) return 'wait';
+    const no = (r) => { MaxTry.fail(); return MaxTry.left() ? 'wait' : r; };
+    const at = new Date().toISOString();
+    if (!/^SPP1-/i.test(raw)) {
+      if (!(await masterKeyIs('max', raw))) return no('invalid');
+      if (!(await maxPassIs(pass, MAX_PASS, raw))) return no('pass');
+      Object.assign(ProLicense.st(), { ok: true, master: true, key: '', name: '', no: '', until: '', at });
+    } else {
+      const p = typeof Pro !== 'undefined' ? await Pro.verify(raw) : null;
+      if (!p) return no('invalid');
+      if (p.payload.p !== 'max') return 'pro';
+      if (p.payload.u < today()) return 'expired';
+      if (p.payload.z && !(await maxPassIs(pass, p.payload.z))) return no('pass');
+      Object.assign(ProLicense.st(), { ok: true, master: false, key: p.key, name: p.payload.n || '', no: p.payload.no || '', until: p.payload.u, at });
+    }
+    MaxTry.set(null);
+    save();
+    return 'ok';
+  },
   async recheck() {
     const p = ProLicense.st();
-    if (p.ok && p.key && !p.master && typeof Pro !== 'undefined' && !(await Pro.verify(p.key))) { p.ok = false; save(); }
+    if (!p.ok || !p.key || p.master || typeof Pro === 'undefined') return;
+    const k = await Pro.verify(p.key);
+    if (!k || (edMax() && k.payload.p !== 'max')) { p.ok = false; save(); }
   },
 };
 
@@ -46,25 +71,24 @@ const ProLicense = {
 // Schulplan schalten frei: der eigene Schulplan-Schlüssel (Hausschlüssel), die Schullizenz (Hausschlüssel oder
 // signierter Schlüssel SPL1-…), ein Pro-Schlüssel aus dem Abo (Hausschlüssel oder SPP1-…) oder der Hausschlüssel der Pro-App.
 const AppLicense = {
-  needed() { const e = authEd(); return e === 'full' || e === 'pro'; },
+  needed() { return authEd() === 'full' || edOwn(); },
   full() { return authEd() === 'full'; },
   // eigener Schlüssel der normalen Schulplan-App (gilt nur dort, nicht in Demo und Pro-App)
   plan() { const k = S.settings && S.settings.planKey; return !!(k && k.ok); },
   ok() {
-    const e = authEd();
-    if (e === 'pro') return ProLicense.ok();
-    if (e !== 'full') return true;
+    if (edOwn()) return ProLicense.ok();
+    if (!AppLicense.full()) return true;
     return AppLicense.plan() || (typeof License !== 'undefined' && License.active()) || ProLicense.ok() || (typeof Pro !== 'undefined' && Pro.keyActive());
   },
   // Datum, an dem der zuletzt gültige befristete Schlüssel abgelaufen ist (sonst '')
   expired() {
-    if (authEd() === 'pro') return ProLicense.expired() ? ProLicense.st().until : '';
+    if (edOwn()) return ProLicense.expired() ? ProLicense.st().until : '';
     if (!AppLicense.full() || AppLicense.ok() || typeof Pro === 'undefined') return '';
     const p = Pro.st();
     return p.ok && !p.master && p.until && today() > p.until ? p.until : '';
   },
   label() {
-    if (authEd() === 'pro') return ProLicense.label();
+    if (edOwn()) return ProLicense.label();
     if (!AppLicense.full()) return '';
     if (AppLicense.plan()) return 'Schulplan-Schlüssel · unbegrenzt';
     const l = typeof License !== 'undefined' ? License.get() : null;
@@ -74,8 +98,8 @@ const AppLicense = {
     const ex = AppLicense.expired();
     return ex ? 'Lizenz abgelaufen am ' + fmtD(ex) : 'Noch keine Lizenz';
   },
-  async activate(key) {
-    if (authEd() === 'pro') return ProLicense.activate(key);
+  async activate(key, pass) {
+    if (edOwn()) return ProLicense.activate(key, pass);
     const raw = String(key || '').trim();
     if (!raw) return 'empty';
     if (/^SPL1-/i.test(raw)) return (await License.activate(raw)) ? 'ok' : 'invalid';
@@ -154,14 +178,16 @@ const Account = {
   },
   // Alle Daten von diesem Gerät entfernen (neues Konto oder Konto löschen)
   wipe(keepLicense) {
-    const lic = { proApp: S.settings.proApp, license: S.settings.license, pro: S.settings.pro };
+    const lic = { proApp: S.settings.proApp, maxApp: S.settings.maxApp, license: S.settings.license, pro: S.settings.pro };
     const look = { theme: S.settings.theme, themeColor: S.settings.themeColor, kidsInit: S.settings.kidsInit };
+    const done = App.onWipe ? App.onWipe() : null; // eigene Speicher einer Ausgabe leeren
     Store.replace(authKids() ? {} : defaultData(), { fresh: true });
     Object.assign(S.settings, look);
     if (keepLicense) Object.keys(lic).forEach((k) => { if (lic[k]) S.settings[k] = lic[k]; });
     Store.save.flush();
     Native.call('clearBackups');
     Account.quiet();
+    return done;
   },
   // Beim Start: erst anmelden (und in Schulplan bzw. Schulplan Pro die Lizenz prüfen), dann geht es weiter
   ensure(cont) {
@@ -170,7 +196,7 @@ const Account = {
       document.body.classList.add('edition-kids');
       if (!S.settings.kidsInit) { S.settings.themeColor = 'koralle'; applyTheme(); }
     }
-    if (authEd() === 'pro') { document.body.classList.add('edition-pro'); ProApp.init(); }
+    if (edOwn()) { document.body.classList.add('edition-' + authEd()); ProApp.init(); }
     document.title = authAppName();
     setTimeout(() => Native.call('appReady'), 0);
     Auth.open({ mode: 'login', done: cont });
@@ -246,25 +272,27 @@ const Auth = {
 
   // ---------------------------------------------------------------- Schritte
   v_license() {
-    const pro = authEd() === 'pro';
+    const pro = edOwn(), max = edMax();
     const p = ProLicense.st();
     const ex = AppLicense.expired();
-    const feats = pro ? ['Pro-Zentrale: alles Wichtige auf einen Blick', 'Arbeitszeit, Klassenarbeiten-Planer und Korrekturen', 'Auswertungen, KI-Assistent ohne API, Vorlagen', 'Alles aus Schulplan – und viel mehr']
+    const feats = max ? ['Startseite aus Kacheln, die du selbst zusammenstellst', 'Stunden-Cockpit, Beamer-Ansicht und digitale Tafel', 'Zeugnis-Assistent, Notenvorschau und Test-Scanner', 'Alles aus Schulplan und Schulplan Pro']
+      : pro ? ['Pro-Zentrale: alles Wichtige auf einen Blick', 'Arbeitszeit, Klassenarbeiten-Planer und Korrekturen', 'Auswertungen, KI-Assistent ohne API, Vorlagen', 'Alles aus Schulplan – und viel mehr']
       : ['Stundenplan, Klassen, Noten und Anwesenheit', 'Designstudio mit vielen Vorlagen zum Drucken', 'Kollegium, Chat und Nachrichten an Schulplan Kids', 'Alle Daten bleiben auf deinem Gerät'];
     const old = !pro && !ex && (Account.signedIn() || S.settings.onboarded);
-    return `<div class="au-ic">${icon(pro ? 'gem' : 'key')}</div>
-      <h2>${pro ? 'Schulplan Pro freischalten' : 'Schulplan freischalten'}</h2>
-      <p class="au-lead">${pro ? 'Gib deinen Lizenzschlüssel ein. Danach meldest du dich an – wie bei Schulplan.' : 'Gib den Lizenzschlüssel ein – zum Beispiel aus der Schullizenz deiner Schule. Ein Pro-Schlüssel funktioniert auch.' + (Account.signedIn() ? '' : ' Danach meldest du dich an.')}</p>
+    return `<div class="au-ic">${icon(pro ? authAppIcon() : 'key')}</div>
+      <h2>${esc(authAppName())} freischalten</h2>
+      <p class="au-lead">${max ? 'Gib deinen Lizenzschlüssel und das Zugangspasswort ein. Das brauchst du nur beim ersten Mal.' : pro ? 'Gib deinen Lizenzschlüssel ein. Danach meldest du dich an – wie bei Schulplan.' : 'Gib den Lizenzschlüssel ein – zum Beispiel aus der Schullizenz deiner Schule. Ein Pro-Schlüssel funktioniert auch.' + (Account.signedIn() ? '' : ' Danach meldest du dich an.')}</p>
       ${old ? `<div class="banner">${icon('info')}<div>Neu: Schulplan wird jetzt mit einem Lizenzschlüssel freigeschaltet. Deine Daten bleiben erhalten – du kannst sie jederzeit sichern.</div></div>` : ''}
       ${ex ? `<div class="banner warn">${icon('hourglass')}<div>Deine Lizenz ist am ${fmtD(ex)} abgelaufen. Deine Daten bleiben erhalten – gib einen neuen Schlüssel ein.</div></div>` : ''}
       <form class="au-f" novalidate autocomplete="off">
         <label class="field"><span>Lizenzschlüssel</span><input id="au-key" class="au-key" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" enterkeyhint="go"></label>
+        ${max ? `<label class="field"><span>Zugangspasswort</span><span class="au-pw"><input id="au-pass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Passwort" enterkeyhint="go"><button type="button" data-au="eye" aria-label="Passwort anzeigen">${icon('eye')}</button></span></label>` : ''}
         <div class="au-err" id="au-err" role="alert" hidden></div>
-        <button class="btn btn-primary btn-block btn-lg" type="submit">${icon('key')}<span>Freischalten</span></button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit">${icon(max ? 'lock-open' : 'key')}<span>Freischalten</span></button>
       </form>
       <ul class="au-list">${feats.map((t) => `<li>${icon('circle-check')}<span>${t}</span></li>`).join('')}</ul>
       ${p.at || Account.get() || S.settings.onboarded ? `<div class="au-links"><button type="button" class="btn btn-ghost btn-sm" data-au="backup">${icon('download')}Daten sichern</button></div>` : ''}
-      <p class="au-fine">Noch keinen Schlüssel? <a class="lk" href="mailto:${esc(SELLER.email)}?subject=${encodeURIComponent(pro ? 'Lizenz für Schulplan Pro' : 'Lizenz für Schulplan')}">Lizenz anfragen</a> · ${pro ? `Es gelten die <a class="lk" data-legal="agbpro">AGB von Schulplan Pro</a>.` : `Zum Ausprobieren gibt es Schulplan Demo. Es gelten die <a class="lk" data-legal="terms">Nutzungsbedingungen</a> und die <a class="lk" data-legal="agb">AGB für die Schullizenz</a>.`}</p>`;
+      <p class="au-fine">Noch keinen Schlüssel? <a class="lk" href="mailto:${esc(SELLER.email)}?subject=${encodeURIComponent('Lizenz für ' + authAppName())}">Lizenz anfragen</a> · ${pro ? `Es gelten die <a class="lk" data-legal="agbpro">AGB von Schulplan Pro</a>.` : `Zum Ausprobieren gibt es Schulplan Demo. Es gelten die <a class="lk" data-legal="terms">Nutzungsbedingungen</a> und die <a class="lk" data-legal="agb">AGB für die Schullizenz</a>.`}</p>`;
   },
   v_start() {
     const f = Auth.f;
@@ -452,6 +480,7 @@ const Auth = {
       Auth.go('start');
       setTimeout(() => { const x = Auth.el && Auth.el.querySelector('#au-id'); if (x) x.focus(); }, 60);
     } else if (name === 'back') { Auth.hidePush(); Auth.go('start'); }
+    else if (name === 'eye') { const x = Auth.el.querySelector('#au-pass'); if (x) { x.type = x.type === 'password' ? 'text' : 'password'; b.innerHTML = icon(x.type === 'password' ? 'eye' : 'eye-off'); x.focus(); } }
     else if (name === 'cancel') Auth.close();
     else if (name === 'show') Auth.push();
     else if (name === 'resend') { Auth.newCode(); Auth.go('code'); setTimeout(() => Auth.push(), 250); }
@@ -491,18 +520,20 @@ const Auth = {
     const inp = Auth.el.querySelector('#au-key');
     const v = inp.value.trim();
     if (!v) { Auth.err('Bitte gib deinen Lizenzschlüssel ein.'); inp.focus(); return; }
+    const pw = Auth.el.querySelector('#au-pass');
+    if (pw && !pw.value.trim()) { Auth.err('Bitte gib das Zugangspasswort ein.'); pw.focus(); return; }
     Auth.wait(true);
     let r;
-    try { r = await AppLicense.activate(v); } catch (e) { r = 'invalid'; }
+    try { r = await AppLicense.activate(v, pw ? pw.value : ''); } catch (e) { r = 'invalid'; }
     Auth.wait(false);
     if (r === 'ok') {
       Native.call('vibrate', 40);
-      UI.toast(authEd() === 'pro' ? 'Schulplan Pro ist freigeschaltet ✓' : 'Schulplan ist freigeschaltet ✓');
+      UI.toast(authAppName() + ' ist freigeschaltet ✓');
       if (Account.signedIn()) Auth.finish(); else Auth.go('start');
       return;
     }
-    Auth.err(r === 'expired' ? 'Dieser Schlüssel ist abgelaufen. Bitte nutze einen aktuellen Schlüssel.' : 'Dieser Lizenzschlüssel ist ungültig. Prüfe bitte die Schreibweise.');
-    Auth.shake(inp);
+    Auth.err(r === 'wait' ? MaxTry.text() : r === 'pass' ? 'Das Zugangspasswort stimmt nicht. Achte auf Groß- und Kleinschreibung.' : r === 'pro' ? 'Das ist ein Schlüssel für Schulplan Pro. Schulplan Max braucht einen eigenen Schlüssel.' : r === 'expired' ? 'Dieser Schlüssel ist abgelaufen. Bitte nutze einen aktuellen Schlüssel.' : 'Dieser Lizenzschlüssel ist ungültig. Prüfe bitte die Schreibweise.');
+    Auth.shake(r === 'pass' ? pw : inp);
   },
   // Zeigt der Startschritt das Konto auf diesem Gerät (nur „Anmelden“ tippen)?
   useWho() {
@@ -771,7 +802,7 @@ App.def('/settings/account', () => {
       ${setItem(ph ? 'phone' : 'at-sign', ph ? 'Telefonnummer ändern' : 'E-Mail-Adresse ändern', 'Neue Anmeldedaten mit Code bestätigen', 'data-act="acc-change"')}
       ${setItem(ph ? 'mail' : 'phone', ph ? 'E-Mail-Adresse (freiwillig)' : 'Telefonnummer (freiwillig)', other || 'Nicht angegeben', 'data-act="acc-edit"')}
     </div></div>
-    ${AppLicense.needed() ? `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">${setItem('key', authEd() === 'pro' ? 'Lizenz für Schulplan Pro' : 'Lizenz für Schulplan', AppLicense.label(), 'data-act="acc-license"', AppLicense.ok() ? '<span class="badge pro-b">Aktiv</span>' : '')}</div></div>` : ''}
+    ${AppLicense.needed() ? `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">${setItem('key', 'Lizenz für ' + authAppName(), AppLicense.label(), 'data-act="acc-license"', AppLicense.ok() ? '<span class="badge pro-b">Aktiv</span>' : '')}</div></div>` : ''}
     <div class="section-title">Abmelden & Löschen</div><div class="card pad0"><div class="list">
       ${setItem('log-out', 'Abmelden', 'Deine Daten bleiben auf diesem Gerät', 'data-act="acc-signout"')}
       ${setItem('trash-2', 'Konto und alle Daten löschen', 'Alles von diesem Gerät entfernen', 'data-act="acc-delete" style="color:var(--danger)"')}
@@ -814,6 +845,23 @@ A['acc-edit'] = () => {
 };
 A['acc-change'] = () => Auth.open({ mode: 'change' });
 A['acc-license'] = async () => {
+  if (edMax()) {
+    UI.form({
+      title: 'Lizenzschlüssel ändern', submit: 'Freischalten',
+      fields: [
+        { type: 'html', html: `<p class="text2" style="margin:0">${esc(AppLicense.label())}. Deine Daten bleiben erhalten.</p>` },
+        { k: 'key', label: 'Neuer Lizenzschlüssel', req: true, ph: 'MAX-…' },
+        { k: 'pass', label: 'Zugangspasswort', type: 'password', req: true },
+      ],
+      onSave: async (v) => {
+        const r = await AppLicense.activate(v.key, v.pass);
+        if (r === 'ok') { UI.toast('Lizenz aktualisiert ✓'); App.refresh(); return true; }
+        UI.toast({ wait: MaxTry.text(), pass: 'Das Zugangspasswort stimmt nicht', pro: 'Das ist ein Schlüssel für Schulplan Pro', expired: 'Dieser Schlüssel ist abgelaufen' }[r] || 'Dieser Lizenzschlüssel ist ungültig', { type: 'err', ms: 4000 });
+        return false;
+      },
+    });
+    return;
+  }
   const v = await UI.prompt('Lizenzschlüssel', { ph: 'XXXX-XXXX-XXXX-XXXX-XXXX', label: `${AppLicense.label()}. Neuen Schlüssel eingeben – deine Daten bleiben erhalten.`, ok: 'Freischalten' });
   if (v === null || !v.trim()) return;
   const r = await AppLicense.activate(v);
@@ -828,6 +876,6 @@ A['acc-delete'] = async () => {
   if (!(await UI.confirm('Dein <b>Konto und alle Daten</b> (Klassen, Noten, Termine, Nachrichten …) werden von diesem Gerät gelöscht – auch die automatischen Sicherungen. Das lässt sich nicht rückgängig machen.', { title: 'Konto löschen', danger: true, ok: 'Weiter' }))) return;
   const txt = await UI.prompt('Zur Bestätigung „LÖSCHEN“ eintippen', { ph: 'LÖSCHEN' });
   if ((txt || '').trim().toUpperCase() !== 'LÖSCHEN') { UI.toast('Abgebrochen'); return; }
-  Account.wipe(false);
+  await Account.wipe(false);
   location.reload();
 };

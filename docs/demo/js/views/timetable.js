@@ -2,7 +2,7 @@
 'use strict';
 
 function periodOptions() {
-  return S.settings.periods.map((p, i) => ({ v: i, l: `${i + 1}. Stunde (${p.s}–${p.e})` }));
+  return S.settings.periods.map((p, i) => ({ v: i, l: `${i + 1}. Std., ${p.s}` }));
 }
 function dayOptions() {
   return WD.slice(0, S.settings.days).map((d, i) => ({ v: i, l: d }));
@@ -135,7 +135,7 @@ function editTimetable(t, day = 0, period = 0) {
     { k: 'day', label: 'Tag', type: 'select', opts: dayOptions(), half: true },
     { k: 'period', label: 'Stunde', type: 'select', opts: periodOptions(), half: true },
     { k: 'room', label: 'Raum', ph: 'z. B. 204', half: true },
-    { k: 'note', label: 'Bezeichnung (optional)', ph: 'z. B. Pausenaufsicht', half: true },
+    { k: 'note', label: 'Bezeichnung (optional)', ph: 'z. B. Aufsicht', half: true },
     st.abWeeks ? { k: 'week', label: 'Rhythmus', type: 'seg', opts: [{ v: 'all', l: 'Jede Woche' }, { v: 'A', l: 'A-Woche' }, { v: 'B', l: 'B-Woche' }] } : null,
     isNew ? { k: 'double', label: 'Doppelstunde', type: 'switch', hint: 'Auch die folgende Stunde eintragen' } : null,
   ];

@@ -189,7 +189,7 @@ const Mail = {
     return `<div class="ml-row ${it.unread ? 'unread' : ''}" ${go} data-s="${esc(s)}">${it.av}<div class="ml-main">
       <div class="ml-top ${it.tag ? 'has-sub' : ''}"><b class="ml-from">${esc(it.from)}</b>${it.tag ? `<span class="ml-fsub">${esc(it.tag)}</span>` : ''}<small class="ml-time">${esc(chatTime(it.at))}</small></div>
       <div class="ml-subj">${it.imp ? icon('flag', 'ml-imp') : ''}${it.lock ? icon('lock', 'ml-lock') : ''}<span>${esc(it.subj)}</span></div>
-      ${it.prev ? `<div class="ml-prev">${esc(String(it.prev).replace(/\s+/g, ' ').slice(0, 140))}</div>` : ''}</div>
+      ${it.prev ? `<div class="ml-prev">${esc(String(it.prev).replace(/\s+/g, ' ').trim().replace(/^(.{150}\S*)\s.*$/, '$1 …'))}</div>` : ''}</div>
       ${it.kind === 'draft' ? '' : `<button class="ml-star ${it.star ? 'on' : ''}" data-act="ml-star" data-id="${it.key}" aria-label="${it.star ? 'Markierung entfernen' : 'Markieren'}" aria-pressed="${it.star}">${icon('star')}</button>`}</div>`;
   },
   when(ms) { return new Date(ms).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }); },

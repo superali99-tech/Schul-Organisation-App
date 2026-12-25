@@ -300,7 +300,7 @@ App.def('/chat/:id', (p) => {
     title: chatTitle(c), sub: c.kind === 'group' ? plural(chatMembers(c).length, 'Mitglied', 'Mitglieder') : (other ? [other.role, other.subjects].filter(Boolean).join(' · ') : ''), tab: 'more', cls: 'chat-view',
     actions,
     html: `<div class="chat-log" id="chat-log">${body || `<div class="chat-empty">${chatAvatar(c, 'lg')}<p>Schreib die erste Nachricht an ${esc(chatTitle(c))}.</p><p class="muted small">${icon('lock')} Ende-zu-Ende verschlüsselt</p></div>`}</div>
-      ${noKey.length ? `<div class="chat-hint">${icon('info')} ${esc(noKey.map((id) => teamMemberName(id, true)).join(', '))} ${noKey.length === 1 ? 'kann' : 'können'} noch nicht mitlesen – Schulplan 1.8 öffnen und abgleichen.</div>` : ''}
+      ${noKey.length ? `<div class="chat-hint">${icon('info')} ${esc(noKey.map((id) => teamMemberName(id, true)).join(', '))} ${noKey.length === 1 ? 'kann' : 'können'} noch nicht mitlesen. Dort muss Schulplan erst einmal geöffnet und abgeglichen werden.</div>` : ''}
       <div class="emoji-panel" id="emoji-panel" hidden>${Object.entries(EMOJI_SETS).map(([k, list]) => `<div class="ep-h">${esc(k)}</div><div class="ep-g">${list.map((e) => `<button type="button" data-e="${e}">${e}</button>`).join('')}</div>`).join('')}</div>
       <form class="chat-input" id="chat-form" onsubmit="return false">
         <button type="button" class="ci-btn" id="ci-emoji" aria-label="Emojis">${icon('smile')}</button>
@@ -315,7 +315,7 @@ App.def('/chat/:id', (p) => {
       navBadges();
       Chat.startPolling();
       const log = el.querySelector('#chat-log');
-      const v = $('#view');
+      const v = el.closest('.view') || $('#view');
       const toBottom = () => { if (v) v.scrollTop = v.scrollHeight; if (log) log.scrollTop = log.scrollHeight; };
       toBottom();
       setTimeout(toBottom, 60);

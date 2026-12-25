@@ -1,54 +1,54 @@
 {
-  "versionCode": 40,
-  "versionName": "4.5.0",
-  "date": "2026-12-19",
+  "versionCode": 41,
+  "versionName": "5.0.0",
+  "date": "2026-12-25",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan.apk",
   "notes": [
+    "Kollegium: In deinem Profil kannst du deine Unterrichtszeiten zeigen. So ist klar, wer eine Vertretung übernehmen kann",
+    "Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe und Förderpläne dazu. „Rückgängig“ holt alles zurück",
+    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
+    "Neu als eigene App: Schulplan Max mit 24 zusätzlichen Funktionen. Mehr dazu auf der Website",
     "Neu in 4.5: die Schul-Mail – E-Mails an Kolleg:innen, das ganze Kollegium, Klassen, Kinder, Eltern und andere Adressen. Ohne Server, im Kollegium Ende-zu-Ende verschlüsselt",
-    "Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt in der Schul-Mail – ein Tippen auf ihren Link öffnet sie in Schulplan",
-    "Anmelden und Registrieren getrennt: Nach dem Abmelden meldest du dich einfach wieder an. Abmelden steht unten in den Einstellungen",
-    "Neue Fassung der Datenschutzerklärung und der Nutzungsbedingungen (Schul-Mail)",
-    "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
     "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern"
   ],
   "desktop": {
-    "version": "4.5.0",
-    "date": "2026-12-19",
+    "version": "5.0.0",
+    "date": "2026-12-25",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Setup.exe",
     "notes": [
+      "Kollegium: In deinem Profil kannst du deine Unterrichtszeiten zeigen. So ist klar, wer eine Vertretung übernehmen kann",
+      "Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe und Förderpläne dazu. „Rückgängig“ holt alles zurück",
+      "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
+      "Neu als eigene App: Schulplan Max mit 24 zusätzlichen Funktionen. Mehr dazu auf der Website",
       "Neu in 4.5: die Schul-Mail – E-Mails an Kolleg:innen, das ganze Kollegium, Klassen, Kinder, Eltern und andere Adressen. Ohne Server, im Kollegium Ende-zu-Ende verschlüsselt",
-      "Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt in der Schul-Mail – ein Tippen auf ihren Link öffnet sie in Schulplan",
-      "Anmelden und Registrieren getrennt: Nach dem Abmelden meldest du dich einfach wieder an. Abmelden steht unten in den Einstellungen",
-      "Neue Fassung der Datenschutzerklärung und der Nutzungsbedingungen (Schul-Mail)",
-      "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
       "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern"
     ]
   },
   "mac": {
-    "version": "4.5.0",
-    "date": "2026-12-19",
+    "version": "5.0.0",
+    "date": "2026-12-25",
     "arm64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-AppleSilicon.zip",
     "x64": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Mac-Intel.zip",
     "notes": [
+      "Kollegium: In deinem Profil kannst du deine Unterrichtszeiten zeigen. So ist klar, wer eine Vertretung übernehmen kann",
+      "Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe und Förderpläne dazu. „Rückgängig“ holt alles zurück",
+      "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
+      "Neu als eigene App: Schulplan Max mit 24 zusätzlichen Funktionen. Mehr dazu auf der Website",
       "Neu in 4.5: die Schul-Mail – E-Mails an Kolleg:innen, das ganze Kollegium, Klassen, Kinder, Eltern und andere Adressen. Ohne Server, im Kollegium Ende-zu-Ende verschlüsselt",
-      "Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt in der Schul-Mail – ein Tippen auf ihren Link öffnet sie in Schulplan",
-      "Anmelden und Registrieren getrennt: Nach dem Abmelden meldest du dich einfach wieder an. Abmelden steht unten in den Einstellungen",
-      "Neue Fassung der Datenschutzerklärung und der Nutzungsbedingungen (Schul-Mail)",
-      "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
       "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern"
     ]
   },
   "linux": {
-    "version": "4.5.0",
-    "date": "2026-12-19",
+    "version": "5.0.0",
+    "date": "2026-12-25",
     "appimage": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.AppImage",
     "deb": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Linux.deb",
     "notes": [
+      "Kollegium: In deinem Profil kannst du deine Unterrichtszeiten zeigen. So ist klar, wer eine Vertretung übernehmen kann",
+      "Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe und Förderpläne dazu. „Rückgängig“ holt alles zurück",
+      "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
+      "Neu als eigene App: Schulplan Max mit 24 zusätzlichen Funktionen. Mehr dazu auf der Website",
       "Neu in 4.5: die Schul-Mail – E-Mails an Kolleg:innen, das ganze Kollegium, Klassen, Kinder, Eltern und andere Adressen. Ohne Server, im Kollegium Ende-zu-Ende verschlüsselt",
-      "Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt in der Schul-Mail – ein Tippen auf ihren Link öffnet sie in Schulplan",
-      "Anmelden und Registrieren getrennt: Nach dem Abmelden meldest du dich einfach wieder an. Abmelden steht unten in den Einstellungen",
-      "Neue Fassung der Datenschutzerklärung und der Nutzungsbedingungen (Schul-Mail)",
-      "Neu in 4.4: die Design-KI im Designstudio – beschreibe, was du brauchst, und sie gestaltet es. Offline auf deinem Gerät, ohne API",
       "Wichtig: Schulplan braucht ab 4.3 einen Lizenzschlüssel – die Schullizenz deiner Schule, einen Pro-Schlüssel oder den Schlüssel der Pro-App. Deine Daten bleiben erhalten und lassen sich vorher sichern"
     ]
   }

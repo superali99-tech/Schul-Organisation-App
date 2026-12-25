@@ -405,7 +405,7 @@ App.def('/settings/backup', () => {
     <div class="card"><div class="col">
       <button class="btn btn-primary btn-lg" data-act="backup-export">${icon('download')}Sicherung exportieren (.json)</button>
       <button class="btn btn-lg" data-act="backup-import">${icon('upload')}Sicherung wiederherstellen</button>
-      <small class="muted center">Datenmenge: ${fmtNumShort(size / 1024, 0)} KB · ${S.students.length} Schüler:innen · ${S.assessments.length} Leistungsnachweise</small>
+      <small class="muted center">Datenmenge: ${fmtNumShort(size / 1024, 0)} KB · ${plural(S.students.length, 'Schüler:in', 'Schüler:innen')} · ${plural(S.assessments.length, 'Leistungsnachweis', 'Leistungsnachweise')}</small>
     </div></div>
     ${Native.has ? `<div class="section-title">${icon('history')}Automatische Sicherungen (auf dem Gerät)</div>
       <p class="muted small" style="margin:-4px 4px 8px">Die App legt täglich automatisch eine Sicherung an (die letzten 14 Tage).</p>
@@ -516,6 +516,7 @@ A['set-reset'] = async () => {
   const txt = await UI.prompt('Zur Bestätigung „LÖSCHEN" eintippen', { ph: 'LÖSCHEN' });
   if ((txt || '').trim().toUpperCase() !== 'LÖSCHEN') { UI.toast('Abgebrochen'); return; }
   const signed = typeof Account !== 'undefined' && Account.signedIn();
+  if (App.onWipe) await App.onWipe();
   Store.replace(defaultData());
   if (signed) { Account.applyProfile(); S.settings.onboarded = true; Store.save.flush(); }
   applyTheme();
