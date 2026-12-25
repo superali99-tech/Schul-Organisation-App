@@ -93,23 +93,25 @@
   function copy(t, msg) { var done = function () { toast(msg); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); }); else { fallback(t); done(); } }
   // Nachricht oder Entschuldigung von Kindern/Eltern für die Lehrkraft → Schulplan (Lehrer-App)
   if (!m && e) {
+    // „~MAX“ am Ende: Die Lehrkraft arbeitet mit Schulplan Max
+    var max = /~MAX\b/.test(raw), app = max ? 'Schulplan Max' : 'Schulplan', scheme = max ? 'schulplanmax' : 'schulorga';
     var codes = e.join('~');
     document.body.classList.add('t');
-    document.title = 'Nachricht für Schulplan';
-    $('bi').textContent = 'S'; $('bn').textContent = 'Schulplan';
+    document.title = 'Nachricht für ' + app;
+    $('bi').textContent = max ? 'M' : 'S'; $('bn').textContent = app;
     $('h').textContent = 'Nachricht für die Lehrkraft';
     $('from').textContent = 'aus Schulplan Kids – von einem Kind oder den Eltern';
-    $('appl').textContent = 'In Schulplan öffnen';
+    $('appl').textContent = 'In ' + app + ' öffnen';
     $('webl').textContent = 'In der Web-App öffnen';
     $('copyl').textContent = 'Kopieren';
-    $('nt').textContent = 'Die Nachricht ist verschlüsselt. Nur die Lehrkraft kann sie in Schulplan lesen – diese Seite schickt nichts davon ins Internet.';
-    $('steps').innerHTML = '<li>Tippe auf <b>Kopieren</b>.</li><li>Öffne <b>Schulplan</b> → <b>Schul-Mail</b>.</li><li>Tippe oben auf <b>Einfügen</b> (Zwischenablage) und füge sie ein.</li>';
+    $('nt').textContent = 'Die Nachricht ist verschlüsselt. Nur die Lehrkraft kann sie in ' + app + ' lesen – diese Seite schickt nichts davon ins Internet.';
+    $('steps').innerHTML = '<li>Tippe auf <b>Kopieren</b>.</li><li>Öffne <b>' + app + '</b> → <b>' + (max ? 'Post' : 'Schul-Mail') + '</b>.</li><li>Tippe oben auf <b>Einfügen</b> (Zwischenablage) und füge sie ein.</li>';
     $('getp').innerHTML = 'Noch kein Schulplan? <a href="../">Schulplan laden</a>.';
     var site = new URL('../', here).href;
-    if (android) { $('app').href = 'intent://m/' + codes + '#Intent;scheme=schulorga;S.browser_fallback_url=' + encodeURIComponent(site) + ';end'; $('app').hidden = false; }
-    else if (ios) { $('app').href = 'schulorga://m/' + codes; $('app').hidden = false; }
-    $('web').href = new URL('../app/', here).href + '#' + codes;
-    if (android || ios) { $('web').className = 'btn ghost'; $('copy').className = 'btn ghost'; }
+    if (android) { $('app').href = 'intent://m/' + codes + '#Intent;scheme=' + scheme + ';S.browser_fallback_url=' + encodeURIComponent(site) + ';end'; $('app').hidden = false; }
+    else if (ios && !max) { $('app').href = 'schulorga://m/' + codes; $('app').hidden = false; }
+    $('web').href = new URL(max ? '../max/' : '../app/', here).href + '#' + codes;
+    if (android || (ios && !max)) { $('web').className = 'btn ghost'; $('copy').className = 'btn ghost'; }
     else { $('copy').className = 'btn primary'; $('web').className = 'btn soft'; $('ok').insertBefore($('copy'), $('web')); }
     $('copy').addEventListener('click', function () { copy(here + '#' + codes, 'Kopiert – in Schulplan: Schul-Mail → „Einfügen“'); });
     return;

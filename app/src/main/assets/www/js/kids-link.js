@@ -41,6 +41,26 @@ function kmsgLive(m, at = Date.now()) { const e = kmsgEnd(m); return e ? e > at 
 function kmsgTime(ms) { return new Date(ms).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
 function kmsgUntil(m) { return m.ud ? `gilt bis ${fmtDW(m.ud)}${m.ut ? ', ' + m.ut + ' Uhr' : ''}` : ''; }
 function kmsgType(m) { return KMSG[m.ty] || KMSG.info; }
+// Fragen an Eltern und Kinder (ab 5.0, gestellt in Schulplan Max): Zustimmung mit Unterschrift, Umfrage, Sprechtag-Termin.
+// Die Frage reist als m.q in der Nachricht mit. Ältere Versionen von Schulplan Kids zeigen nur den Text mit diesem Hinweis.
+const ASK_NOTE = '\n\nZum Antworten brauchst du die neueste Version von Schulplan Kids.';
+function kmsgBody(m) { return m.q ? String(m.x || '').replace(ASK_NOTE, '') : m.x || ''; }
+// Prüfsumme eines Eintrags – vergebene Sprechtag-Zeiten (q.x) ändern sich oft und sollen keine neue Benachrichtigung auslösen
+function kHash(it) { return hashInt(JSON.stringify(it.q && it.q.x ? { ...it, q: { ...it.q, x: 0 } } : it)); }
+// Sprechtag: aus Tagen [Datum, von, bis] (in Minuten) werden nummerierte Termine
+function askSlots(z, len) { const o = []; (z || []).forEach(([d, a, b]) => { for (let m = a; m + len <= b && o.length < 400; m += len) o.push({ i: o.length, d, m }); }); return o; }
+const askMin = (m) => `${pad2(Math.floor(m / 60))}:${pad2(m % 60)}`;
+// Unterschrift: Linien als kurzer Pfad in einem Feld von 300 × 110 – nur Zahlen, M, l und Leerzeichen
+const askSign = (g) => (/^M[Ml0-9 .-]{4,6000}$/.test(String(g || '')) ? String(g) : '');
+// Ausschnitt eng um die Unterschrift, damit sie auch in Listen gut zu sehen ist
+function askSignBox(g) {
+  let x = 0, y = 0, a = 300, b = 110, c = 0, d = 0;
+  for (const m of askSign(g).matchAll(/([Ml])\s*(-?[\d.]+)[ ]+(-?[\d.]+)/g)) { x = m[1] === 'M' ? +m[2] : x + +m[2]; y = m[1] === 'M' ? +m[3] : y + +m[3]; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
+  const w = Math.max(c - a, 60), h = Math.max(d - b, 24); return [Math.round((a + c - w) / 2) - 5, Math.round((b + d - h) / 2) - 5, Math.round(w) + 10, Math.round(h) + 10].join(' ');
+}
+const askSignSVG = (g) => (askSign(g) ? `<svg class="sg-v" viewBox="${askSignBox(g)}" role="img" aria-label="Unterschrift"><path d="${askSign(g)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '');
+// Antworten sollen in Schulplan Max ankommen, wenn die Lehrkraft damit arbeitet
+const kidsMax = () => (typeof Max !== 'undefined' && Max.on() ? { mx: 1 } : {});
 
 // ------------------------------------------------------------------ Gemeinsame Kryptografie
 const KCrypto = {
@@ -100,7 +120,7 @@ const KidsHub = {
     const sign = await KidsHub.ensureSign();
     const k = KidsHub.cls(classId, true);
     const st = await KidsHub.student(classId, sid, true);
-    return KCrypto.code('SPK1.', { v: 1, h: KidsHub.hub().id, c: k.tag, k: k.ckey, s: st.skey, n: sName(s), cn: c.name, t: KidsHub.teacherName(), sc: S.settings.school || '', sub: subjectsOf(classId).map((x) => x.name).join(', '), p: [sign.pub.x, sign.pub.y], ...(typeof KidsFeed !== 'undefined' && KidsFeed.link() ? { f: KidsFeed.link() } : {}) });
+    return KCrypto.code('SPK1.', { v: 1, h: KidsHub.hub().id, c: k.tag, k: k.ckey, s: st.skey, n: sName(s), cn: c.name, t: KidsHub.teacherName(), sc: S.settings.school || '', sub: subjectsOf(classId).map((x) => x.name).join(', '), p: [sign.pub.x, sign.pub.y], ...kidsMax(), ...(typeof KidsFeed !== 'undefined' && KidsFeed.link() ? { f: KidsFeed.link() } : {}) });
   },
 
   // ---------------------------------------------------------------- Inhalte für die Kinder
@@ -116,7 +136,7 @@ const KidsHub = {
       cls: { name: c.name, room: c.room || '', subjects: subjectsOf(classId).map((x) => ({ n: x.name, s: x.short || '', c: x.color || '' })) },
       teacher: KidsHub.teacherName(), school: st.school || '',
       set: { periods: st.periods, days: st.days, abWeeks: !!st.abWeeks, abRef: st.abRef, year: st.year, yearStart: st.yearStart, hj2: st.hj2, yearEnd: st.yearEnd, gs: gsOf(classId).id },
-      share: Object.keys(sh).filter((x) => sh[x]),
+      share: Object.keys(sh).filter((x) => sh[x]), ...kidsMax(),
     };
     if (sh.tt) {
       out.tt = S.timetable.filter((t) => t.classId === classId).map((t) => ({ id: t.id, d: t.day, p: t.period, w: t.week && t.week !== 'all' ? t.week : '', s: sn(t.subjectId), c: subjectColor(t.subjectId, classId), r: t.room || c.room || '' }));
@@ -144,6 +164,7 @@ const KidsHub = {
     // Dienst-E-Mail (nur wenn die Lehrkraft das einschaltet): Kinder und Eltern schreiben dann direkt per E-Mail
     const em = typeof Account !== 'undefined' ? Account.normEmail(st.email || '') : '';
     if (r.kidsMail && em && Account.validEmail(em)) out.em = em;
+    if (KidsHub.more) KidsHub.more(classId, out);
     return out;
   },
   studentData(classId, sid) {
@@ -175,7 +196,10 @@ const KidsHub = {
     if (msg.length) out.msg = msg;
     return out;
   },
-  msgOut(m) { const o = { id: m.id, ty: m.ty || 'info', t: m.t, x: m.x || '', at: m.at, ud: m.ud || '', ut: m.ut || '' }; if (m.a === 'eltern') o.a = 'eltern'; return o; },
+  ask: null, // Schulplan Max: ask(m) liefert die Frage zu einer Nachricht, onAnswer(…) trägt die Antwort ein, more(…) ergänzt den Klassenteil
+  more: null,
+  onAnswer: null,
+  msgOut(m) { const o = { id: m.id, ty: m.ty || 'info', t: m.t, x: m.x || '', at: m.at, ud: m.ud || '', ut: m.ut || '' }; if (m.a === 'eltern') o.a = 'eltern'; const q = KidsHub.ask && KidsHub.ask(m); if (q) { o.q = q; o.x += ASK_NOTE; } return o; },
   msgs(classId) { const k = KidsHub.cls(classId); return (k && k.msgs) || []; },
   connected(classId) { const k = KidsHub.cls(classId); return k ? studentsOf(classId).filter((s) => k.students[s.id]) : []; },
   // Was hat sich seit dem letzten Update geändert? (nur Klassenteil – keine Noten einzelner Kinder)
@@ -186,7 +210,7 @@ const KidsHub = {
     const cnt = {}, now = Date.now() + 60000, msgs = [];
     let n = 0;
     Object.keys(KNEWS).forEach((type) => (d[type] || []).forEach((it) => {
-      if (sent[type + ':' + it.id] === hashInt(JSON.stringify(it))) return;
+      if (sent[type + ':' + it.id] === kHash(it)) return;
       const key = type === 'msg' && it.at > now ? 'plan' : type; // geplante Nachrichten zählen, aber nicht verraten
       if (key === 'msg') msgs.push(it);
       cnt[key] = (cnt[key] || 0) + 1; n++;
@@ -222,7 +246,7 @@ const KidsHub = {
     }
     upd.sig = await Sig.sign(upd, sign.priv);
     k.sent = {};
-    Object.keys(KNEWS).forEach((type) => (data[type] || []).forEach((it) => { k.sent[type + ':' + it.id] = hashInt(JSON.stringify(it)); }));
+    Object.keys(KNEWS).forEach((type) => (data[type] || []).forEach((it) => { k.sent[type + ':' + it.id] = kHash(it); }));
     k.lastUpdate = Date.now(); save();
     return { upd, news };
   },
@@ -250,7 +274,7 @@ const KidsHub = {
     const c = cls(classId);
     const k = KidsHub.cls(classId, true);
     const sign = await KidsHub.ensureSign();
-    const p = { schulplan: 'kids-msg', v: 1, h: KidsHub.hub().id, c: k.tag, at: Date.now(), cn: c.name, t: KidsHub.teacherName() };
+    const p = { schulplan: 'kids-msg', v: 1, h: KidsHub.hub().id, c: k.tag, at: Date.now(), cn: c.name, t: KidsHub.teacherName(), ...kidsMax() };
     // Adresse fürs automatische Verteilen – verschlüsselt, weil Links oft weitergeleitet werden (z. B. an Eltern)
     if (typeof KidsFeed !== 'undefined') p.fe = await KCrypto.seal(k.ckey, { f: KidsFeed.link() || '' });
     const all = list.filter((m) => !(m.to || []).length).map(KidsHub.msgOut);
@@ -306,7 +330,7 @@ const KidsHub = {
     const desk = !!window.SCHULPLAN_DESKTOP || (!Native.has && !navigator.share);
     const mark = (how) => { list.forEach((m) => { m.sent = Date.now(); m.via = how; }); save(); if (App.path.startsWith('/kids')) App.refresh(); };
     if (auto) mark('auto');
-    const who = (m) => (m.to || []).length ? (m.to.length === 1 && stu(m.to[0]) ? sName(stu(m.to[0])) : plural(m.to.length, 'Kind', 'Kinder')) : 'Ganze Klasse ' + c.name;
+    const who = (m) => { const one = (m.to || []).length === 1 && stu(m.to[0]), par = m.a === 'eltern'; return !(m.to || []).length ? `${par ? 'Eltern der' : 'Ganze'} Klasse ${c.name}` : one ? `${par ? 'Eltern von ' : ''}${sName(one)}` : `${par ? 'Eltern von ' : ''}${plural(m.to.length, 'Kind', par ? 'Kindern' : 'Kinder')}`; };
     const prev = list.length === 1
       ? `<div class="km-prev" style="--mc:${tt.c}"><span class="km-ic">${icon(tt.i)}</span><div><b>${esc(m0.t)}</b><small>${esc([tt.l, who(m0), m0.at > soon ? 'erscheint ' + kmsgTime(m0.at) : 'sofort', kmsgUntil(m0)].filter(Boolean).join(' · '))}</small></div></div>`
       : `<div class="km-prev"><span class="km-ic">${icon('message-circle')}</span><div><b>${esc(plural(list.length, 'Nachricht', 'Nachrichten'))}</b><small>Klasse ${esc(c.name)}</small></div></div>`;
@@ -326,12 +350,12 @@ const KidsHub = {
     } else {
       title = 'Nachricht senden';
       body = `${prev}${feedOn ? `<div class="banner warn">${icon('triangle-alert')}<div>Automatisch senden hat gerade nicht geklappt – ist die Cloud-Datei noch da? Teile die Nachricht diesmal per Link.</div></div>` : ''}
-        <p class="text2 small km-how">So kommt sie an – <b>ganz ohne Datei</b>: Teile den Link. Die Kinder tippen darauf und lesen die Nachricht in ${KIDS_NAME}.</p>${ways}
+        <p class="text2 small km-how">${list.some((m) => m.ask && m.fix == null) ? `So kommt sie an: Teile den Link, zum Beispiel in der Eltern-Gruppe. ${m0.a === 'eltern' ? 'Die Eltern' : 'Die Kinder'} tippen darauf und antworten in ${KIDS_NAME}. Die Antwort schicken sie dir genauso zurück.` : `So kommt sie an – <b>ganz ohne Datei</b>: Teile den Link. Die Kinder tippen darauf und lesen die Nachricht in ${KIDS_NAME}.`}</p>${ways}
         ${!feedOn && typeof KidsFeed !== 'undefined' && KidsFeed.supported() ? `<div class="banner km-tip">${icon('sparkles')}<div><b>Noch einfacher:</b> Einmal „Automatisch verteilen“ einrichten – dann kommt jede Nachricht von selbst bei den Kindern an, mit Benachrichtigung. <a class="lk" data-x="setup">Jetzt einrichten</a></div></div>` : ''}${safe}`;
     }
     UI.open({
       title, body, cls: 'km-sheet', onClose: opt.onClose,
-      foot: `<button class="btn btn-primary" data-x="ok">${icon('check')}Fertig</button><button class="btn btn-ghost" data-x="file">${icon('file-down')}Ganzes Update als Datei</button>`,
+      foot: `<button class="btn btn-primary" data-x="ok">${icon('check')}Fertig</button>${list.some((m) => m.ask) ? '' : `<button class="btn btn-ghost" data-x="file">${icon('file-down')}Ganzes Update als Datei</button>`}`,
       onMount: (el, mm) => {
         el.addEventListener('click', (e) => {
           const b = e.target.closest('[data-x]');
@@ -415,7 +439,7 @@ const KidsHub = {
     const h = S.kidsHub;
     const codes = excuseCodes(text);
     if (!codes.length) return 0;
-    let added = 0, foreign = 0, dup = 0;
+    let added = 0, foreign = 0, dup = 0, answers = 0;
     const got = [];
     for (const code of codes) {
       const [, hub, ctag, stag, data] = code.split('.');
@@ -429,6 +453,7 @@ const KidsHub = {
       try { x = await KCrypto.open(k.students[sid].skey, data); } catch (e) { foreign++; continue; }
       const isMsg = x && x.kind === 'msg';
       if (!x || (!x.from && !isMsg) || (isMsg && !String(x.n || '').trim())) { foreign++; continue; }
+      if (isMsg && x.q && KidsHub.onAnswer && KidsHub.onAnswer(classId, sid, x, quiet)) { answers++; continue; }
       if (h.inbox.some((y) => y.xid === x.id)) { dup++; continue; }
       const item = { id: uid(), xid: x.id, kind: isMsg ? 'msg' : 'ex', classId, sid, from: isMsg ? '' : x.from, to: isMsg ? '' : x.to || x.from, reason: isMsg ? '' : x.r || '', note: String(x.n || '').slice(0, isMsg ? 2000 : 600), by: String(x.by || '').slice(0, 80), name: String(x.name || '').slice(0, 80), periods: isMsg ? '' : x.ps || '', created: x.at || Date.now(), received: Date.now(), seen: false, applied: isMsg };
       if (isMsg && x.t) item.subj = String(x.t).replace(/\s+/g, ' ').slice(0, 160);
@@ -443,10 +468,10 @@ const KidsHub = {
       if (!quiet) KidsHub.showExcuse(got[0], got.length);
       if (App.path.startsWith('/mail')) App.refresh();
       if (typeof navBadges === 'function') navBadges();
-    } else if (!quiet) {
+    } else if (!quiet && !answers) {
       UI.toast(dup ? 'Diese Nachricht ist schon da' : foreign ? 'Diese Nachricht gehört zu einer anderen Lehrkraft oder Klasse' : 'Keine Entschuldigung oder Nachricht erkannt', { type: dup ? '' : 'err', ms: 4500 });
     }
-    return added;
+    return added + answers;
   },
   showExcuse(x, more = 1) {
     x.seen = true; save();

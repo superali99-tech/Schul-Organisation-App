@@ -61,8 +61,10 @@ const MxLetter = {
     return `<div class="mxl"><div class="mxl-h"><b>${esc(S.settings.school || '')}</b><span>${esc(teacherName() || S.settings.teacher || '')}</span></div>
       <div class="mxl-a"><div>${o.kid ? '' : 'An die Eltern von<br>'}<b>${esc(sName(s))}</b><br>Klasse ${esc(cName(s.classId))}</div><time>${fmtDL(today()).replace(/^[^,]+,\s*/, '')}</time></div>
       <h1>${esc(subj)}</h1><div class="mxl-t">${MxLetter.body(text)}</div>
-      ${o.slip ? `<div class="mxl-s"><i>Bitte hier abtrennen und zurückgeben</i><p>Ich habe den Brief „${esc(subj)}“ gelesen. ${esc(sName(s))}, Klasse ${esc(cName(s.classId))}</p><div><span>Datum</span><span>Unterschrift</span></div></div>` : ''}</div>`;
+      ${o.slip && o.sx ? MxLetter.slip(s, o.sx) : o.slip ? `<div class="mxl-s"><i>Bitte hier abtrennen und zurückgeben</i><p>Ich habe den Brief „${esc(subj)}“ gelesen. ${esc(sName(s))}, Klasse ${esc(cName(s.classId))}</p><div><span>Datum</span><span>Unterschrift</span></div></div>` : ''}</div>`;
   },
+  // Abschnitt mit Antworten zum Ankreuzen (Fragen an Eltern): q Frage, o Antworten, w Zeilen zum Ausfüllen, f Platz für Worte
+  slip: (s, x) => `<div class="mxl-s"><i>Bitte hier abtrennen und zurückgeben</i><p><b>${esc(x.q)}</b> ${esc(sName(s))}, Klasse ${esc(cName(s.classId))}</p>${(x.w || []).map((l) => `<p class="w">${esc(l)}<u></u></p>`).join('')}<p class="o">${x.o.map((l) => `<span><em></em>${esc(l)}</span>`).join('')}</p>${x.f ? '<p class="w">Das möchte ich noch sagen<u></u></p>' : ''}<div><span>Datum</span><span>Unterschrift</span></div></div>`,
   // Lange Briefe werden etwas kleiner gesetzt, damit jeder auf eine Seite passt
   fit(html) {
     const h = document.createElement('div'); h.className = 'mxl-fit'; h.innerHTML = html; document.body.appendChild(h);
@@ -125,7 +127,7 @@ const MxLetter = {
     box.innerHTML = s ? MxLetter.fit(MxLetter.sheet(s, MxLetter.fill(L.subj, s, L) || 'Betreff', MxLetter.fill(L.x, s, L), L)) : `<div class="lt-none">${icon('users')}<p>Auf niemanden passt die Auswahl.</p></div>`;
     const pg = box.querySelector('.mxl'); if (pg) { const z = box.clientWidth / pg.offsetWidth; pg.style.transform = `scale(${z})`; box.style.height = pg.offsetHeight * z + 'px'; } else box.style.height = '';
   },
-  letters(L) { return MxLetter.to(L).map((s) => ({ s, subj: MxLetter.fill(L.subj, s, L) || L.t, text: MxLetter.fill(L.x, s, L), slip: L.slip })); },
+  letters(L) { return MxLetter.to(L).map((s) => ({ s, subj: MxLetter.fill(L.subj, s, L) || L.t, text: MxLetter.fill(L.x, s, L), slip: L.slip, sx: L.sx })); },
   mark(L, how, n) { L.sent = [{ at: new Date().toISOString(), how, n }, ...(L.sent || [])].slice(0, 20); save(); },
 };
 

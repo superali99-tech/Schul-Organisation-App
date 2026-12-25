@@ -1,7 +1,7 @@
 /* Schulplan Max – Schülerakte (Nr. 14): alles zu einem Kind als Zeitleiste, druckbar fürs Elterngespräch */
 'use strict';
 
-const RC_KINDS = [['note', 'Noten', 'award'], ['fehl', 'Fehlzeiten', 'user-x'], ['beob', 'Beobachtungen', 'eye'], ['gespr', 'Gespräche', 'messages-square'], ['brief', 'Briefe', 'mail'], ['datei', 'Dateien', 'paperclip']];
+const RC_KINDS = [['note', 'Noten', 'award'], ['fehl', 'Fehlzeiten', 'user-x'], ['beob', 'Beobachtungen', 'eye'], ['gespr', 'Gespräche', 'messages-square'], ['brief', 'Briefe und Antworten', 'mail'], ['datei', 'Dateien', 'paperclip']];
 
 const MxRecord = {
   f: '', t: 'year',
@@ -19,6 +19,7 @@ const MxRecord = {
     Max.part('out', { list: [] }).list.forEach((x) => { const d = x.at.slice(0, 10); if (x.sid === s.id && inR(d)) out.push({ d, k: 'brief', i: 'mail', t: x.t, s: { print: 'gedruckt', kids: 'an Schulplan Kids gesendet', mail: 'per E-Mail', share: 'geteilt' }[x.how] || 'geschrieben', act: 'rc-letter', id: x.id }); });
     if (typeof MxFiles !== 'undefined') MxFiles.st().list.forEach((x) => { if (!x.on || x.on.k !== 'student' || x.on.id !== s.id) return; const d = x.at.slice(0, 10); if (inR(d)) out.push({ d, k: 'datei', i: MxFiles.kind(x) === 'img' ? 'image' : 'file-text', t: x.n.replace(/\.[a-z0-9]{1,5}$/i, ''), s: x.x || '', nav: `/mx/ablage/${x.id}` }); });
     ((S.kidsHub || {}).inbox || []).forEach((x) => { if (x.sid !== s.id || x.kind !== 'ex' || !inR(x.from)) return; out.push({ d: x.from, k: 'fehl', i: 'mail-check', t: 'Entschuldigung bekommen', s: mxList([x.to && x.to !== x.from ? `bis ${fmtDS(x.to)}` : '', (typeof EXCUSE_REASONS !== 'undefined' && EXCUSE_REASONS[x.reason]) || '', x.note]), nav: '/kids' }); });
+    if (typeof MxAsk !== 'undefined') MxAsk.st().list.forEach((a) => { const r = a.ans[s.id], d = r && r.at ? iso(new Date(r.at)) : ''; if (!r || a.anon || !inR(d)) return; const z = a.k === 'termin' && a.plan[s.id] != null ? MxAsk.slot(a, a.plan[s.id]) : null; out.push({ d, k: 'brief', i: ASK_KINDS[a.k].i, t: a.n, s: mxList([z ? MxAsk.when(z) : MxAsk.words(a, r), r.by, r.g ? 'mit Unterschrift' : '', r.c]), nav: `/mx/umfrage/${a.id}` }); });
     return sortBy(out, (x) => x.d, (x) => RC_KINDS.findIndex((q) => q[0] === x.k)).reverse();
   },
   span: () => (MxRecord.t === 'all' ? { from: null, to: null, l: 'Gesamte Zeit' } : MxMark.span(MxRecord.t === 'half' ? currentTerm() || '1' : 'year')),

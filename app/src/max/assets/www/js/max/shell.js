@@ -152,7 +152,7 @@ if (Max.on()) {
     const tb = $('#topbar');
     tb.innerHTML = `${back ? `<button class="tb-btn tb-back" data-act="app-back" aria-label="Zurück">${icon('arrow-left')}</button>` : ''}
       <div class="tb-title"><h1${(v.title || '').length > 20 ? ' class="long"' : ''}>${esc(v.title || '')}</h1>${v.sub ? `<div class="tb-sub">${esc(v.sub)}</div>` : ''}</div>
-      <div class="tb-actions">${lead}${MxShell.actions(v, lay.main)}${v.fab && Max.wide() ? `<button class="btn btn-primary" data-act="${v.fab.act}" data-id="${v.fab.id || ''}">${icon(v.fab.icon || 'plus')}<span>${esc(v.fab.label || 'Neu')}</span></button>` : ''}</div>`;
+      <div class="tb-actions">${lead}${MxShell.actions(v, lay.main)}${v.fab && Max.wide() ? `<button class="btn btn-primary" data-act="${v.fab.act}" data-id="${v.fab.id || ''}" title="${esc(v.fab.label || 'Neu')}" aria-label="${esc(v.fab.label || 'Neu')}">${icon(v.fab.icon || 'plus')}<span>${esc(v.fab.label || 'Neu')}</span></button>` : ''}</div>`;
     const hue = MxShell.hue(lay.main, v);
     tb.className = (back ? '' : 'root') + (v.home ? ' home' : '') + (hue ? ' flood' : '') + (v.hero ? ' has-hero' : '');
     tb.style.cssText = hue ? Max.floodCss(hue) : '';
@@ -224,6 +224,8 @@ if (Max.on()) {
   // Farbige Schrift überall gut lesbar halten, auch in Fenstern
   Max.onDraw.push((el) => Max.toneAll(el));
   const baseOpen = UI.open; UI.open = function (o) { const m = baseOpen.call(this, o); Max.toneAll(m.el); m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); }); return m; };
+  // Immer nur ein Hinweis. Ist ein Fenster offen, steht er oben, damit er keine Knöpfe verdeckt.
+  const baseToast = UI.toast; UI.toast = function (...a) { const b = $('#toasts'), f = $('#fab'); b.replaceChildren(); b.className = UI.stack.length ? 'up' : f && !f.hidden && f.offsetWidth ? 'fb' : ''; baseToast.apply(this, a); };
   // Nach jedem Speichern: Zähler in der Seitenleiste nachziehen
   Store.onSave(debounce(() => { if (App.views && App.views.main) MxShell.drawSide(App._main || App.path, App.views.main); }, 300));
 }
