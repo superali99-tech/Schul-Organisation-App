@@ -351,6 +351,38 @@ const stu = (id) => byId('students', id);
 const subj = (id) => byId('subjects', id);
 const cat = (id) => byId('categories', id);
 function removeById(coll, id) { const i = S[coll].findIndex((x) => x.id === id); if (i >= 0) return S[coll].splice(i, 1)[0]; return null; }
+// Kinder restlos entfernen, mit cid auch ihre Klasse: Zeugnisnoten, Kids-Zugang, Nachrichten, Förderpläne, Briefe, Antworten …
+// „Rückgängig“ stellt danach den ganzen Stand wieder her.
+function forgetKids(ids, cid = '') {
+  const re = (l) => new RegExp(`(?:^|[^a-z0-9])(?:${l.map((x) => String(x).replace(/[^\w-]/g, '\\$&')).join('|')})(?:$|[^a-z0-9])`);
+  const all = [...ids, cid].filter(Boolean);
+  if (!all.length) return;
+  if (App.onForget) App.onForget();
+  const any = re(all), hit = (v) => typeof v === 'string' && v.length < 400 && any.test(v);
+  const own = ids.length ? re(ids) : null, kid = (v) => own && typeof v === 'string' && v.length < 400 && own.test(v);
+  // Eintrag nur zu diesem Kind bzw. dieser Klasse? keep = Unterricht, Termine, Notizen: der Eintrag bleibt, nur der Bezug geht
+  const gone = (o, keep) => ['id', 'sid', 'studentId', 'nav', 'n', 'a', 'b'].some((k) => kid(o[k])) || !!(o.on && typeof o.on === 'object' && kid(o.on.id))
+    || (!keep && (['classId', 'cid', 'c'].some((k) => hit(o[k])) || !!(o.on && typeof o.on === 'object' && hit(o.on.c))));
+  const obj = (v) => v && typeof v === 'object';
+  const walk = (o, keep) => {
+    if (Array.isArray(o)) {
+      for (let i = o.length - 1; i >= 0; i--) if (hit(o[i]) || (obj(o[i]) && drop(o[i], keep))) o.splice(i, 1);
+      return;
+    }
+    Object.keys(o).forEach((k) => { if (hit(k) || hit(o[k]) || (obj(o[k]) && drop(o[k], keep))) delete o[k]; });
+  };
+  // Eine Nachricht nur an diese Kinder darf danach nicht an alle gehen: Sie fällt ganz weg
+  const drop = (o, keep) => {
+    if (Array.isArray(o)) { walk(o, keep); return false; }
+    if (gone(o, keep)) return true;
+    const to = ['to', 'only', 'cids'].filter((k) => Array.isArray(o[k]) && o[k].length);
+    walk(o, keep);
+    return !keep && to.some((k) => !o[k].length);
+  };
+  const KEEP = ['settings', 'classes', 'subjects', 'timetable', 'lessons', 'units', 'categories', 'assessments', 'homework', 'attendance', 'changes', 'notes', 'events', 'tasks', 'team', 'leader'];
+  Object.keys(S).forEach((k) => { if (obj(S[k]) && k !== 'max') walk(S[k], KEEP.includes(k)); });
+  Object.keys(S.max || {}).forEach((k) => { if (obj(S.max[k])) walk(S.max[k], ['boards', 'decks', 'beamer', 'cmd', 'home'].includes(k)); });
+}
 function upsert(coll, obj) {
   if (!obj.id) obj.id = uid();
   const i = S[coll].findIndex((x) => x.id === obj.id);

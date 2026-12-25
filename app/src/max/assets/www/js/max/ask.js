@@ -23,7 +23,7 @@ const ASK_TPL = {
     { l: 'Elternabend', i: 'calendar', n: 'Wann passt Ihnen der Elternabend?', x: 'Tippen Sie bitte alle Tage an, an denen Sie können.', days: 1, multi: 1 },
     { l: 'Wer hilft mit?', i: 'heart-handshake', n: 'Wer kann beim Klassenfest helfen?', x: '', o: ['Aufbauen', 'Kuchen backen', 'Verkaufen', 'Aufräumen', 'Diesmal leider nicht'], multi: 1, free: 1 },
     { l: 'Wohin fahren wir?', i: 'bus', n: 'Wohin soll unser Ausflug gehen?', x: '', o: ['Zoo', 'Schwimmbad', 'Museum', 'Wandern'], kid: 1 },
-    { l: 'Wie war es?', i: 'message-square-text', n: 'Wie zufrieden sind Sie?', x: 'Sie antworten ohne Namen.', o: ['Sehr zufrieden', 'Zufrieden', 'Es geht so', 'Nicht zufrieden'], anon: 1, free: 1 },
+    { l: 'Wie war es?', i: 'message-square-text', n: 'Wie zufrieden sind Sie?', x: 'Ihre Antwort wird ohne Namen ausgewertet.', o: ['Sehr zufrieden', 'Zufrieden', 'Es geht so', 'Nicht zufrieden'], anon: 1, free: 1 },
     { l: 'Eigene Umfrage', i: 'pencil', n: '', x: '', o: ['Ja', 'Nein'] },
   ],
 };
@@ -68,7 +68,7 @@ const MxAsk = {
   },
   take(a, sid, r) {
     const old = a.ans[sid]; r.v = MxAsk.clean(a, r.v);
-    if (a.anon) { if (old) return false; r.v.forEach((i) => { a.cnt[i] = (a.cnt[i] || 0) + 1; }); if (r.c) a.say.push(r.c); a.ans[sid] = { id: r.id, at: r.at, h: r.h }; return true; }
+    if (a.anon) { if (old) return false; r.v.forEach((i) => { a.cnt[i] = (a.cnt[i] || 0) + 1; }); if (r.c) a.say.splice(Math.floor(Math.random() * (a.say.length + 1)), 0, r.c); a.ans[sid] = { id: r.id, at: r.at, h: r.h }; return true; }
     a.ans[sid] = r;
     if (a.k === 'termin') { const had = a.plan[sid]; if (!r.v.includes(had)) { delete a.plan[sid]; MxAsk.place(a, sid); } }
     const t = a.trip && typeof MxTrip !== 'undefined' && MxTrip.get(a.trip);
@@ -171,7 +171,10 @@ const MxAsk = {
   },
   ja(a, K, miss) { const h = K.filter((s) => a.ans[s.id]); return MxAsk.list(a, { fehlt: ['Fehlt noch', miss], ja: [a.no ? 'Ja' : 'Gelesen', h.filter((s) => a.ans[s.id].v)], nein: ['Nein', h.filter((s) => !a.ans[s.id].v)] }); },
   tally(a, K) { return a.opts.map((o, i) => ({ o, i, l: a.anon ? [] : K.filter((s) => a.ans[s.id] && a.ans[s.id].v.includes(i)), n: a.anon ? a.cnt[i] || 0 : K.filter((s) => a.ans[s.id] && a.ans[s.id].v.includes(i)).length })); },
+  // Ohne Namen: Das Ergebnis erscheint erst ab 5 Antworten, sonst ließe sich ablesen, wer was gewählt hat
+  few(a, K) { const n = K.filter((s) => a.ans[s.id]).length, min = Math.min(5, K.length); return a.anon && n < min ? `Das Ergebnis erscheint ab ${min} Antworten. So sieht niemand, wer was gewählt hat.` : ''; },
   wahl(a, K, miss) {
+    const few = MxAsk.few(a, K); if (few) return `<div class="banner">${icon('lock')}<div>${few}</div></div><div class="section-title">Wer hat geantwortet?</div>${MxAsk.list(a, { fehlt: ['Fehlt noch', miss], da: ['Hat geantwortet', K.filter((s) => a.ans[s.id])] })}`;
     const T = MxAsk.tally(a, K), n = K.filter((s) => a.ans[s.id]).length, top = Math.max(0, ...T.map((x) => x.n)), say = a.anon ? a.say.map((c) => ['', c]) : K.filter((s) => a.ans[s.id] && a.ans[s.id].c).map((s) => [sName(s), a.ans[s.id].c]);
     return `<div class="card qa-bs">${T.map((x) => `<button class="qa-b${x.n && x.n === top ? ' top' : ''}" data-act="qa-opt" data-id="${a.id}" data-v="${x.i}"><span>${esc(x.o)}</span><b>${x.n}</b><i><u style="width:${n ? Math.round((100 * x.n) / n) : 0}%"></u></i></button>`).join('')}</div>
       ${say.length ? `<div class="section-title">Dazu geschrieben</div><div class="card qa-say">${say.map(([w, c]) => `<p>${nl2br(c)}${w ? `<small>${esc(w)}</small>` : ''}</p>`).join('')}</div>` : ''}
@@ -200,6 +203,7 @@ const MxAsk = {
   print(a, w) {
     const K = sortBy(MxAsk.kids(a), (s) => s.lastName || '', (s) => s.firstName || ''), two = a.cids.length > 1, tb = (h, r, c = []) => `<table><thead><tr>${h.map((x, i) => `<th${c[i] ? ` style="width:${c[i]}"` : ''}>${x}</th>`).join('')}</tr></thead><tbody>${r.map((x) => `<tr>${x.map((y) => `<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table>`, head = `<p style="margin:0 0 10px">${esc(MxAsk.names(a))}${a.room ? `, ${esc(a.room)}` : ''}</p>`, nm = (s) => esc(sNameRev(s)) + (two ? ` (${esc(cName(s.classId))})` : '');
     if (a.k === 'termin') { const door = w === 'tuer' || w === 'namen', fam = (s) => (w === 'namen' ? esc(`Familie ${s.lastName || sName(s)}`) : 'belegt'), hi = (x) => `<div style="min-height:8mm">${x}</div>`; Print.show(a.n, head + a.z.map(([d]) => d).filter((d, i, l) => l.indexOf(d) === i).map((d) => `<h3>${fmtDL(d)}</h3>${tb(door ? ['Uhrzeit', 'Name'] : ['Uhrzeit', 'Kind', 'Kommt', 'Notizen'], MxAsk.slots(a).filter((z) => z.d === d).map((z) => { const s = stu(MxAsk.at(a, z.i)); return door ? [hi(askMin(z.m)), a.off[z.i] ? 'Pause' : s ? fam(s) : ''] : [hi(askMin(z.m)), s ? nm(s) : a.off[z.i] ? 'Pause' : '', s ? esc((a.ans[s.id] || {}).by || '') : '', '']; }), door ? ['22%'] : ['12%', '26%', '24%'])}`).join('')); return; }
+    if (MxAsk.few(a, K)) { UI.toast(MxAsk.few(a, K), { ms: 5000 }); return; }
     if (a.k === 'wahl') { const T = MxAsk.tally(a, K), n = K.filter((s) => a.ans[s.id]).length; Print.show(a.n, `${head}<p>${n} von ${K.length} haben geantwortet.</p>${tb(['Antwort', 'Anzahl', 'Anteil'], T.map((x) => [esc(x.o), x.n, n ? `${Math.round((100 * x.n) / n)} %` : '']))}${a.anon ? (a.say.length ? `<h3>Dazu geschrieben</h3>${a.say.map((c) => `<p>${nl2br(c)}</p>`).join('')}` : '') : `<h3>Antworten</h3>${tb(['Name', 'Antwort', 'Dazu geschrieben'], K.filter((s) => a.ans[s.id]).map((s) => [nm(s), esc(MxAsk.words(a, a.ans[s.id])), esc(a.ans[s.id].c || '')]))}`}`); return; }
     Print.show(a.n, `${head}${a.x ? `<p style="margin:0 0 12px">${nl2br(a.x)}</p>` : ''}${tb(['Name', 'Antwort', 'Von', 'Datum', a.sign ? 'Unterschrift' : 'Bemerkung'], K.map((s) => { const r = a.ans[s.id]; return [nm(s), r ? esc(MxAsk.words(a, r)) + (a.sign && r.c ? `<br><small>${esc(r.c)}</small>` : '') : '', r ? esc(r.by || (r.h ? 'auf Papier' : '')) : '', r ? fmtD(iso(new Date(r.at))) : '', r ? (a.sign ? `<div class="qa-ps">${askSignSVG(r.g)}</div>` : esc(r.c || '')) : '']; }), ['24%', '22%', '20%', '13%'])}`);
   },

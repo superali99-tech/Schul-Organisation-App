@@ -207,6 +207,7 @@ async function deleteClass(c) {
   S.talks = S.talks.filter((t) => !sids.has(t.studentId));
   S.notes.forEach((nn) => { if (nn.classId === c.id) nn.classId = ''; });
   delete S.seating[c.id];
+  forgetKids([...sids], c.id);
   save();
   App.navigate('/classes', { root: true });
   UI.toast('Klasse gelöscht', { undo: () => { Store.replace(snapshot); App.navigate('/class/' + c.id, { root: true }); } });

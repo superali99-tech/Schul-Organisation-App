@@ -95,6 +95,7 @@ async function deleteStudent(s) {
   S.assessments.forEach((a) => { if (a.grades) delete a.grades[s.id]; });
   S.attendance.forEach((r) => { if (r.e) delete r.e[s.id]; });
   Object.values(S.seating).forEach((p) => { Object.keys(p.seats || {}).forEach((k) => { if (p.seats[k] === s.id) delete p.seats[k]; }); });
+  forgetKids([s.id]);
   save();
   if (App.path.startsWith('/student/')) App.back(); else App.refresh();
   UI.toast('Gelöscht', { undo: () => { Store.replace(snap); App.refresh(); } });

@@ -116,13 +116,30 @@ const MxFiles = {
   },
   cam(on, after) { const ids = []; return MxCam.open({ multi: true, hint: MxFiles.place(on).t, shot: async (b) => { ids.push(...await MxFiles.add([b], on, { quiet: true })); }, close: () => { if (ids.length) { App.refresh(); UI.toast(ids.length === 1 ? 'Foto abgelegt' : `${ids.length} Fotos abgelegt`, { undo: () => MxFiles.remove(ids, true) }); } if (after) after(ids); } }); },
   async pick(on) { const l = await MxCam.pick('', true); if (l.length) { await MxFiles.add(l, on); App.refresh(); } },
+  // Alles, wozu ein Inhalt nur auf diesem Gerät liegt: Dateien und die Bilder der Ankreuztests
+  have() { return new Set([...MxFiles.st().list.map((f) => f.id), ...((S.max.tests || {}).list || []).flatMap((t) => [...Object.keys(t.res || {}), ...(t.loose || []).map((x) => x.id)].map((k) => `scan:${t.id}:${k}`))]); },
+  del: (k) => MxDB.del(k.startsWith('scan:') ? 'kv' : 'files', k).catch(() => {}),
+  // Kind oder Klasse gelöscht: Inhalte gehen mit, sobald „Rückgängig“ nicht mehr geht. Wird die App vorher geschlossen, beim nächsten Start.
+  wait: 20000,
+  forget() {
+    const was = MxFiles.have();
+    setTimeout(async () => {
+      const is = MxFiles.have(), l = [...was].filter((k) => !is.has(k)); if (!l.length) return;
+      await MxDB.set('kv', 'del', [...((await MxDB.get('kv', 'del').catch(() => null)) || []), ...l]).catch(() => {}); setTimeout(() => MxFiles.purge(), MxFiles.wait);
+    });
+  },
+  async purge() { const l = (await MxDB.get('kv', 'del').catch(() => null)) || [], is = MxFiles.have(); for (const k of l) if (!is.has(k)) { await MxFiles.del(k); MxFiles.cache.delete(k); } if (l.length) await MxDB.del('kv', 'del').catch(() => {}); },
   // Inhalte ohne Eintrag nach zwei Wochen aufräumen
-  async tidy() { const have = new Set(MxFiles.st().list.map((f) => f.id)), keys = await MxDB.keys('files').catch(() => []), o = (await MxDB.get('kv', 'orph').catch(() => null)) || {}, n = {}; for (const k of keys) { if (have.has(k)) continue; if (o[k] && daysBetween(o[k], today()) > 14) await MxDB.del('files', k); else n[k] = o[k] || today(); } await MxDB.set('kv', 'orph', n).catch(() => {}); },
+  async tidy() {
+    await MxFiles.purge(); const have = MxFiles.have(), keys = [...await MxDB.keys('files').catch(() => []), ...(await MxDB.keys('kv').catch(() => [])).filter((k) => String(k).startsWith('scan:'))], o = (await MxDB.get('kv', 'orph').catch(() => null)) || {}, n = {};
+    for (const k of keys) { if (have.has(k)) continue; if (o[k] && daysBetween(o[k], today()) > 14) await MxFiles.del(k); else n[k] = o[k] || today(); }
+    await MxDB.set('kv', 'orph', n).catch(() => {});
+  },
 };
 
 if (Max.on()) {
   App.def('/mx/ablage', () => MxFiles.page()); App.def('/mx/ablage/:id', (p) => MxFiles.one(p));
-  Max.onDraw.push((el) => MxFiles.paint(el)); Max.onBoot.push(() => setTimeout(() => MxFiles.tidy().catch(() => {}), 9000));
+  Max.onDraw.push((el) => MxFiles.paint(el)); Max.onBoot.push(() => setTimeout(() => MxFiles.tidy().catch(() => {}), 9000)); App.onForget = () => MxFiles.forget();
   const on_ = (el) => { try { return JSON.parse(el.dataset.on); } catch (e) { return null; } };
   A['fi-cam'] = (el) => MxFiles.cam(on_(el)); A['fi-add'] = (el) => MxFiles.pick(on_(el));
   A['fi-new'] = async () => { const v = await UI.menu('Hinzufügen', [{ l: 'Foto aufnehmen', i: 'camera', v: 'cam' }, { l: 'Fotos oder Dateien auswählen', i: 'paperclip', v: 'file' }]); if (!v) return; if (v === 'file') { const l = await MxCam.pick('', true); if (!l.length) return; const on = await MxFiles.where(); await MxFiles.add(l, on === undefined ? null : on); App.refresh(); return; } setTimeout(async () => { const on = await MxFiles.where(); if (on !== undefined) MxFiles.cam(on); }, 250); };

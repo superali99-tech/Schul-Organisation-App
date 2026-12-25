@@ -122,7 +122,7 @@ const Consent = {
         <div class="cg-ic">${icon('shield-check')}</div>
         <h2>Bitte stimme zu</h2>
         <p class="text2">${intro}</p>
-        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : typeof edMax === 'function' && edMax() ? [...LEGAL_SUMMARY, ...LEGAL_SUMMARY_MAX] : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
         <label class="cg-check"><input type="checkbox" id="cg-terms"><span>Ich akzeptiere die <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</span></label>
         <label class="cg-check"><input type="checkbox" id="cg-priv"><span>Ich habe die <a class="lk" data-legal="privacy">Datenschutzerklärung</a> gelesen.</span></label>
         <button class="btn btn-primary btn-block btn-lg" id="cg-ok" disabled>${icon('check')}Zustimmen und weiter</button>

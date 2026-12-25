@@ -45,7 +45,7 @@ const KAsk = {
       const s = askSlots(q.z, q.l)[0]; if (!s) return '';
       return `<div class="ka ka-ok">${icon('calendar-check')}<div><b>${esc(KAsk.slotText(s))}</b><small>Dieser Termin steht fest${q.r ? `. Ort: ${esc(q.r)}` : ''}</small></div></div>${nav ? '' : `<div class="ka-b"><button class="btn btn-soft" data-act="ka-ics" ${k}>${icon('calendar')}In den Kalender</button></div>`}`;
     }
-    if (r) return `<div class="ka ka-ok">${icon('circle-check')}<div><b>${esc(KAsk.words(q, r.a))}</b><small>Beantwortet von ${esc(r.by)} am ${esc(fmtD(iso(new Date(r.at))))}</small></div></div>${nav ? '' : `<div class="ka-b"><button class="btn btn-soft" data-act="ka-again" ${k}>${icon('share-2')}Nochmal senden</button>${KAsk.late(q) ? '' : btn('Ändern', 'pencil', 'btn-ghost')}</div>`}`;
+    if (r) return `<div class="ka ka-ok">${icon('circle-check')}<div><b>${esc(KAsk.words(q, r.a))}</b><small>Beantwortet von ${esc(r.by)} am ${esc(fmtD(iso(new Date(r.at))))}</small></div></div>${nav ? '' : `<div class="ka-b"><button class="btn btn-soft" data-act="ka-again" ${k}>${icon('share-2')}Nochmal senden</button>${KAsk.late(q) || q.n ? '' : btn('Ändern', 'pencil', 'btn-ghost')}</div>`}`;
     if (KAsk.late(q)) return `<div class="ka">${icon('clock')}<div><b>Die Zeit zum Antworten ist vorbei</b><small>Schreib deiner Lehrkraft, wenn noch etwas offen ist.</small></div></div>`;
     const due = q.d ? `<div class="k-msg-until">${icon('calendar-clock')}Bitte antworten bis ${esc(fmtDW(q.d))}</div>` : '';
     if (nav) return `${due}<div class="ka-b"><span class="btn btn-primary">${icon(KAsk.icon(q))}Antworten</span></div>`;
@@ -73,6 +73,7 @@ const KAsk = {
         <label class="field"><span>${par ? 'Name eines Elternteils' : 'Dein Name'}</span><input class="inline-input" name="by" value="${esc(r.by || (Kids.parent() && Account.name()) || (par ? '' : kid))}" placeholder="${par ? 'z. B. Anna Muster' : ''}" autocomplete="name"></label>
         ${q.s ? `<div class="field"><span>Unterschrift</span><div class="ka-s"><svg viewBox="0 0 300 110"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><em>Hier mit dem Finger unterschreiben</em><button type="button" data-clear aria-label="Unterschrift löschen">${icon('rotate-ccw')}</button></div></div>` : ''}
         ${par ? `<label class="cg-check"><input type="checkbox" name="ok"><span>Ich bin erziehungsberechtigt oder volljährig.</span></label>` : ''}
+        ${q.n ? `<p class="ka-h">Ohne Namen: Deine Lehrkraft sieht, dass ${par ? 'ihr geantwortet habt, aber nicht, was ihr gewählt habt' : 'du geantwortet hast, aber nicht, was du gewählt hast'}. Es zählt die erste Antwort.</p>` : ''}
         <p class="ka-e small" hidden></p>`,
       foot: `<button class="btn btn-primary btn-block" data-go>${icon('send')}Antwort senden</button>`,
       onMount: (el, dlg) => {
