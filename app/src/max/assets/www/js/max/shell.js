@@ -55,6 +55,7 @@ const MxShell = {
     if (a === 'chat' || a === 'room') return 'team';
     if (a === 'class' || a === 'student' || a === 'assessment' || a === 'attendance') return 'classes';
     if (a === 'lesson') return 'timetable';
+    if (a === 'assistant') return 'more';
     return (v && v.tab) || 'more';
   },
   logo() { return mxLogo(); },
@@ -117,7 +118,7 @@ const MxShell = {
     hyphenate(el);
     // Lesbare Schrift auf Klassenfarben (Stundenplan)
     el.querySelectorAll('[style*="--cc:"]').forEach((x) => { const c = mxCover(x.style.getPropertyValue('--cc').trim()); x.style.setProperty('--cc', c); x.style.setProperty('--ci', mxInk(c)); });
-    if (top) { void el.offsetWidth; el.classList.add('enter'); }
+    if (top) el.classList.add('enter'); // die Teile sind neu, die Bewegung startet also von selbst
     if (top && !restore) el.scrollTop = 0;
     else if (restore && App._scroll[path] != null) el.scrollTop = App._scroll[path];
     else el.scrollTop = prev;

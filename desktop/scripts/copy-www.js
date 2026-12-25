@@ -12,5 +12,6 @@ fs.cpSync(src('main'), dst, { recursive: true, filter: (p) => !p.endsWith('.webm
 if (MAX) {
   require(path.join(root, 'tools', 'max-css.js')).run(); // Grund-Stylesheets frisch ableiten
   fs.cpSync(src('max'), dst, { recursive: true });
+  console.log(require(path.join(root, 'tools', 'bundle.js')).bundle(dst)); // eine Skriptdatei: startet schneller
 }
 console.log('www kopiert:', dst);

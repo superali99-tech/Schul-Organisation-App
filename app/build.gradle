@@ -1,5 +1,22 @@
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
+
 plugins {
     id 'com.android.application'
+}
+
+// Schulplan Max: alle Skripte und Stylesheets zu je einer Datei zusammenfassen (tools/bundle.js, braucht Node.js).
+// Die App startet damit deutlich schneller, weil sie nicht rund 80 einzelne Dateien laden muss.
+abstract class MaxWebTask extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSources()
+    @Internal abstract RegularFileProperty getTool()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @Inject abstract ExecOperations getExecOps()
+    @TaskAction void run() {
+        def dir = out.get().asFile
+        def script = tool.get().asFile
+        execOps.exec { commandLine 'node', script.path, '--max', dir.path }
+    }
 }
 
 // Signatur-Schlüssel für Sideload-Installationen. Damit können neue Versionen
@@ -80,5 +97,20 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+androidComponents {
+    onVariants(selector().withFlavor('edition', 'max')) { v ->
+        def web = tasks.register("bundleWeb${v.name.capitalize()}", MaxWebTask) {
+            tool = rootProject.file('tools/bundle.js')
+            sources.from(rootProject.fileTree('app/src/main/assets/www') { include '**/*.js', '**/*.css', 'index.html' })
+            sources.from(rootProject.fileTree('app/src/max/assets/www') { include '**/*.js', '**/*.css', 'index.html' })
+            sources.from(rootProject.file('tools/bundle.js'), rootProject.file('tools/max-css.js'))
+        }
+        v.sources.assets?.addGeneratedSourceDirectory(web) { it.out }
+        // Die Einzelteile braucht die App dann nicht mehr (nur die, die das Beamer-Fenster selbst lädt)
+        def names = { String page -> (file("src/max/assets/www/${page}").text =~ /(?:src|href)="[^"]*?([^"\/]+\.(?:js|css))"/).collect { it[1] } }
+        v.androidResources.ignoreAssetsPatterns.addAll((names('index.html') - names('beamer.html')).unique().collect { '!' + it } + ['!widget.html', '!widget.js', '!kids-ask.js'])
     }
 }

@@ -705,7 +705,7 @@ const Lock = {
     const draw = (err) => {
       el.innerHTML = `<div class="lock-box">
         <div class="lock-ic">${icon('lock')}</div>
-        <h2>${esc(st.teacher ? 'Hallo ' + st.teacher : 'Schulplan')}</h2>
+        <h2>${esc(st.teacher ? ['Hallo', st.title, st.teacher].filter(Boolean).join(' ') : 'Schulplan')}</h2>
         <p class="muted">PIN eingeben</p>
         <div class="pin-dots ${err ? 'err' : ''}">${[0, 1, 2, 3, 4, 5].slice(0, Math.max(4, entered.length)).map((i) => `<i class="${i < entered.length ? 'on' : ''}"></i>`).join('')}</div>
         <div class="pin-pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div>

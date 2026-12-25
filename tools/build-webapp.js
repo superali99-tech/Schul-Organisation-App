@@ -40,6 +40,9 @@ if (DEMO) {
   fs.writeFileSync(ix, fs.readFileSync(ix, 'utf8').replace(/<title>[^<]*<\/title>/, `<title>${name}</title>`).replace(/(<meta name="theme-color" content=")[^"]*"/, `$1${color}"`));
 }
 
+// Schulplan Max: eine Skriptdatei statt rund 80 – startet deutlich schneller (mit --einzeln bleiben die Dateien getrennt)
+if (ED === 'max' && !process.argv.includes('--einzeln')) console.log(require('./bundle').bundle(dst));
+
 const files = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir)) {
