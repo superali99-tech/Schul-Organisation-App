@@ -174,7 +174,7 @@ if (Max.on()) {
       title: 'Alle Funktionen', tab: 'more', icon: 'layout-grid',
       html: `<label class="search toc-find">${icon('search')}<input id="toc-q" type="search" placeholder="Funktion suchen" autocomplete="off" spellcheck="false" data-input="mx-toc"></label>
         <div class="chips toc-jump">${g.map((x, i) => `<button class="chip" data-act="mx-toc-go" data-i="${i}">${x.t}</button>`).join('')}</div>
-        <div class="toc">${g.map((x) => `<section><h2>${x.t}</h2><div class="card toc-l">${x.l.map((e) => MxToc.row(e, MX_GC[x.t] || '#56657a')).join('')}</div></section>`).join('')}</div><p class="toc-none" hidden>Nichts gefunden. Versuch es mit einem anderen Wort.</p>`,
+        <div class="toc">${g.map((x) => `<section><h2>${x.t}</h2><div class="card toc-l">${x.l.map((e) => MxToc.row(e, MX_GC[x.t] || '#52607a')).join('')}</div></section>`).join('')}</div><p class="toc-none" hidden>Nichts gefunden. Versuch es mit einem anderen Wort.</p>`,
       actions: [{ icon: 'settings', nav: '/settings', label: 'Einstellungen' }],
     };
   });

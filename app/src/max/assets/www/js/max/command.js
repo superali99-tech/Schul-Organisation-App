@@ -195,7 +195,7 @@ const MxCmd = {
       const w = w0(text);
       if (w.title.length > 3) out2(w);
     }
-    function out2(w) { add({ low: true, i: 'list-todo', c: '#56657a', l: `Als Aufgabe speichern`, s: mxList([`„${w.title}“`, day(w.date, w.time)]), run: () => { const o = upsert('tasks', { title: w.title, due: w.date || '', time: w.time || '', prio: 0, cat: '', remind: !!w.time, done: false, created: today() }); MxCmd.done('Aufgabe gespeichert', MxCmd.added('tasks', o)); } }); }
+    function out2(w) { add({ low: true, i: 'list-todo', c: '#52607a', l: `Als Aufgabe speichern`, s: mxList([`„${w.title}“`, day(w.date, w.time)]), run: () => { const o = upsert('tasks', { title: w.title, due: w.date || '', time: w.time || '', prio: 0, cat: '', remind: !!w.time, done: false, created: today() }); MxCmd.done('Aufgabe gespeichert', MxCmd.added('tasks', o)); } }); }
   },
   // Kleiner Rechner ohne eval: + − * / und Klammern
   calc(src) {
@@ -216,8 +216,8 @@ const MxCmd = {
     sec('Kinder', S.students.filter((s) => ok(s) && hit(`${s.firstName} ${s.lastName} ${s.firstName} ${s.tags || ''} ${s.parentName || ''}`)).map((s) => ({ av: s, l: sName(s), s: cName(s.classId), nav: '/student/' + s.id, o: Math.min(score(s.firstName), score(s.lastName), score(sName(s))) })), 6);
     const seen = new Set();
     if (q.length > 1) {
-      sec('Funktionen', MxToc.groups().flatMap((x) => x.l.map((e) => ({ e, g: x.t }))).filter((x) => hit(x.e.l + ' ' + (x.e.k || '')) && !seen.has(x.e.l) && seen.add(x.e.l)).map((x) => ({ i: x.e.i, c: MX_GC[x.g] || '#56657a', l: x.e.l, s: x.g, nav: x.e.nav, act: x.e.act, root: x.e.root, o: score(x.e.l) })), 6);
-      const it = (coll, title, sub, i, act) => S[coll].filter((x) => hit(title(x) + ' ' + (x.notes || x.body || x.desc || x.content || ''))).slice(-60).reverse().map((x) => ({ i, c: x.classId && cls(x.classId) ? classColor(x.classId) : '#56657a', l: title(x) || 'Ohne Titel', s: sub(x), ...act(x), o: score(title(x)) + 1 }));
+      sec('Funktionen', MxToc.groups().flatMap((x) => x.l.map((e) => ({ e, g: x.t }))).filter((x) => hit(x.e.l + ' ' + (x.e.k || '')) && !seen.has(x.e.l) && seen.add(x.e.l)).map((x) => ({ i: x.e.i, c: MX_GC[x.g] || '#52607a', l: x.e.l, s: x.g, nav: x.e.nav, act: x.e.act, root: x.e.root, o: score(x.e.l) })), 6);
+      const it = (coll, title, sub, i, act) => S[coll].filter((x) => hit(title(x) + ' ' + (x.notes || x.body || x.desc || x.content || ''))).slice(-60).reverse().map((x) => ({ i, c: x.classId && cls(x.classId) ? classColor(x.classId) : '#52607a', l: title(x) || 'Ohne Titel', s: sub(x), ...act(x), o: score(title(x)) + 1 }));
       sec('Arbeiten und Tests', it('assessments', (a) => a.title, (a) => mxList([cName(a.classId), a.date ? relDay(a.date) : '']), 'file-text', (a) => ({ nav: '/assessment/' + a.id })), 4);
       sec('Aufgaben', it('tasks', (x) => x.title, (x) => (x.done ? 'erledigt' : x.due ? relDay(x.due) : 'offen'), 'list-todo', (x) => ({ act: 'task-edit', id: x.id })), 4);
       sec('Termine', it('events', (x) => x.title, (x) => mxList([relDay(x.date), x.time ? x.time + ' Uhr' : '', x.place]), 'calendar', (x) => ({ act: 'event-edit', id: x.id })), 4);
@@ -234,7 +234,7 @@ const MxCmd = {
     const kid = c && studentsOf(c.id)[0];
     if (ctx.cur) { const l = ctx.cur, d = today(); g.push({ t: `Jetzt: ${mxLessonName(l)}`, l: [App.match(`/mx/cockpit/${d}/${l.period}`) && { i: 'play', c: classColor(c), l: 'Stunde führen', s: 'Sitzplan, Anwesenheit und Timer', nav: `/mx/cockpit/${d}/${l.period}` }, { i: 'user-check', c: classColor(c), l: 'Anwesenheit', s: `${l.period + 1}. Stunde`, nav: `/attendance/${l.classId}/${d}/${l.period}` }, { i: 'shuffle', c: classColor(c), l: 'Wer ist dran?', s: 'Zieht sofort jemanden', run: () => { const o = []; MxCmd.pick(cls(l.classId), (x) => o.push(x)); if (o[0]) o[0].run(); } }].filter(Boolean) }); }
     const rec = (Max.part('cmd', { r: [] }).r || []).filter((r) => App.match(r.n.split('?')[0])).slice(0, 4);
-    if (rec.length) g.push({ t: 'Zuletzt', l: rec.map((r) => ({ i: r.i || 'history', c: r.c || '#56657a', l: r.l, s: r.s || '', nav: r.n })) });
+    if (rec.length) g.push({ t: 'Zuletzt', l: rec.map((r) => ({ i: r.i || 'history', c: r.c || '#52607a', l: r.l, s: r.s || '', nav: r.n })) });
     g.push({ t: 'Das verstehe ich', l: [kid && ex(`${kid.firstName} fehlt`, 'Trägt die Fehlzeit ein', 'user-round-x'), kid && ex(`${kid.firstName} 2+`, 'Speichert eine mündliche Note', 'award'), ex('Timer 5', 'Startet sofort', 'timer'), c && ex(`Hausaufgabe ${mxShort(c.name)} Seite 45 Nr. 3`, 'Fällig zur nächsten Stunde', 'book-open'), ex('Aufgabe Kopien machen morgen um 7', 'Mit Datum und Erinnerung', 'list-todo'), ex('17 von 30', 'Rechnet Punkte in eine Note um', 'percent'), ex('Freitag', 'Zeigt den ganzen Tag', 'calendar-days')].filter(Boolean) });
     return g;
   },
@@ -270,7 +270,7 @@ const MxCmd = {
       g = [...(hi.length ? [{ t: 'Befehl', l: hi.slice(0, 6) }] : []), ...f.map((x) => ({ t: x.t, l: x.l })), ...(low.length ? [{ t: 'Neu anlegen', l: low }] : [])];
     }
     MxCmd.items = g.flatMap((x) => x.l); let n = 0;
-    l.innerHTML = g.map((x) => `<div class="cmd-h">${esc(x.t)}</div>${x.l.map((e) => { const k = n++; return `<button class="cmd-i ${e.kind === 'cmd' ? 'do' : ''}" role="option" id="cmd-i${k}" data-act="mx-cmd-run" data-id="${k}">${e.mark || (e.av ? UI.avatar(e.av, 'sm') : mxIc(ICONS[e.i] ? e.i : 'circle', e.c || '#56657a'))}<span><b>${esc(e.l)}</b>${e.s ? `<small>${esc(e.s)}</small>` : ''}</span>${e.fill ? icon('corner-down-left', 'cmd-f') : ''}</button>`; }).join('')}`).join('')
+    l.innerHTML = g.map((x) => `<div class="cmd-h">${esc(x.t)}</div>${x.l.map((e) => { const k = n++; return `<button class="cmd-i ${e.kind === 'cmd' ? 'do' : ''}" role="option" id="cmd-i${k}" data-act="mx-cmd-run" data-id="${k}">${e.mark || (e.av ? UI.avatar(e.av, 'sm') : mxIc(ICONS[e.i] ? e.i : 'circle', e.c || '#52607a'))}<span><b>${esc(e.l)}</b>${e.s ? `<small>${esc(e.s)}</small>` : ''}</span>${e.fill ? icon('corner-down-left', 'cmd-f') : ''}</button>`; }).join('')}`).join('')
       || `<p class="cmd-0">Dazu finde ich nichts. Probiere einen Namen, eine Klasse oder zum Beispiel „Timer 5“.</p>`;
     l.scrollTop = 0; MxCmd.mark();
   },

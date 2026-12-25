@@ -2,13 +2,13 @@
 'use strict';
 
 const FI_MAX = 60 * 1024 * 1024;
-const FI_KIND = [[/^image\//, 'image', 'Foto', '#1d63c9'], [/pdf$/, 'file-text', 'PDF', '#d0202f'], [/^video\//, 'circle-play', 'Video', '#8632dd'], [/^audio\//, 'volume-2', 'Ton', '#0b7f74'], [/word|opendocument\.text|rtf/, 'file-text', 'Text', '#1d63c9'], [/sheet|excel|csv/, 'table', 'Tabelle', '#15803d'], [/presentation|powerpoint/, 'presentation', 'Folien', '#d9480f'], [/zip|compressed/, 'files', 'Archiv', '#56657a']];
+const FI_KIND = [[/^image\//, 'image', 'Foto', '#1d63c9'], [/pdf$/, 'file-text', 'PDF', '#cc1f2e'], [/^video\//, 'circle-play', 'Video', '#8632dd'], [/^audio\//, 'volume-2', 'Ton', '#0b7f74'], [/word|opendocument\.text|rtf/, 'file-text', 'Text', '#1d63c9'], [/sheet|excel|csv/, 'table', 'Tabelle', '#137338'], [/presentation|powerpoint/, 'presentation', 'Folien', '#c9410c'], [/zip|compressed/, 'files', 'Archiv', '#52607a']];
 const FI_EXT = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', doc: 'application/msword', odt: 'application/vnd.oasis.opendocument.text', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', xls: 'application/vnd.ms-excel', csv: 'text/csv', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', ppt: 'application/vnd.ms-powerpoint', txt: 'text/plain', mp3: 'audio/mpeg', m4a: 'audio/mp4', wav: 'audio/wav', mp4: 'video/mp4', zip: 'application/zip' };
 
 const MxFiles = {
   st() { return Max.part('files', { list: [] }); },
   get: (id) => MxFiles.st().list.find((f) => f.id === id),
-  kind(f) { const k = FI_KIND.find((x) => x[0].test(f.t || '')); return k ? { i: k[1], l: k[2], c: k[3] } : { i: 'file-text', l: (/\.([a-z0-9]{1,5})$/i.exec(f.n) || [0, 'Datei'])[1].toUpperCase(), c: '#56657a' }; },
+  kind(f) { const k = FI_KIND.find((x) => x[0].test(f.t || '')); return k ? { i: k[1], l: k[2], c: k[3] } : { i: 'file-text', l: (/\.([a-z0-9]{1,5})$/i.exec(f.n) || [0, 'Datei'])[1].toUpperCase(), c: '#52607a' }; },
   size: (n) => (n > 1048576 ? `${fmtNum(n / 1048576, n > 10485760 ? 0 : 1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`),
   // Wo gehört die Datei hin?
   place(on) {
@@ -60,7 +60,7 @@ const MxFiles = {
     return { title: 'Ablage', sub: all.length ? `${plural(all.length, 'Datei', 'Dateien')}, ${MxFiles.size(z)}` : 'Fotos und Dateien zu jeder Stunde', tab: 'more', cls: 'fip', actions: all.length ? [{ icon: 'ellipsis', act: 'fi-menu', label: 'Mehr' }] : [], fab: { act: 'fi-new', label: 'Hinzufügen', icon: 'plus' }, html: `
       ${all.length > 5 ? `<div class="search fi-s">${icon('search')}<input id="fi-q" type="search" placeholder="Name, Klasse oder Datum" value="${esc(MxFiles.q)}" data-input="fi-q"></div>` : ''}
       ${cs.length > 1 ? `<div class="chips"><button class="chip${MxFiles.f ? '' : ' on'}" data-act="fi-f" data-v="">Alle</button>${cs.map((c) => `<button class="chip${MxFiles.f === c.id ? ' on' : ''}" data-act="fi-f" data-v="${c.id}">${esc(c.name)}</button>`).join('')}</div>` : ''}
-      ${gs.map((o) => `<div class="fi-h">${o.p.c ? mxMark(o.p.c) : mxIc(o.p.i, '#56657a')}<div><b>${esc(o.p.t)}</b><span>${o.p.d ? fmtDL(o.p.d) : `zuletzt ${mxLow(relDay(o.d))}`}</span></div>${o.p.nav ? `<button class="btn btn-icon" data-nav="${o.p.nav}" aria-label="Öffnen">${icon('arrow-right')}</button>` : ''}</div><div class="fi-g big">${sortBy(o.l, 'at').map((f) => MxFiles.cell(f)).join('')}</div>`).join('')}
+      ${gs.map((o) => `<div class="fi-h">${o.p.c ? mxMark(o.p.c) : mxIc(o.p.i, '#52607a')}<div><b>${esc(o.p.t)}</b><span>${o.p.d ? fmtDL(o.p.d) : `zuletzt ${mxLow(relDay(o.d))}`}</span></div>${o.p.nav ? `<button class="btn btn-icon" data-nav="${o.p.nav}" aria-label="Öffnen">${icon('arrow-right')}</button>` : ''}</div><div class="fi-g big">${sortBy(o.l, 'at').map((f) => MxFiles.cell(f)).join('')}</div>`).join('')}
       ${all.length ? (l.length ? '' : UI.empty('search', 'Nichts gefunden.')) : `<div class="card ax-none fi-none">${icon('camera')}<h3>Noch nichts abgelegt</h3><p>Tafelbild fotografieren, Arbeitsblatt anhängen, Heftseite festhalten: Alles liegt danach bei der richtigen Stunde.</p><button class="btn btn-primary mt" data-act="fi-new">${icon('plus')}Erste Datei ablegen</button></div>`}
       <p class="sy-hint">${icon('info')}Die Dateien liegen nur auf diesem Gerät. In Sicherung und Geräte-Abgleich steht die Liste, nicht der Inhalt.</p>` };
   },

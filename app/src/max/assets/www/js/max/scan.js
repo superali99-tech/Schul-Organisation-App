@@ -24,7 +24,7 @@ const TsSheet = {
       ${any ? `${tx(17, 40, 6.4, 700, 'Name')}<path d="M37 40.6H193" stroke="#14181d" stroke-width=".35"/>` : tx(17, 40, sz, 800, name)}${tx(17, 47.4, 4.3, 500, [cName(t.cid), t.title, t.date ? fmtD(t.date) : ''].filter(Boolean).join(', '))}
       ${key ? tx(17, 57, 4, 500, 'Kreuze hier die richtigen Antworten an und scanne den Bogen als Erstes.') : `${ex(19.5)}${tx(24, 57, 4, 500, t.multi ? 'Kreuze an. Es können mehrere Antworten richtig sein.' : 'Kreuze die richtige Antwort an.')}${ex(120.5, 1)}${tx(125, 57, 4, 500, 'Verschrieben? Ganz ausmalen.')}`}
       ${g.q.map((q, i) => `${tx(q.nx.toFixed(1), (q.y + 1.9).toFixed(1), 5.2, 700, String(i + 1), 'text-anchor="end"')}${q.x.map((x, j) => `<circle cx="${x.toFixed(2)}" cy="${q.y.toFixed(2)}" r="${g.r.toFixed(2)}" fill="none" stroke="#14181d" stroke-width=".35"/>${tx(x.toFixed(2), (q.y + g.r * 0.46).toFixed(2), (g.r * 1.3).toFixed(2), 600, L[j], 'text-anchor="middle" fill="#b9c0c8"')}`).join('')}`).join('')}
-      ${tx(105, 281.4, 3.4, 500, `${any || key ? '' : `${name}, `}Schulplan Max, Test ${t.n}`, 'text-anchor="middle" fill="#56657a"')}</svg>`;
+      ${tx(105, 281.4, 3.4, 500, `${any || key ? '' : `${name}, `}Schulplan Max, Test ${t.n}`, 'text-anchor="middle" fill="#52607a"')}</svg>`;
   },
 };
 

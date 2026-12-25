@@ -12,7 +12,7 @@ const MX_BOARDS = [
   { v: 'apricot', l: 'Apricot', a: '#ffb067' },
 ];
 // Farben für Klassen und Kacheln
-const MX_COVERS = ['#1f5fe0', '#0b7f75', '#d9480f', '#8632dd', '#f5b91f', '#cf1f6d', '#15803d', '#067d9c', '#d0202f', '#5046e0', '#4d7c0f', '#56657a'];
+const MX_COVERS = ['#1f5fe0', '#08756b', '#c9410c', '#8632dd', '#f5b91f', '#c91c68', '#137338', '#05728f', '#cc1f2e', '#5046e0', '#46720d', '#52607a'];
 
 function mxRgb(h) { const n = parseInt(String(h).replace('#', '').slice(0, 6), 16) || 0; return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 function mxHex(r) { return '#' + r.map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join(''); }
@@ -21,10 +21,11 @@ function mxMix(a, b, t) { const x = mxRgb(a), y = mxRgb(b); return mxHex(x.map((
 function mxLum(h) { const c = mxRgb(h).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
 const MX_INK = '#12161b';
 // Gut lesbare Schriftfarbe auf einer Farbfläche
+function mxCon(a, b) { const x = mxLum(a), y = mxLum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
 function mxInk(bg) { const l = mxLum(bg); return 1.05 / (l + 0.05) >= 4.2 ? '#ffffff' : MX_INK; }
 // Grundfarben der App als kräftige Flächenfarben, auf denen weiße Schrift gut lesbar ist
-const MX_TONE = { '#4f46e5': '#5046e0', '#2563eb': '#1f5fe0', '#0891b2': '#067d9c', '#0d9488': '#0b7f75', '#16a34a': '#15803d', '#65a30d': '#4d7c0f', '#ca8a04': '#f5b91f', '#ea580c': '#d9480f', '#dc2626': '#d0202f', '#db2777': '#cf1f6d', '#9333ea': '#8632dd', '#64748b': '#56657a' };
-function mxCover(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? MX_TONE[c.toLowerCase()] || c : '#56657a'; }
+const MX_TONE = { '#4f46e5': '#5046e0', '#2563eb': '#1f5fe0', '#0891b2': '#05728f', '#0d9488': '#08756b', '#16a34a': '#137338', '#65a30d': '#46720d', '#ca8a04': '#f5b91f', '#ea580c': '#c9410c', '#dc2626': '#cc1f2e', '#db2777': '#c91c68', '#9333ea': '#8632dd', '#64748b': '#52607a' };
+function mxCover(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? MX_TONE[c.toLowerCase()] || c : '#52607a'; }
 // Jede Klasse hat ihre eigene Farbe. Selbst gewählte Farben bleiben; teilen sich mehrere Klassen eine Fachfarbe, bekommt jede eine andere.
 const MxHue = {
   key: '', map: new Map(),
@@ -42,7 +43,7 @@ const MxHue = {
     MxHue.key = key; MxHue.map = m;
     return m;
   },
-  of(c) { return (c && MxHue.all().get(c.id)) || '#56657a'; },
+  of(c) { return (c && MxHue.all().get(c.id)) || '#52607a'; },
 };
 
 const Max = {
@@ -88,7 +89,24 @@ const Max = {
     };
   },
   // Klassenfarbe als Fläche: im dunklen Modus etwas tiefer
-  flood(col) { const c = mxCover(col), t = Max.dark() ? mxMix(c, '#0c0f12', 0.16) : c, i = mxInk(t); return { c: t, i, s: mxMix(t, i, i === '#ffffff' ? 0.17 : 0.13), m: mxMix(i, t, i === '#ffffff' ? 0.16 : 0.24) }; },
+  // c = Fläche, i = Schrift, s = Feld auf der Fläche, m = leisere Schrift (immer noch gut lesbar)
+  flood(col) {
+    const c = mxCover(col), t = Max.dark() ? mxMix(c, '#0c0f12', 0.16) : c, i = mxInk(t), s = i === '#ffffff' ? mxMix(t, '#000000', 0.2) : mxMix(t, i, 0.13); let m = i;
+    for (let k = 0.26; k > 0; k -= 0.02) { const x = mxMix(i, t, k); if (mxCon(x, t) >= 4.6 && mxCon(x, s) >= 4.6) { m = x; break; } }
+    return { c: t, i, s, m };
+  },
+  // Farbige Schrift und Symbole: so weit abdunkeln oder aufhellen, bis sie auf ihrem hellen Feld gut lesbar sind
+  tone(col) {
+    const d = Max.dark(), k = (d ? 'd' : 'h') + col, o = Max._tone || (Max._tone = {}); if (o[k]) return o[k];
+    const bg = mxMix(d ? '#171b20' : '#ffffff', col, d ? 0.2 : 0.16); let x = col; for (let i = 0; i < 20 && mxCon(x, bg) < 4.7; i++) x = mxMix(x, d ? '#ffffff' : '#000000', 0.06);
+    return (o[k] = x);
+  },
+  toneAll(el) {
+    el.querySelectorAll('[style*="color:"]').forEach((e) => {
+      const m = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(e.style.color); if (!m) return; const c = mxHex([+m[1], +m[2], +m[3]]), b = e.style.backgroundColor;
+      if ((b && !/^rgba|transparent/.test(b)) || (/^rgb\(255/.test(e.style.color) && m[2] === '255') || e.closest('.hero, .rp-top, .tile2.col, .mxl, .stg-thumb, .se, canvas')) return; e.style.color = Max.tone(c);
+    });
+  },
   floodCss(col) { const f = Max.flood(col); return `--tc:${f.c};--ti:${f.i};--ts:${f.s};--tm:${f.m}`; },
   // Farbe der Systemleisten (Handy): folgt der obersten Fläche
   bars(top, bottom) {

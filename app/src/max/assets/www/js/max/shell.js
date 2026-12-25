@@ -221,6 +221,9 @@ if (Max.on()) {
     const b = document.querySelector('#bottomnav [data-tab="more"]');
     if (b && typeof MxAuto !== 'undefined' && MxAuto.count()) b.classList.add('has-dot');
   };
+  // Farbige Schrift überall gut lesbar halten, auch in Fenstern
+  Max.onDraw.push((el) => Max.toneAll(el));
+  const baseOpen = UI.open; UI.open = function (o) { const m = baseOpen.call(this, o); Max.toneAll(m.el); m.el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); }); return m; };
   // Nach jedem Speichern: Zähler in der Seitenleiste nachziehen
   Store.onSave(debounce(() => { if (App.views && App.views.main) MxShell.drawSide(App._main || App.path, App.views.main); }, 300));
 }

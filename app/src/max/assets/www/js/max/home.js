@@ -4,7 +4,7 @@
 // Größen: k = kleines Feld, s = halbe Breite, m = ganze Breite, l = Liste, x = lange Liste (am PC doppelt breit)
 const MX_SIZES = { k: 'Mini', s: 'Klein', m: 'Breit', l: 'Liste', x: 'Groß' };
 // Farbe je Bereich (Symbole)
-const MX_GC = { Unterricht: '#1f5fe0', Noten: '#d9480f', 'Noten und Zeugnis': '#d9480f', Klasse: '#8632dd', 'Eltern und Kinder': '#15803d', Nachrichten: '#067d9c', Kollegium: '#067d9c', Werkzeuge: '#cf1f6d', Organisation: '#5046e0', App: '#56657a' };
+const MX_GC = { Unterricht: '#1f5fe0', Noten: '#c9410c', 'Noten und Zeugnis': '#c9410c', Klasse: '#8632dd', 'Eltern und Kinder': '#137338', Nachrichten: '#05728f', Kollegium: '#05728f', Werkzeuge: '#c91c68', Organisation: '#5046e0', App: '#52607a' };
 
 // Kurzer Name für Marken und den Stundenplan: „Q1 Mathe LK“ → „Q1“, „Klasse 7a“ → „7a“
 function mxShort(name) {
@@ -29,7 +29,7 @@ const MX_TILES = {
     if (!ls.length || over) for (let i = 1; i < 21; i++) { const x = addDays(d, i); const n = lessonsOn(x).filter((l) => !l.holiday); if (n.length) { d = x; ls = n; t = relDay(x); break; } }
     return { t, n: ls.length, sub: ls.length === 1 ? 'Stunde' : 'Stunden', rows: ls.map((l) => {
       const p = periodTime(l.period) || {}, c = cls(l.classId); const past = d === today() && tmin(p.e) <= nowMin(); const cur = d === today() && nowMin() >= tmin(p.s) && nowMin() < tmin(p.e);
-      return mxRow(c ? mxMark(c) : mxIc('eye', '#56657a'), esc(mxLessonName(l)), esc(mxList([c ? subName(l.subjectId) : '', l.cancelled ? 'entfällt' : p.s ? p.s + ' Uhr' : ''])), `data-nav="/lesson/${d}/${l.period}" class="${past ? 'past' : ''} ${l.cancelled ? 'cut' : ''}"`, cur ? '<em class="hi">Jetzt</em>' : '');
+      return mxRow(c ? mxMark(c) : mxIc('eye', '#52607a'), esc(mxLessonName(l)), esc(mxList([c ? subName(l.subjectId) : '', l.cancelled ? 'entfällt' : p.s ? p.s + ' Uhr' : ''])), `data-nav="/lesson/${d}/${l.period}" class="${past ? 'past' : ''} ${l.cancelled ? 'cut' : ''}"`, cur ? '<em class="hi">Jetzt</em>' : '');
     }), empty: 'Kein Unterricht' };
   } },
   naechste: { l: 'Nächste Stunde', i: 'arrow-right', g: 'Unterricht', sz: ['s', 'm'], draw: () => {
@@ -149,7 +149,7 @@ const MxHome = {
     let col = '', tag = '', title = '', sub = '', side = '', act = '', bar = '';
     if (!hol && x) {
       const l = x.l, c = cls(l.classId), left = cur ? x.e - nowMin() : x.s - nowMin();
-      col = c ? classColor(c) : '#56657a';
+      col = c ? classColor(c) : '#52607a';
       tag = cur ? `Jetzt, ${l.period + 1}. Stunde` : `${l.period + 1}. Stunde um ${mint(x.s)}`;
       title = mxLessonName(l);
       sub = mxList([c ? subName(l.subjectId) : '', lessonRoom(l) ? 'Raum ' + lessonRoom(l) : '']);
@@ -362,7 +362,7 @@ A['mx-tile-add'] = async () => {
   const groups = [...new Set(Object.values(MX_TILES).map((t) => t.g))];
   const m = UI.open({
     title: 'Kachel aussuchen', cls: 'tile-lib',
-    body: groups.map((g) => { const l = Object.entries(MX_TILES).filter(([k, t]) => t.g === g && (t.many || !have.has(k)) && !(t.show && !t.show())); return l.length ? `<div class="section-title">${g}</div><div class="lib">${l.map(([k, t]) => `<button data-k="${k}">${mxIc(t.i, MX_GC[t.g] || '#56657a')}<span>${t.l}</span></button>`).join('')}</div>` : ''; }).join(''),
+    body: groups.map((g) => { const l = Object.entries(MX_TILES).filter(([k, t]) => t.g === g && (t.many || !have.has(k)) && !(t.show && !t.show())); return l.length ? `<div class="section-title">${g}</div><div class="lib">${l.map(([k, t]) => `<button data-k="${k}">${mxIc(t.i, MX_GC[t.g] || '#52607a')}<span>${t.l}</span></button>`).join('')}</div>` : ''; }).join(''),
     onMount: (sh, mm) => sh.querySelectorAll('[data-k]').forEach((b) => b.addEventListener('click', async () => {
       const k = b.dataset.k, T = MX_TILES[k], o = {};
       mm.close();

@@ -20,15 +20,15 @@ document.addEventListener('fullscreenchange', () => { document.body.classList.to
 
 // Werkzeuge: antippen, dann Kinder antippen
 const CK_TOOLS = [
-  { v: 'fehlt', l: 'Fehlt', i: 'user-round-x', c: '#d0202f' },
+  { v: 'fehlt', l: 'Fehlt', i: 'user-round-x', c: '#cc1f2e' },
   { v: 'spaet', l: 'Zu spät', i: 'clock', c: '#985300' },
-  { v: 'plus', l: 'Plus', i: 'plus', c: '#15803d' },
-  { v: 'minus', l: 'Minus', i: 'minus', c: '#d9480f' },
+  { v: 'plus', l: 'Plus', i: 'plus', c: '#137338' },
+  { v: 'minus', l: 'Minus', i: 'minus', c: '#c9410c' },
   { v: 'ha', l: 'Ohne HA', i: 'book-open', c: '#8632dd' },
-  { v: 'mat', l: 'Ohne Material', i: 'backpack', c: '#067d9c' },
-  { v: 'stoer', l: 'Störung', i: 'megaphone', c: '#cf1f6d' },
+  { v: 'mat', l: 'Ohne Material', i: 'backpack', c: '#05728f' },
+  { v: 'stoer', l: 'Störung', i: 'megaphone', c: '#c91c68' },
   { v: 'lob', l: 'Lob', i: 'star', c: '#5046e0' },
-  { v: 'info', l: 'Akte', i: 'eye', c: '#56657a' },
+  { v: 'info', l: 'Akte', i: 'eye', c: '#52607a' },
 ];
 
 const Cockpit = {
