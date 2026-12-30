@@ -6,7 +6,9 @@
 'use strict';
 
 // Öffentlicher Prüfschlüssel. Lizenzschlüssel erzeugt nur, wer den geheimen Schlüssel hat (tools/lizenz.js).
-const LICENSE_PUB = { kty: 'EC', crv: 'P-256', x: 'DSnX50uGhUI_5qR8GhR2NgEl73Mn0I2OWQzH06WixJ0', y: '4ioMf-ZQ2azZ-8ImoNa6fVEwVfFayZGw-lqJ6mtOGyw' };
+const LICENSE_PUB = { kty: 'EC', crv: 'P-256', x: '1MbwEZOP29Y_oFnHiRKA5DsxecJUs7xTwRs0IWAqkiY', y: '3t-Mmlp0NW-p5jdbz9aRXPjJM5U38KeWu1AjMSe_L8I' };
+// Früherer Prüfschlüssel (bis Version 5.0): Damit ausgegebene Lizenzschlüssel bleiben gültig
+const LICENSE_PUB_OLD = { kty: 'EC', crv: 'P-256', x: 'DSnX50uGhUI_5qR8GhR2NgEl73Mn0I2OWQzH06WixJ0', y: '4ioMf-ZQ2azZ-8ImoNa6fVEwVfFayZGw-lqJ6mtOGyw' };
 
 function lcB64(s) {
   s = String(s).replace(/-/g, '+').replace(/_/g, '/');
@@ -15,6 +17,17 @@ function lcB64(s) {
   const u = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
   return u;
+}
+
+// Stimmt die Unterschrift eines Lizenzschlüssels { data, sig }?
+async function licSigned(p) {
+  for (const jwk of [LICENSE_PUB, LICENSE_PUB_OLD]) {
+    try {
+      const pub = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      if (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, p.sig, new TextEncoder().encode(p.data))) return true;
+    } catch (e) { /* nächster Prüfschlüssel */ }
+  }
+  return false;
 }
 
 // Geheime Hausschlüssel für Pro, Schullizenz, Pro-App und die normale Schulplan-App: Im Code steht nur
@@ -26,6 +39,10 @@ const MAX_PASS = { s: 'NqlBe8vRHaYMippwn3GrAg', h: 'urJ7RJbnnXemUzn3aBXkRVHSz1vV
 // Eigene Apps mit eigenem Lizenzschlüssel: Schulplan Pro und Schulplan Max (Max enthält alles aus Pro)
 function edOwn() { return typeof EDITION !== 'undefined' && (EDITION === 'pro' || EDITION === 'max'); }
 function edMax() { return typeof EDITION !== 'undefined' && EDITION === 'max'; }
+// Läuft gerade die Max-Oberfläche? In der Max-App immer, in Schulplan und Schulplan Pro mit dem Max-Abo (Seite max.html, siehe js/maxabo.js)
+function mxShell() { return edMax() || (typeof MAX_SHELL !== 'undefined' && MAX_SHELL === true); }
+// Eigener Speicher je App: Im Browser liegen Max-App, Schulplan und Schulplan Pro nebeneinander
+function mxOwn(n) { return n + (edMax() ? '' : '-' + EDITION); }
 // Passwort gegen einen Prüfwert { s, h } prüfen (PBKDF2). Beim Hausschlüssel gehört der Schlüssel zum Prüfwert.
 async function maxPassIs(pass, m, key) {
   const t = String(pass || '').trim() + (key ? '|' + String(key).toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
@@ -74,11 +91,7 @@ const License = {
   async verify(key) {
     const p = License.parse(key);
     if (!p || !p.payload || p.payload.v !== 1 || !p.payload.s) return null;
-    try {
-      const pub = await crypto.subtle.importKey('jwk', LICENSE_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-      const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, p.sig, new TextEncoder().encode(p.data));
-      return ok ? p : null;
-    } catch (e) { return null; }
+    return (await licSigned(p)) ? p : null;
   },
   async activate(key) {
     if (!/^\s*SPL1-/.test(String(key || '')) && (await masterKeyIs('lic', key))) {
@@ -148,10 +161,11 @@ const Edition = {
   },
   apply() {
     document.body.classList.toggle('edition-demo', Edition.demo());
-    document.body.classList.toggle('edition-pro', EDITION === 'pro');
-    document.body.classList.toggle('edition-max', edMax());
-    document.title = { demo: 'Schulplan Demo', pro: 'Schulplan Pro', max: 'Schulplan Max' }[EDITION] || 'Schulplan';
-    if (EDITION === 'pro') {
+    const max = mxShell(), pro = EDITION === 'pro' && !max;
+    document.body.classList.toggle('edition-pro', pro);
+    document.body.classList.toggle('edition-max', max);
+    document.title = max ? 'Schulplan Max' : { demo: 'Schulplan Demo', pro: 'Schulplan Pro' }[EDITION] || 'Schulplan';
+    if (pro) {
       // Schulplan Pro: Startseite heißt „Zentrale“
       const n = document.getElementById('nav-today');
       if (n) n.innerHTML = icon('layout-dashboard');

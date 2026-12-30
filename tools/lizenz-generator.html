@@ -90,7 +90,7 @@
 <script>
 'use strict';
 // Muss zu LICENSE_PUB in app/src/main/assets/www/js/edition.js passen
-const PUB = { kty: 'EC', crv: 'P-256', x: 'DSnX50uGhUI_5qR8GhR2NgEl73Mn0I2OWQzH06WixJ0', y: '4ioMf-ZQ2azZ-8ImoNa6fVEwVfFayZGw-lqJ6mtOGyw' };
+const PUB = { kty: 'EC', crv: 'P-256', x: '1MbwEZOP29Y_oFnHiRKA5DsxecJUs7xTwRs0IWAqkiY', y: '3t-Mmlp0NW-p5jdbz9aRXPjJM5U38KeWu1AjMSe_L8I' };
 const $ = (id) => document.getElementById(id);
 const b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64u = (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); };

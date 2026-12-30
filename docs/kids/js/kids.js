@@ -876,7 +876,7 @@ App.def('/k/grades', () => {
   });
   if (!all.length) return { title: 'Noten', tab: 'kgrades', icon: 'award', html: html + UI.empty('award', 'Noch keine Noten. Sobald deine Lehrkraft welche einträgt und ein Update schickt, siehst du sie hier.') };
   const bySub = groupBy(sortBy(all, (g) => g.d || '').reverse(), (g) => g.s || 'Allgemein');
-  Object.entries(bySub).forEach(([s, list]) => {
+  bySub.forEach((list, s) => {
     html += `<div class="section-title">${icon('award')}${esc(s)}</div><div class="card pad0"><div class="list">${list.map((g) => `<div class="li">${kGrade(g)}<div class="li-main"><div class="li-t">${esc(g.t)} ${Kids.newBadge(g)}</div><div class="li-s">${esc([g.k, g.d ? fmtD(g.d) : '', g.p != null && g.mp ? `${fmtNumShort(g.p, 1)} von ${fmtNumShort(Number(g.mp), 1)} Punkten` : ''].filter(Boolean).join(' · '))}${g.n ? `<br><i>„${esc(g.n)}"</i>` : ''}</div></div></div>`).join('')}</div></div>`;
   });
   return { title: 'Noten', tab: 'kgrades', icon: 'award', html, mount: kSeenLater('g') };

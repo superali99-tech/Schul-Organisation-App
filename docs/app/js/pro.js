@@ -24,7 +24,7 @@ PRO_THEMES.forEach((t) => { if (!THEMES.some((x) => x.v === t.v)) THEMES.push(t)
 
 // Vergleich Schulplan / Pro – wie in Shops: eine Zeile je Funktion, Häkchen je Tarif
 const PRO_COMPARE = [
-  ['In Schulplan und Pro'],
+  ['In allen enthalten'],
   ['Stundenplan, Klassen, Noten & Anwesenheit', 1, 1],
   ['Kalender, Aufgaben, Hausaufgaben & Notizen', 1, 1],
   ['Kollegium, Chat & Vertretungen', 1, 1],
@@ -33,7 +33,7 @@ const PRO_COMPARE = [
   ['Assistent mit festen Befehlen', 1, 1],
   ['Designstudio mit über 30 Vorlagen', 1, 1, 'Arbeitsblätter, Wochenpläne, Stundenpläne, Urkunden, Kärtchen – gestalten und drucken'],
   ['Design-KI – ohne API', 1, 1, 'Beschreiben, was du brauchst – die KI gestaltet es, offline auf dem Gerät'],
-  ['Nur mit Pro'],
+  ['Mit Pro und Max'],
   ['Designstudio Pro', 0, 1, '16 Pro-Vorlagen, Generatoren für Rechenblätter und Rätsel, Klassensatz mit Namen, QR-Codes, eigene Vorlagen'],
   ['Drucken ohne Wasserzeichen', 0, 1, 'Das kleine Schulplan-Logo unten rechts abschalten'],
   ['Schulplan KI – ohne API', 0, 1, 'Freie Sätze, Elternbriefe und Zeugnisbemerkungen – direkt auf dem Gerät'],
@@ -59,12 +59,13 @@ const PRO_COMPARE = [
 function proCompareTable() {
   const ck = (v) => (v ? `<span class="cmp-y" role="img" aria-label="enthalten">${icon('check')}</span>` : `<span class="cmp-n" role="img" aria-label="nicht enthalten">${icon('minus')}</span>`);
   const price = PRO_SHOP.price.toFixed(2).replace('.', ',');
-  return `<div class="card pad0 cmp"><table class="cmp-t">
-    <thead><tr><th scope="col">Funktion</th><th scope="col">Schulplan<small>mit Lizenz</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €/${esc(PRO_SHOP.period)}</small></th></tr></thead>
-    <tbody>${PRO_COMPARE.map(([t, f, p, d]) => (f === undefined
-      ? `<tr class="cmp-g"><th scope="rowgroup" colspan="3">${esc(t)}</th></tr>`
-      : `<tr><td><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</td><td>${ck(f)}</td><td class="cmp-pro">${ck(p)}</td></tr>`)).join('')}</tbody>
-  </table></div>`;
+  return `<div class="card pad0 cmp cmp3"><table class="cmp-t">
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Schulplan<small>mit Lizenz</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €</small></th><th scope="col" class="cmp-max">Max<small>${maxEur(MAX_SHOP.price)}</small></th></tr></thead>
+    <tbody>${[...PRO_COMPARE, ['Nur mit Max'], ...MAX_FEATURES.map((g) => [g.t, 0, 0, g.l.map((x) => x.l).join(', ')])].map(([t, f, p, d]) => (f === undefined
+      ? `<tr class="cmp-g"><th scope="rowgroup" colspan="4">${esc(t)}</th></tr>`
+      : `<tr><td><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</td><td>${ck(f)}</td><td class="cmp-pro">${ck(p)}</td><td class="cmp-max">${ck(1)}</td></tr>`)).join('')}</tbody>
+  </table></div>
+  <p class="muted small cmp-note">Pro und Max: Preis pro Monat. Max gibt es auch für 12 Monate (${maxEur(MAX_SHOP.year)}).</p>`;
 }
 
 function proOpen(url) { if (Native.has) location.href = url; else window.open(url, '_blank', 'noopener'); }
@@ -83,11 +84,12 @@ const Pro = {
     const p = Pro.st();
     return !!(p.ok && (p.master || (p.until && today() <= p.until)));
   },
-  active() { return Pro.avail() && (Pro.keyActive() || Pro.trialActive()); },
+  active() { return Pro.avail() && (Pro.keyActive() || Pro.trialActive() || MaxAbo.active()); }, // Max enthält alles aus Pro
   status() {
     const p = Pro.st();
-    if (Pro.app()) return Pro.keyActive() ? 'pro' : 'expired';
+    if (Pro.app()) return Pro.active() ? 'pro' : 'expired';
     if (Pro.keyActive()) return 'pro';
+    if (MaxAbo.active()) return 'max';
     if (Pro.trialActive()) return 'trial';
     if (p.ok && p.until) return 'expired';
     if (p.trialEnd) return 'trial-ended';
@@ -95,8 +97,8 @@ const Pro = {
   },
   label() {
     const p = Pro.st();
-    if (Pro.app()) return typeof ProLicense !== 'undefined' ? ProLicense.label() : '';
-    return { pro: p.master ? 'Dauerhaft aktiv' : `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
+    if (Pro.app()) return typeof ProLicense !== 'undefined' ? (ProLicense.ok() || !MaxAbo.active() ? ProLicense.label() : 'In Schulplan Max enthalten') : '';
+    return { max: 'In Schulplan Max enthalten', pro: p.master ? 'Dauerhaft aktiv' : `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
   },
   startTrial() {
     const p = Pro.st();
@@ -117,10 +119,7 @@ const Pro = {
   async verify(key) {
     const p = Pro.parse(key);
     if (!p || !p.payload || p.payload.v !== 1 || p.payload.t !== 'pro' || !/^\d{4}-\d{2}-\d{2}$/.test(p.payload.u || '')) return null;
-    try {
-      const pub = await crypto.subtle.importKey('jwk', LICENSE_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-      return (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, p.sig, new TextEncoder().encode(p.data))) ? p : null;
-    } catch (e) { return null; }
+    return (await licSigned(p)) ? p : null;
   },
   async activate(key) {
     if (!/^\s*SPP1-/.test(String(key || '')) && (await masterKeyIs('pro', key))) {
@@ -150,18 +149,18 @@ const Pro = {
     const s = Pro.status();
     return `<div class="team-tile pro-tile ${Pro.active() ? 'on' : ''}" data-nav="/pro"><div class="team-logo">${icon('gem')}</div>
       <div class="sp"><b>${PRO_SHOP.name}</b><span>${s === 'none' ? `KI ohne API, Vorlagen & mehr · ${PRO_SHOP.trialDays} Tage gratis` : esc(Pro.label())}</span></div>
-      ${s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Gratis testen</span>' : ''}${icon('chevron-right')}</div>`;
+      ${s === 'trial' || s === 'pro' || s === 'max' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Gratis testen</span>' : ''}${icon('chevron-right')}</div>`;
   },
   settingsItem() {
     if (!Pro.avail()) return '';
-    if (edMax()) return setItem('badge-check', 'Schulplan Max', ProLicense.label(), 'data-nav="/pro"');
+    if (mxShell()) return setItem('badge-check', 'Schulplan Max', edMax() ? ProLicense.label() : MaxAbo.label(), 'data-nav="/pro"');
     const s = Pro.status();
-    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, 12 Pro-Werkzeuge & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
+    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, 12 Pro-Werkzeuge & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' || s === 'max' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
   },
   settingsSection() {
     if (!Pro.avail()) return '';
     return `<div class="section-title">Verträge</div><div class="card pad0"><div class="list">
-      ${setItem('calendar-x', 'Verträge hier kündigen', 'Abo von Schulplan Pro kündigen', 'data-nav="/pro/kuendigen"')}
+      ${setItem('calendar-x', 'Verträge hier kündigen', 'Abo von Schulplan Pro oder Schulplan Max', 'data-nav="/pro/kuendigen"')}
       ${setItem('rotate-ccw', 'Vertrag hier widerrufen', 'Innerhalb von 14 Tagen nach Vertragsschluss', 'data-nav="/pro/widerrufen"')}
     </div></div>`;
   },
@@ -192,11 +191,12 @@ App.def('/pro', () => {
   if (s === 'trial') h += `<div class="banner ok">${icon('gift')}<div><b>Testphase aktiv – noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}</b><br><span class="text2">Endet am ${esc(fmtDL(addDays(p.trialEnd, -1)))} automatisch. Danach entstehen keine Kosten – es sei denn, du schließt ein Abo ab.</span></div></div>`;
   if (s === 'pro' && p.master) h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist dauerhaft aktiv</b><br><span class="text2">Alle Pro-Funktionen sind auf diesem Gerät freigeschaltet.</span></div></div>`;
   else if (s === 'pro') h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist aktiv</b><br><span class="text2">Bezahlt bis ${esc(fmtDL(p.until))}${p.name ? ' · ' + esc(p.name) : ''}${p.no ? ' · Nr. ' + esc(p.no) : ''}. Den neuen Schlüssel für den nächsten Monat bekommst du nach Zahlungseingang per E-Mail.</span></div></div>`;
+  if (s === 'max') h += `<div class="banner ok">${icon('badge-check')}<div><b>In Schulplan Max enthalten</b><br><span class="text2">Mit Max sind alle Pro-Funktionen frei. ${esc(MaxAbo.label())}.</span></div></div>`;
   if (s === 'expired') h += `<div class="banner warn">${icon('triangle-alert')}<div><b>Dein Pro-Zugang ist am ${esc(fmtD(p.until))} abgelaufen</b><br><span class="text2">Gib den neuen Pro-Schlüssel ein oder schließe das Abo erneut ab. Deine Daten bleiben vollständig erhalten.</span></div></div>`;
   if (s === 'trial-ended') h += `<div class="banner">${icon('info')}<div><b>Deine Testphase ist vorbei</b><br><span class="text2">Alles aus der Vollversion kannst du mit deinem Lizenzschlüssel weiter nutzen. Pro-Funktionen gibt es mit dem Abo.</span></div></div>`;
   if (p.cancel) h += `<div class="banner">${icon('calendar-x')}<div><b>Kündigung gesendet am ${esc(new Date(p.cancel.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }))}</b><br><span class="text2">Zum ${esc(p.cancel.when)}. Die Bestätigung bekommst du per E-Mail.</span></div></div>`;
   // Funktionen
-  h += `<div class="section-title">${icon('sparkles')}Schulplan und Pro im Vergleich</div>${proCompareTable()}`;
+  h += `<div class="section-title">${icon('sparkles')}Schulplan, Pro und Max im Vergleich</div>${proCompareTable()}${MaxAbo.card()}`;
   h += `<div class="card pro-appcard"><div class="pro-appcard-ic">${icon('smartphone')}</div><div class="sp"><b>Die Schulplan Pro-App</b><span>Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit deinem Pro-Schlüssel freischalten.</span><button class="btn btn-soft btn-sm" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button></div></div>`;
   if (Pro.active()) {
     h += `<div class="section-title">${icon('layout-grid')}Deine Pro-Seiten</div><div class="card pad0"><div class="list">
@@ -212,7 +212,7 @@ App.def('/pro', () => {
   h += `<div class="pro-actions">`;
   if (s === 'none') h += `<button class="btn btn-primary btn-lg btn-block" data-act="pro-trial">${icon('gift')}${PRO_SHOP.trialDays} Tage kostenlos testen</button><p class="muted small center" style="margin:4px 0 10px">Ohne Zahlungsdaten. Endet automatisch – kein Abo.</p>`;
   // In der iPhone-/iPad-App kein Kauf (App-Store-Regeln) – Testphase und Pro-Schlüssel gehen
-  if (s !== 'pro' && !window.SCHULPLAN_IOS) h += `<button class="btn ${s === 'none' ? '' : 'btn-primary'} btn-block" data-act="pro-buy" ${canBuy ? '' : 'disabled'}>${icon('gem')}${PRO_SHOP.name} abonnieren</button>${canBuy ? '' : '<p class="muted small center" style="margin:4px 0 10px">Das Abo kann in Kürze abgeschlossen werden. Die Testphase geht schon jetzt.</p>'}`;
+  if (s !== 'pro' && !MaxAbo.keyActive() && !window.SCHULPLAN_IOS) h += `<button class="btn ${s === 'none' ? '' : 'btn-primary'} btn-block" data-act="pro-buy" ${canBuy ? '' : 'disabled'}>${icon('gem')}${PRO_SHOP.name} abonnieren</button>${canBuy ? '' : '<p class="muted small center" style="margin:4px 0 10px">Das Abo kann in Kürze abgeschlossen werden. Die Testphase geht schon jetzt.</p>'}`;
   h += `<button class="btn btn-block" data-act="pro-key">${icon('key')}Pro-Schlüssel eingeben</button>`;
   if (s === 'trial') h += `<button class="btn btn-ghost btn-block" data-act="pro-end-trial">Testphase vorzeitig beenden</button>`;
   h += `</div>`;
@@ -233,6 +233,7 @@ A['pro-theme'] = (el) => { if (!Pro.active()) return; S.settings.themeColor = el
 A['pro-key'] = async () => {
   const k = await UI.prompt('Pro-Schlüssel eingeben', { label: 'Der Schlüssel wird beim Eingeben verdeckt.', ph: 'SPP1-…', type: 'password', ok: 'Freischalten' });
   if (!k) return;
+  if (await MaxAbo.isKey(k.trim())) { A['max-key'](null, null, k.trim()); return; } // Max-Schlüssel: dazu gehört das Zugangspasswort
   const r = await Pro.activate(k);
   if (r === 'ok') { Native.call('vibrate', 60); App.refresh(); UI.toast(Pro.st().master ? `${PRO_SHOP.name} ist dauerhaft aktiv ✓` : `${PRO_SHOP.name} ist aktiv bis ${fmtD(Pro.st().until)} ✓`, { ms: 4500 }); }
   else UI.toast(r === 'expired' ? 'Dieser Schlüssel ist schon abgelaufen' : 'Dieser Schlüssel ist ungültig', { type: 'err' });
@@ -282,40 +283,55 @@ A['pro-buy'] = () => {
 
 // ------------------------------------------------------------------ Kündigen (§ 312k BGB)
 App.def('/pro/kuendigen', () => {
-  const p = Pro.avail() ? Pro.st() : {};
-  const h = `<div class="card"><h3 style="margin-top:0">${icon('calendar-x')}${PRO_SHOP.name} kündigen</h3>
-    <p class="text2 small">Hier kündigst du dein Abo – ohne Kundenkonto und ohne Frist zum Ende des bezahlten Monats. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
-    ${p.trialEnd && !p.ok ? `<div class="banner">${icon('info')}<div>Du nutzt nur die kostenlose Testphase? Die endet automatisch – kündigen musst du nichts.</div></div>` : ''}
+  const who = MaxAbo.who(MaxAbo.preset()), test = (Pro.avail() && Pro.st().trialEnd && !Pro.st().ok) || (MaxAbo.get().trialEnd && !MaxAbo.get().ok);
+  const h = `<div class="card"><h3 style="margin-top:0">${icon('calendar-x')}Vertrag kündigen</h3>
+    <p class="text2 small">Hier kündigst du dein Abo – ohne Kundenkonto. Monats-Abos enden zum Ende des bezahlten Monats, ohne Frist. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
+    ${test ? `<div class="banner">${icon('info')}<div>Du nutzt nur die kostenlose Testphase? Die endet automatisch – kündigen musst du nichts.</div></div>` : ''}
     <form class="form" id="kd-form" onsubmit="return false">
       <div class="field"><span>Art der Kündigung *</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="kind" value="ordentlich" checked><span>Ordentlich</span></label><label class="seg-o"><input type="radio" name="kind" value="außerordentlich"><span>Außerordentlich</span></label></div></div>
       <label class="field" id="kd-reason" hidden><span>Grund der außerordentlichen Kündigung *</span><textarea name="reason" rows="2"></textarea></label>
-      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc((p.order && p.order.name) || p.name || '')}"></label>
-      <label class="field"><span>E-Mail-Adresse (für die Bestätigung) *</span><input name="email" type="email" autocomplete="email" value="${esc((p.order && p.order.email) || '')}"></label>
-      <label class="field"><span>Kundennummer oder Pro-Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(p.no || '')}"></label>
-      <label class="field"><span>Vertrag *</span><input name="contract" value="${esc(PRO_SHOP.name)} (Abo, ${esc(proPriceText())})"></label>
+      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc(who.name)}"></label>
+      <label class="field"><span>E-Mail-Adresse (für die Bestätigung) *</span><input name="email" type="email" autocomplete="email" value="${esc(who.email)}"></label>
+      <label class="field"><span>Kundennummer oder Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(who.no)}"></label>
+      ${MaxAbo.contractField()}
       <div class="field"><span>Kündigen zum *</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="when" value="next" checked><span>Nächstmöglich</span></label><label class="seg-o"><input type="radio" name="when" value="date"><span>Datum</span></label></div></div>
       <label class="field" id="kd-date" hidden><span>Gewünschtes Datum</span><input name="date" type="date" value="${esc(today())}"></label>
     </form>
+    <div class="banner" id="kd-year" hidden>${icon('info')}<div>Schulplan Max für 12 Monate endet von selbst und verlängert sich nicht. Du musst nichts kündigen. Möchtest du früher aussteigen, geht das nur aus wichtigem Grund („Außerordentlich“).</div></div>
     <button class="btn btn-primary btn-block btn-lg danger-fill" id="kd-go">${icon('calendar-x')}Jetzt kündigen</button></div>`;
   return {
     title: 'Verträge hier kündigen', tab: 'more', icon: 'calendar-x', html: h,
     mount: (el) => {
       const f = el.querySelector('#kd-form');
-      const sync = () => { el.querySelector('#kd-reason').hidden = f.kind.value !== 'außerordentlich'; el.querySelector('#kd-date').hidden = f.when.value !== 'date'; };
-      f.addEventListener('change', sync);
+      const sync = () => { proCtSync(f); el.querySelector('#kd-year').hidden = f.ct.value !== 'jahr' || f.kind.value !== 'ordentlich'; el.querySelector('#kd-reason').hidden = f.kind.value !== 'außerordentlich'; el.querySelector('#kd-date').hidden = f.when.value !== 'date'; };
+      f.addEventListener('change', sync); sync();
       el.querySelector('#kd-go').addEventListener('click', () => {
-        const v = { kind: f.kind.value, reason: f.reason.value.trim(), name: f.name.value.trim(), email: f.email.value.trim(), no: f.no.value.trim(), contract: f.contract.value.trim(), when: f.when.value === 'date' && f.date.value ? `${fmtD(f.date.value)} (bzw. nächstmöglich)` : 'nächstmöglichen Zeitpunkt' };
+        const ct = MaxAbo.contractOf(f);
+        const v = { kind: f.kind.value, reason: f.reason.value.trim(), name: f.name.value.trim(), email: f.email.value.trim(), no: f.no.value.trim(), contract: ct.name, when: f.when.value === 'date' && f.date.value ? `${fmtD(f.date.value)} (bzw. nächstmöglich)` : 'nächstmöglichen Zeitpunkt' };
         if (!v.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) || !v.contract || (v.kind === 'außerordentlich' && !v.reason)) { UI.toast('Bitte alle Pflichtfelder (*) ausfüllen', { type: 'err' }); return; }
         const at = new Date();
         const stamp = at.toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'medium' });
         const text = [`Kündigung ${v.contract}`, '', `Hiermit kündige ich ${v.kind === 'ordentlich' ? 'ordentlich' : 'außerordentlich'} meinen Vertrag „${v.contract}" zum ${v.when}.`, v.kind === 'außerordentlich' ? `Grund: ${v.reason}` : '', '', `Name: ${v.name}`, `E-Mail: ${v.email}`, v.no ? `Kundennummer / Schlüssel-Nr.: ${v.no}` : '', '', `Abgegeben am ${stamp} über „Verträge hier kündigen" in der Schulplan-App.`, 'Bitte bestätigt mir den Eingang und das Vertragsende per E-Mail.'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
-        if (Pro.avail()) { Pro.st().cancel = { at: at.getTime(), when: v.when, email: v.email }; save(); }
-        if (PRO_SHOP.cancelUrl) proOpen(PRO_SHOP.cancelUrl);
-        proDeclSheet({ what: 'Kündigungserklärung', title: 'Kündigung erstellt', stamp, text, subject: `Kündigung ${PRO_SHOP.name} – ${v.name}`, file: `Kuendigung-Schulplan-Pro-${today()}.txt` });
+        proDeclNote(ct, 'cancel', { at: at.getTime(), when: v.when, email: v.email });
+        if (ct.v === 'pro' && PRO_SHOP.cancelUrl) proOpen(PRO_SHOP.cancelUrl); else if (ct.v === 'monat' && MAX_SHOP.cancelUrl) proOpen(MAX_SHOP.cancelUrl);
+        proDeclSheet({ what: 'Kündigungserklärung', title: 'Kündigung erstellt', stamp, text, subject: `Kündigung ${ct.short} – ${v.name}`, file: `Kuendigung-${ct.v === 'pro' ? 'Schulplan-Pro' : ct.v === 'x' ? 'Vertrag' : 'Schulplan-Max'}-${today()}.txt` });
       });
     },
   };
 });
+
+// Vertrag gewechselt: Feld für „Anderer Vertrag“ zeigen, bekannte Angaben eintragen (Eingaben bleiben)
+function proCtSync(f) {
+  f.querySelector('[data-ct-x]').hidden = f.ct.value !== 'x';
+  if (f.dataset.ct === f.ct.value) return;
+  f.dataset.ct = f.ct.value; const w = MaxAbo.who(f.ct.value);
+  [['name', w.name], ['email', w.email], ['no', w.no], ['ordered', w.at]].forEach(([k, v]) => { const i = f[k]; if (i && v && (!i.value || i.dataset.auto === i.value)) { i.value = v; } if (i) i.dataset.auto = v || i.dataset.auto || ''; });
+}
+// Kündigung oder Widerruf merken (für den Hinweis auf der Seite des Abos)
+function proDeclNote(ct, k, x) {
+  if (ct.v === 'pro' && Pro.avail()) Pro.st()[k] = x; else if (ct.max && MaxAbo.avail()) MaxAbo.st()[k] = x; else return;
+  save();
+}
 
 // Bestätigung einer Erklärung (Kündigung/Widerruf) mit Datum und Uhrzeit – speichern, kopieren, per E-Mail senden
 function proDeclSheet({ what, title, stamp, text, subject, file }) {
@@ -333,30 +349,31 @@ function proDeclSheet({ what, title, stamp, text, subject, file }) {
 
 // ------------------------------------------------------------------ Widerrufen (Widerrufsfunktion)
 App.def('/pro/widerrufen', () => {
-  const p = Pro.avail() ? Pro.st() : {};
-  const ordered = p.order && p.order.at ? new Date(p.order.at).toISOString().slice(0, 10) : '';
+  const who = MaxAbo.who(MaxAbo.preset()), ordered = who.at;
   const h = `<div class="card"><h3 style="margin-top:0">${icon('undo-2')}Vertrag hier widerrufen</h3>
     <p class="text2 small">Als Verbraucher:in kannst du dein Abo innerhalb von 14 Tagen nach Vertragsschluss ohne Angabe von Gründen widerrufen – Einzelheiten in der <a class="lk" data-legal="agbpro">Widerrufsbelehrung</a>. Nach dem Bestätigen bekommst du deine Widerrufserklärung mit Datum und Uhrzeit zum Speichern; den Eingang bestätigen wir dir unverzüglich per E-Mail.</p>
     <form class="form" id="wd-form" onsubmit="return false">
-      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc((p.order && p.order.name) || p.name || '')}"></label>
-      <label class="field"><span>Vertrag *</span><input name="contract" value="${esc(PRO_SHOP.name)} (Abo, ${esc(proPriceText())})"></label>
+      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc(who.name)}"></label>
+      ${MaxAbo.contractField()}
       <label class="field"><span>Bestellt am</span><input name="ordered" type="date" value="${esc(ordered)}"></label>
-      <label class="field"><span>Kundennummer oder Pro-Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(p.no || '')}"></label>
-      <label class="field"><span>E-Mail-Adresse für die Bestätigung *</span><input name="email" type="email" autocomplete="email" value="${esc((p.order && p.order.email) || '')}"></label>
+      <label class="field"><span>Kundennummer oder Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(who.no)}"></label>
+      <label class="field"><span>E-Mail-Adresse für die Bestätigung *</span><input name="email" type="email" autocomplete="email" value="${esc(who.email)}"></label>
     </form>
     <button class="btn btn-primary btn-block btn-lg danger-fill" id="wd-go">${icon('undo-2')}Widerruf bestätigen</button></div>`;
   return {
     title: 'Vertrag hier widerrufen', tab: 'more', icon: 'undo-2', html: h,
     mount: (el) => {
       const f = el.querySelector('#wd-form');
+      f.addEventListener('change', () => proCtSync(f)); proCtSync(f);
       el.querySelector('#wd-go').addEventListener('click', () => {
-        const v = { name: f.name.value.trim(), contract: f.contract.value.trim(), ordered: f.ordered.value, no: f.no.value.trim(), email: f.email.value.trim() };
+        const ct = MaxAbo.contractOf(f);
+        const v = { name: f.name.value.trim(), contract: ct.name, ordered: f.ordered.value, no: f.no.value.trim(), email: f.email.value.trim() };
         if (!v.name || !v.contract || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) { UI.toast('Bitte alle Pflichtfelder (*) ausfüllen', { type: 'err' }); return; }
         const at = new Date();
         const stamp = at.toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'medium' });
         const text = [`Widerruf ${v.contract}`, '', `Hiermit widerrufe ich den von mir abgeschlossenen Vertrag „${v.contract}“${v.ordered ? `, bestellt am ${fmtD(v.ordered)}` : ''}.`, '', `Name: ${v.name}`, `E-Mail für die Bestätigung: ${v.email}`, v.no ? `Kundennummer / Schlüssel-Nr.: ${v.no}` : '', '', `Abgegeben am ${stamp} über „Vertrag hier widerrufen“ in der Schulplan-App.`, 'Bitte bestätigt mir den Eingang des Widerrufs per E-Mail.'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
-        if (Pro.avail()) { Pro.st().withdraw = { at: at.getTime(), email: v.email }; save(); }
-        proDeclSheet({ what: 'Widerrufserklärung', title: 'Widerruf erstellt', stamp, text, subject: `Widerruf ${PRO_SHOP.name} – ${v.name}`, file: `Widerruf-Schulplan-Pro-${today()}.txt` });
+        proDeclNote(ct, 'withdraw', { at: at.getTime(), email: v.email });
+        proDeclSheet({ what: 'Widerrufserklärung', title: 'Widerruf erstellt', stamp, text, subject: `Widerruf ${ct.short} – ${v.name}`, file: `Widerruf-${ct.v === 'pro' ? 'Schulplan-Pro' : ct.v === 'x' ? 'Vertrag' : 'Schulplan-Max'}-${today()}.txt` });
       });
     },
   };
@@ -386,7 +403,7 @@ function proFill(text) {
 }
 App.def('/pro/vorlagen', () => {
   const groups = groupBy(PRO_TEMPLATES, (t) => t.cat);
-  const html = Object.entries(groups).map(([cat, list]) => `<div class="section-title">${esc(cat)}</div><div class="card pad0"><div class="list">${list.map((t) => `<div class="li" data-act="pro-tpl" data-id="${t.id}"><div class="li-ic set-ic" style="--lc:#7c3aed">${icon(cat === 'Checklisten' ? 'list-checks' : cat === 'Klassenleitung' ? 'users' : cat === 'Rückmeldungen' ? 'star' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(t.t)}</div><div class="li-s">${esc(t.x.replace(/\s+/g, ' ').slice(0, 70))} …</div></div>${icon('chevron-right', 'chev')}</div>`).join('')}</div></div>`).join('');
+  const html = [...groups].map(([cat, list]) => `<div class="section-title">${esc(cat)}</div><div class="card pad0"><div class="list">${list.map((t) => `<div class="li" data-act="pro-tpl" data-id="${t.id}"><div class="li-ic set-ic" style="--lc:#7c3aed">${icon(cat === 'Checklisten' ? 'list-checks' : cat === 'Klassenleitung' ? 'users' : cat === 'Rückmeldungen' ? 'star' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(t.t)}</div><div class="li-s">${esc(t.x.replace(/\s+/g, ' ').slice(0, 70))} …</div></div>${icon('chevron-right', 'chev')}</div>`).join('')}</div></div>`).join('');
   return Pro.gate('Vorlagen-Bibliothek', 'book-marked', html);
 });
 function proTextSheet(title, text) {

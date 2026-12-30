@@ -30,6 +30,8 @@ var SHOP = { price: 300, payDays: 14, deliveryDays: 5, supportMonths: 12 };
 // Schulplan Pro: Monats-Abo für Lehrkräfte (auch Verbraucher). Preis inkl. USt.
 // checkoutUrl: optional – Bestellseite eines Zahlungsanbieters (z. B. Stripe Payment Link für das Abo).
 // cancelUrl:   optional – Kundenportal des Zahlungsanbieters (Kündigung mit sofortiger Bestätigung).
+// Schulplan Max als Abo in Schulplan und Schulplan Pro: Monats-Abo oder 12 Monate zum festen Preis (endet von selbst). Preise inkl. USt.
+var MAX_SHOP = { name: 'Schulplan Max', price: 69.99, period: 'Monat', year: 699.99, trialDays: 7, payDays: 14, keyDevices: 5, checkoutUrl: '', cancelUrl: '' };
 var PRO_SHOP = { name: 'Schulplan Pro', price: 19.99, period: 'Monat', trialDays: 7, payDays: 14, keyDevices: 5, checkoutUrl: '', cancelUrl: '' };
 
 var GITHUB_REPO = 'https://github.com/superali99-tech/Schul-Organisation-App';
@@ -45,6 +47,7 @@ function sellerContact() { return `E-Mail: ${sellerMail()}${SELLER.phone ? `<br>
 function priceText() { return `${SHOP.price} €`; }
 function proReady() { return sellerReady() && !!SELLER.phone; }
 function proPriceLegal() { return `${PRO_SHOP.price.toFixed(2).replace('.', ',')} € pro ${PRO_SHOP.period}`; }
+function maxPriceLegal(plan) { return plan === 'jahr' ? `${MAX_SHOP.year.toFixed(2).replace('.', ',')} € für 12 Monate` : `${MAX_SHOP.price.toFixed(2).replace('.', ',')} € pro ${MAX_SHOP.period}`; }
 function vatText(price = SHOP.price) {
   if (SELLER.vatMode === 'kleinunternehmer') return 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.';
   if (SELLER.vatMode === 'regelbesteuert') return `Der Preis enthält 19 % Umsatzsteuer (${(price - price / 1.19).toFixed(2).replace('.', ',')} €).`;
@@ -442,5 +445,5 @@ var LEGAL_SUMMARY_KIDS = [
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { LEGAL_VERSION, LEGAL_STAND, SELLER, SHOP, PRO_SHOP, legalDocs, sellerReady, proReady, priceText, proPriceLegal, vatText, LEGAL_SUMMARY, LEGAL_SUMMARY_MAX, LEGAL_SUMMARY_KIDS };
+  module.exports = { LEGAL_VERSION, LEGAL_STAND, SELLER, SHOP, PRO_SHOP, MAX_SHOP, legalDocs, sellerReady, proReady, priceText, proPriceLegal, maxPriceLegal, vatText, LEGAL_SUMMARY, LEGAL_SUMMARY_MAX, LEGAL_SUMMARY_KIDS };
 }

@@ -210,6 +210,7 @@ const MxHome = {
 const MxImport = {
   pc: undefined,
   found() {
+    if (!edMax()) return null; // mit dem Max-Abo sind es schon dieselben Daten
     if (window.SCHULPLAN_DESKTOP === true) {
       if (MxImport.pc === undefined) { MxImport.pc = null; try { const d = JSON.parse(Native.call('mxOld') || 'null'); if (d && Array.isArray(d.classes) && d.classes.length) MxImport.pc = { name: 'Schulplan', d }; } catch (e) { /* egal */ } }
       return MxImport.pc;

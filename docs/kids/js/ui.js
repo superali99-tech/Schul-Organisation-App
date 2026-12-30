@@ -667,6 +667,8 @@ function systemDark() {
 
 function applyTheme() {
   const st = S.settings;
+  // Zurück aus der Max-Ansicht: Ihre Akzentfarbe merken und die eigene Farbe von Schulplan wieder einsetzen
+  if (/^(gelb|mint|himmel|flieder|rosa|apricot)$/.test(st.themeColor || '')) { st.maxColor = st.themeColor; if (st.baseColor == null) delete st.themeColor; else st.themeColor = st.baseColor; }
   const dark = st.theme === 'dark' || (st.theme === 'auto' && systemDark());
   const root = document.documentElement;
   root.dataset.theme = dark ? 'dark' : 'light';

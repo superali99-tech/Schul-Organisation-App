@@ -9,10 +9,7 @@ const MX_DETAIL = [
 // Seiten, die immer die ganze Breite brauchen (neben ihnen geht nichts auf)
 const MX_SOLO = [/^\/(studio|update|upgrade|legal|about)(\/|$)/, /^\/mx\/(cockpit|tafel|zeugnis|sitz|quiz)(\/|$)/, /^\/tool\//];
 
-// Zeichen der App: M mit farbiger Spitze
-const mxLogo = (bg = 'var(--nav)', a = '#fff', v = 'var(--hi)') => `<svg class="mx-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="${bg}"/><path d="M11.4 12.2 20 22.5 28.6 12.2" fill="none" stroke="${v}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.2" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/><rect x="25.4" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/></svg>`;
-// Dasselbe Zeichen als Symbol, z. B. auf der Anmeldeseite
-ICONS['max-logo'] = '<g stroke="none"><path d="M3.9 4.9 12 14.5l8.1-9.6" fill="none" stroke="var(--hi)" stroke-width="5.7"/><rect x="1" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/><rect x="17.2" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/></g>';
+// Zeichen der App (M mit farbiger Spitze): mxLogo und 'max-logo' stehen in js/maxabo.js
 if (Max.on()) window.authAppIcon = () => 'max-logo';
 
 const MxShell = {

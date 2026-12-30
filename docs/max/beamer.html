@@ -23,7 +23,7 @@
     BmScreen.tick(scr, tm);
   }
   var ch = null;
-  try { ch = new BroadcastChannel('schulplan-max-beamer'); ch.onmessage = function (e) { if (e.data && e.data.t === 'zu') window.close(); else show(e.data); }; ch.postMessage({ t: 'da' }); } catch (e) { /* älterer Browser: Nachrichten kommen direkt */ }
+  try { ch = new BroadcastChannel('schulplan-max-beamer' + location.pathname.replace(/[^/]*$/, '')); ch.onmessage = function (e) { if (e.data && e.data.t === 'zu') window.close(); else show(e.data); }; ch.postMessage({ t: 'da' }); } catch (e) { /* älterer Browser: Nachrichten kommen direkt */ }
   window.addEventListener('message', function (e) { if (e.origin === location.origin) show(e.data); });
   window.addEventListener('pagehide', function () { if (ch) ch.postMessage({ t: 'weg' }); });
   setInterval(function () { BmScreen.tick(scr, tm); }, 250);

@@ -63,7 +63,7 @@ function askSignBox(g) {
 }
 const askSignSVG = (g) => (askSign(g) ? `<svg class="sg-v" viewBox="${askSignBox(g)}" role="img" aria-label="Unterschrift"><path d="${askSign(g)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '');
 // Antworten sollen in Schulplan Max ankommen, wenn die Lehrkraft damit arbeitet
-const kidsMax = () => (typeof Max !== 'undefined' && Max.on() ? { mx: 1 } : {});
+const kidsMax = () => (typeof edMax === 'function' && edMax() ? { mx: 1 } : {});
 
 // ------------------------------------------------------------------ Gemeinsame Kryptografie
 const KCrypto = {

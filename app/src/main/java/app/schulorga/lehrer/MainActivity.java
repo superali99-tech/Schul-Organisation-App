@@ -162,9 +162,19 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new AppChrome());
 
         handleIntent(getIntent());
-        web.loadUrl(START_URL);
+        web.loadUrl(startUrl());
         root.postDelayed(this::markReady, 2500); // Sicherheitsnetz
         Updater.scheduleDaily(getApplicationContext());
+    }
+
+    // Max-Abo: Wer die Max-Ansicht nutzt, startet gleich dort (js/maxabo.js setzt den Schalter)
+    private String startUrl() {
+        if (!"max".equals(getSharedPreferences("ui", MODE_PRIVATE).getString("shell", ""))) return START_URL;
+        try (InputStream in = getAssets().open("www/max.html")) {
+            return START_URL.replace("index.html", "max.html");
+        } catch (Exception e) {
+            return START_URL;
+        }
     }
 
     // ---------------------------------------------------------------- Lebenszyklus
@@ -481,6 +491,11 @@ public class MainActivity extends Activity {
                 Toast.makeText(MainActivity.this, "Keine passende App gefunden", Toast.LENGTH_SHORT).show();
             }
             return true;
+        }
+
+        @Override
+        public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+            pageReady = false; // Wechsel zwischen normaler Ansicht und Max-Ansicht: Eingehendes wartet auf die neue Seite
         }
 
         @Override
@@ -1277,6 +1292,12 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {
                 }
             });
+        }
+
+        // Max-Abo: „max“ = beim nächsten Start gleich die Max-Ansicht laden
+        @JavascriptInterface
+        public void setShell(String shell) {
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putString("shell", shell == null ? "" : shell).apply();
         }
 
         @JavascriptInterface

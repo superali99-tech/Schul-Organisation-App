@@ -13,5 +13,7 @@ if (MAX) {
   require(path.join(root, 'tools', 'max-css.js')).run(); // Grund-Stylesheets frisch ableiten
   fs.cpSync(src('max'), dst, { recursive: true });
   console.log(require(path.join(root, 'tools', 'bundle.js')).bundle(dst)); // eine Skriptdatei: startet schneller
+} else {
+  console.log(require(path.join(root, 'tools', 'bundle.js')).abo(dst, 'full', { widget: true })); // Max-Abo: Max-Ansicht liegt mit dabei
 }
 console.log('www kopiert:', dst);

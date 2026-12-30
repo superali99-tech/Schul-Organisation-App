@@ -3,7 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const dir = process.argv[2];
-const names = `house calendar calendar-days clock users user graduation-cap book-open notebook-pen clipboard-list
+const names = `undo-2 app-window shopping-cart columns-2 monitor-smartphone user-round-search paperclip trending-down pen-tool file-heart monitor
+house calendar calendar-days clock users user graduation-cap book-open notebook-pen clipboard-list
 clipboard-check square-check list-todo sticky-note settings menu ellipsis layout-grid plus minus x check chevron-left
 chevron-right chevron-down chevron-up arrow-left trash-2 pencil search star pin bell phone mail message-circle shuffle
 dice-5 timer alarm-clock hourglass mic volume-2 calculator percent chart-column chart-pie download upload save printer

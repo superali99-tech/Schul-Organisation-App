@@ -19,6 +19,21 @@ abstract class MaxWebTask extends DefaultTask {
     }
 }
 
+// Max-Abo: Schulplan und Schulplan Pro bringen die Max-Ansicht mit (max.html). Umgeschaltet wird in js/maxabo.js.
+abstract class AboWebTask extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSources()
+    @Input abstract Property<String> getEdition()
+    @Internal abstract RegularFileProperty getTool()
+    @OutputDirectory abstract DirectoryProperty getOut()
+    @Inject abstract ExecOperations getExecOps()
+    @TaskAction void run() {
+        def dir = out.get().asFile
+        def script = tool.get().asFile
+        def ed = edition.get()
+        execOps.exec { commandLine 'node', script.path, '--abo', ed, dir.path, '--neu' }
+    }
+}
+
 // Signatur-Schlüssel für Sideload-Installationen. Damit können neue Versionen
 // ohne Deinstallation (und ohne Datenverlust) über die alte App installiert werden.
 // Für eine Veröffentlichung im Play Store bitte einen eigenen, geheimen Schlüssel verwenden
@@ -101,6 +116,19 @@ android {
 }
 
 androidComponents {
+    ['full', 'pro'].each { ed ->
+        onVariants(selector().withFlavor('edition', ed)) { v ->
+            def web = tasks.register("aboWeb${v.name.capitalize()}", AboWebTask) {
+                tool = rootProject.file('tools/bundle.js')
+                edition = ed
+                sources.from(rootProject.fileTree('app/src/main/assets/www') { include '**/*.js', '**/*.css', '*.html' })
+                sources.from(rootProject.fileTree('app/src/max/assets/www') { include '**/*.js', 'css/max.css', '*.html', 'fonts/*' })
+                sources.from(rootProject.fileTree('docs/img') { include 'max-h-*.webp' })
+                sources.from(rootProject.file('tools/bundle.js'), rootProject.file('tools/max-css.js'))
+            }
+            v.sources.assets?.addGeneratedSourceDirectory(web) { it.out }
+        }
+    }
     onVariants(selector().withFlavor('edition', 'max')) { v ->
         def web = tasks.register("bundleWeb${v.name.capitalize()}", MaxWebTask) {
             tool = rootProject.file('tools/bundle.js')

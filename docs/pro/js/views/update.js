@@ -545,8 +545,8 @@ const Update = {
     if (typeof EDITION !== 'undefined' && EDITION === 'kids') {
       return CHANGELOG.map((c) => ({ v: c.v, items: c.items.filter((n) => /^Schulplan Kids: /.test(n)).map((n) => n.replace(/^Schulplan Kids: /, '')) })).filter((c) => c.items.length);
     }
-    const own = /^Schulplan Max: /, max = updMax();
-    return CHANGELOG.map((c) => ({ ...c, items: c.items.filter((n) => max ? !/^Neu als eigene App: Schulplan Max/.test(n) : !own.test(n)).map((n) => n.replace(own, '')) }));
+    const own = /^Schulplan Max: /, max = typeof mxShell === 'function' && mxShell();
+    return CHANGELOG.map((c) => ({ ...c, items: c.items.filter((n) => max ? !(updMax() && /^Neu( als eigene App)?: Schulplan Max/.test(n)) : !own.test(n)).map((n) => n.replace(own, '')) })).filter((c) => c.items.length);
   },
   logHTML() {
     const raw = Update.q.trim(), q = raw.toLowerCase(), cur = Update.versionName();

@@ -91,39 +91,6 @@ const MxToc = {
   row(e, col) { return `<button ${e.act ? `data-act="${e.act}"` : `data-nav="${e.nav}"${e.root ? ' data-root' : ''}`} data-find="${esc((e.l + ' ' + (e.k || '')).toLowerCase())}">${mxIc(ICONS[e.i] ? e.i : 'circle', col)}<span>${esc(e.l)}</span>${e.n ? `<em class="${e.hot ? 'hot' : ''}">${e.n}</em>` : ''}</button>`; },
 };
 
-// Die 24 Funktionen von Max: für die Seite „Schulplan Max“ (Texte wie im Funktionsplan)
-const MX_FEATURES = [
-  { t: 'Neues Aussehen', c: MX_GC.App, l: [
-    { l: 'Startseite aus Kacheln', s: 'Verschieben, vergrößern, färben', i: 'layout-dashboard', nav: '/today' },
-    { l: 'Ein Feld für alles', s: 'Suchen und Befehle auf jeder Seite', i: 'search', act: 'mx-cmd' },
-    { l: 'Liste und Details nebeneinander', s: 'Am PC und auf dem Tablet quer', i: 'columns-2', nav: '/classes' },
-    { l: 'Stunden-Cockpit', s: 'Sitzplan, Anwesenheit und Timer im Vollbild', i: 'gauge', nav: '/mx/cockpit' },
-    { l: 'Beamer-Modus', s: 'Eigene Ansicht für die Klasse', i: 'presentation', nav: '/mx/beamer' }] },
-  { t: 'Zeit sparen', c: MX_GC.Organisation, l: [
-    { l: 'Handy und PC gleich', s: 'Verschlüsselt über deine eigene Cloud', i: 'monitor-smartphone', nav: '/mx/sync' },
-    { l: 'Automatik', s: 'Legt fertige Briefe und Aufgaben bereit', i: 'zap', nav: '/mx/auto' },
-    { l: 'Serienbriefe', s: 'Mit Noten und Fehlzeiten je Kind', i: 'mails', nav: '/mx/briefe' },
-    { l: 'Vertretungs-Vorschlag', s: 'Wer in der Stunde frei hat', i: 'user-round-search', nav: '/mx/vertretung' },
-    { l: 'Dateien zur Stunde', s: 'Fotos und Dokumente ablegen', i: 'paperclip', nav: '/mx/ablage' }] },
-  { t: 'Noten und Zeugnis', c: MX_GC.Noten, l: [
-    { l: 'Zeugnis-Assistent', s: 'Die ganze Klasse in einem Rutsch', i: 'scroll-text', nav: '/mx/zeugnis' },
-    { l: 'Was wäre, wenn …', s: 'Noten vorausberechnen', i: 'calculator', nav: '/mx/was' },
-    { l: 'Noten-Warnung', s: 'Zeigt, bei wem es schlechter wird', i: 'trending-down', nav: '/mx/verlauf' },
-    { l: 'Schülerakte', s: 'Zeitleiste für das Elterngespräch', i: 'folder-open', nav: '/mx/akte' },
-    { l: 'Ankreuztests', s: 'Mit der Kamera auswerten', i: 'scan-line', nav: '/mx/test' }] },
-  { t: 'Unterricht', c: MX_GC.Unterricht, l: [
-    { l: 'Jahresplaner', s: 'Verteilt den Stoff und rechnet Ferien ein', i: 'calendar-range', nav: '/mx/jahr' },
-    { l: 'Sitzplan mit Regeln', s: 'Zum Beispiel: Ben nicht neben Tim', i: 'armchair', nav: '/mx/sitz' },
-    { l: 'Digitale Tafel', s: 'Schreiben, zeichnen, speichern', i: 'pen-tool', nav: '/mx/tafel' },
-    { l: 'Ausflugs-Planer', s: 'Kosten, Zimmer und Packliste', i: 'bus', nav: '/mx/ausflug' }] },
-  { t: 'Eltern und Kinder', c: MX_GC['Eltern und Kinder'], l: [
-    { l: 'Eltern stimmen zu', s: 'Mit Unterschrift in Schulplan Kids', i: 'signature', nav: '/mx/fragen/ja' },
-    { l: 'Sprechtag', s: 'Eltern wählen ihren Termin selbst', i: 'calendar-clock', nav: '/mx/sprechtag' },
-    { l: 'Umfragen', s: 'Antworten zählen sich von selbst', i: 'vote', nav: '/mx/fragen/wahl' },
-    { l: 'Monatsbericht', s: 'Für jedes Kind, fertig zum Senden', i: 'file-heart', nav: '/mx/bericht' },
-    { l: 'Lernkarten und Quiz', s: 'Mit Abzeichen in Schulplan Kids', i: 'layers', nav: '/mx/karten' }] },
-];
-
 const MxPages = {
   // Nächste Stunde einer Klasse: { d, l, t } oder null
   next(c) {
@@ -206,16 +173,16 @@ if (Max.on()) {
     return v;
   });
   Max.page('/pro', () => {
-    const p = ProLicense.st(), ok = ProLicense.ok(), have = MX_FEATURES.reduce((n, g) => n + g.l.length, 0);
+    const abo = !edMax(), p = abo ? MaxAbo.get() : ProLicense.st(), ok = abo || ProLicense.ok(), have = MAX_FEATURES.reduce((n, g) => n + g.l.length, 0);
     const row = (f) => { const go = f.act || App.match(f.nav.split('?')[0]); return `<button ${go ? (f.act ? `data-act="${f.act}"` : `data-nav="${f.nav}"`) : 'disabled'}>${mxIc(ICONS[f.i] ? f.i : 'circle', f.c)}<span>${esc(f.l)}<small>${esc(f.s)}</small></span></button>`; };
     return { title: 'Schulplan Max', tab: 'more', back: true, html: `
       <div class="hero mxp" style="--tc:var(--nav);--ti:var(--on-nav);--ts:var(--nav2);--tm:var(--nav-dim)">${mxLogo('var(--nav2)')}<div><h2>Schulplan Max</h2><p>Alles aus Schulplan und Pro, dazu ${have} Funktionen, die es nur hier gibt.</p>
-        <p class="mxp-l">${icon(ok ? 'badge-check' : 'triangle-alert')}${esc(ProLicense.label())}${ok && p.at ? `, seit ${fmtD(String(p.at).slice(0, 10))}` : ''}</p></div></div>
-      <div class="toc mxp-f">${MX_FEATURES.map((g) => `<section><h2>${esc(g.t)}</h2><div class="card toc-l">${g.l.map((f) => row({ c: g.c, ...f })).join('')}</div></section>`).join('')}</div>
-      <div class="section-title">Lizenz</div><div class="card pad0"><div class="list">
+        <p class="mxp-l">${icon(ok ? 'badge-check' : 'triangle-alert')}${esc(abo ? MaxAbo.label() : ProLicense.label())}${ok && p.at && (!abo || MaxAbo.status() === 'on') ? `, seit ${fmtD(String(p.at).slice(0, 10))}` : ''}</p></div></div>
+      <div class="toc mxp-f">${MAX_FEATURES.map((g) => `<section><h2>${esc(g.t)}</h2><div class="card toc-l">${g.l.map((f) => row({ c: g.c, ...f })).join('')}</div></section>`).join('')}</div>
+      ${abo ? MaxAbo.shellSection() : `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">
         ${setItem('key', 'Lizenzschlüssel ändern', 'Mit Schlüssel und Zugangspasswort', 'data-act="acc-license"')}
         ${setItem('scale', 'Bedingungen', 'AGB, Datenschutz und Impressum', 'data-nav="/legal"')}
-      </div></div>` };
+      </div></div>`}` };
   });
   Max.page('/about', () => {
     return { title: 'Über die App', tab: 'more', back: true, html: `

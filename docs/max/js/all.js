@@ -2303,7 +2303,18 @@ var qrcode = function() {
 
 /* === js/icons.js === */
 /* Icons: Lucide (https://lucide.dev), ISC-Lizenz. Automatisch erzeugt mit tools/build-icons.js */
-const ICONS = {"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
+const ICONS = {"undo-2":"<path d=\"M9 14 4 9l5-5\" /><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\" />",
+"app-window":"<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /><path d=\"M10 4v4\" /><path d=\"M2 8h20\" /><path d=\"M6 4v4\" />",
+"shopping-cart":"<circle cx=\"8\" cy=\"21\" r=\"1\" /><circle cx=\"19\" cy=\"21\" r=\"1\" /><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\" />",
+"columns-2":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M12 3v18\" />",
+"monitor-smartphone":"<path d=\"M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8\" /><path d=\"M10 19v-3.96 3.15\" /><path d=\"M7 19h5\" /><rect width=\"6\" height=\"10\" x=\"16\" y=\"12\" rx=\"2\" />",
+"user-round-search":"<circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"M2 21a8 8 0 0 1 10.434-7.62\" /><circle cx=\"18\" cy=\"18\" r=\"3\" /><path d=\"m22 22-1.9-1.9\" />",
+"paperclip":"<path d=\"M13.234 20.252 21 12.3\" /><path d=\"m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486\" />",
+"trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\" /><polyline points=\"16 17 22 17 22 11\" />",
+"pen-tool":"<path d=\"M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z\" /><path d=\"m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18\" /><path d=\"m2.3 2.3 7.286 7.286\" /><circle cx=\"11\" cy=\"11\" r=\"2\" />",
+"file-heart":"<path d=\"M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v2\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M10.29 10.7a2.43 2.43 0 0 0-2.66-.52c-.29.12-.56.3-.78.53l-.35.34-.35-.34a2.43 2.43 0 0 0-2.65-.53c-.3.12-.56.3-.79.53-.95.94-1 2.53.2 3.74L6.5 18l3.6-3.55c1.2-1.21 1.14-2.8.19-3.74Z\" />",
+"monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" />",
+"house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />",
 "calendar":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" />",
 "calendar-days":"<path d=\"M8 2v4\" /><path d=\"M16 2v4\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\" /><path d=\"M3 10h18\" /><path d=\"M8 14h.01\" /><path d=\"M12 14h.01\" /><path d=\"M16 14h.01\" /><path d=\"M8 18h.01\" /><path d=\"M12 18h.01\" /><path d=\"M16 18h.01\" />",
 "clock":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><polyline points=\"12 6 12 12 16 14\" />",
@@ -2504,7 +2515,6 @@ Object.assign(ICONS, {"signature": "<path d=\"m21 17-2.156-1.868A.5.5 0 0 0 18 1
 Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" /><path d=\"M21 6H3\" />",
 "ambulance":"<path d=\"M10 10H6\" /><path d=\"M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2\" /><path d=\"M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14\" /><path d=\"M8 8v4\" /><path d=\"M9 18h6\" /><circle cx=\"17\" cy=\"18\" r=\"2\" /><circle cx=\"7\" cy=\"18\" r=\"2\" />",
 "anchor":"<path d=\"M12 22V8\" /><path d=\"M5 12H2a10 10 0 0 0 20 0h-3\" /><circle cx=\"12\" cy=\"5\" r=\"3\" />",
-"app-window":"<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\" /><path d=\"M10 4v4\" /><path d=\"M2 8h20\" /><path d=\"M6 4v4\" />",
 "apple":"<path d=\"M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z\" /><path d=\"M10 2c1 .5 2 2 2 5\" />",
 "arrow-down":"<path d=\"M12 5v14\" /><path d=\"m19 12-7 7-7-7\" />",
 "arrow-down-up":"<path d=\"m3 16 4 4 4-4\" /><path d=\"M7 20V4\" /><path d=\"m21 8-4-4-4 4\" /><path d=\"M17 4v16\" />",
@@ -2565,7 +2575,6 @@ Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" 
 "cloud-off":"<path d=\"m2 2 20 20\" /><path d=\"M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193\" /><path d=\"M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07\" />",
 "cloud-sun":"<path d=\"M12 2v2\" /><path d=\"m4.93 4.93 1.41 1.41\" /><path d=\"M20 12h2\" /><path d=\"m19.07 4.93-1.41 1.41\" /><path d=\"M15.947 12.65a4 4 0 0 0-5.925-4.128\" /><path d=\"M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z\" />",
 "cloud-upload":"<path d=\"M12 13v8\" /><path d=\"M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242\" /><path d=\"m8 17 4-4 4 4\" />",
-"columns-2":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M12 3v18\" />",
 "columns-3":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M9 3v18\" /><path d=\"M15 3v18\" />",
 "command":"<path d=\"M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3\" />",
 "component":"<path d=\"M15.536 11.293a1 1 0 0 0 0 1.414l2.376 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z\" /><path d=\"M2.297 11.293a1 1 0 0 0 0 1.414l2.377 2.377a1 1 0 0 0 1.414 0l2.377-2.377a1 1 0 0 0 0-1.414L6.088 8.916a1 1 0 0 0-1.414 0z\" /><path d=\"M8.916 17.912a1 1 0 0 0 0 1.415l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.415l-2.377-2.376a1 1 0 0 0-1.414 0z\" /><path d=\"M8.916 4.674a1 1 0 0 0 0 1.414l2.377 2.376a1 1 0 0 0 1.414 0l2.377-2.376a1 1 0 0 0 0-1.414l-2.377-2.377a1 1 0 0 0-1.414 0z\" />",
@@ -2586,7 +2595,6 @@ Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" 
 "euro":"<path d=\"M4 10h12\" /><path d=\"M4 14h9\" /><path d=\"M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2\" />",
 "file-audio":"<path d=\"M17.5 22h.5a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M2 19a2 2 0 1 1 4 0v1a2 2 0 1 1-4 0v-4a6 6 0 0 1 12 0v4a2 2 0 1 1-4 0v-1a2 2 0 1 1 4 0\" />",
 "file-check":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"m9 15 2 2 4-4\" />",
-"file-heart":"<path d=\"M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v2\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M10.29 10.7a2.43 2.43 0 0 0-2.66-.52c-.29.12-.56.3-.78.53l-.35.34-.35-.34a2.43 2.43 0 0 0-2.65-.53c-.3.12-.56.3-.79.53-.95.94-1 2.53.2 3.74L6.5 18l3.6-3.55c1.2-1.21 1.14-2.8.19-3.74Z\" />",
 "file-image":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><circle cx=\"10\" cy=\"12\" r=\"2\" /><path d=\"m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22\" />",
 "file-pen":"<path d=\"M12.5 22H18a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v9.5\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M13.378 15.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\" />",
 "file-plus":"<path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\" /><path d=\"M14 2v4a2 2 0 0 0 2 2h4\" /><path d=\"M9 15h6\" /><path d=\"M12 18v-6\" />",
@@ -2651,8 +2659,6 @@ Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" 
 "milestone":"<path d=\"M12 13v8\" /><path d=\"M12 3v3\" /><path d=\"M4 6a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h13a2 2 0 0 0 1.152-.365l3.424-2.317a1 1 0 0 0 0-1.635l-3.424-2.318A2 2 0 0 0 17 6z\" />",
 "minimize":"<path d=\"M8 3v3a2 2 0 0 1-2 2H3\" /><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\" /><path d=\"M3 16h3a2 2 0 0 1 2 2v3\" /><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\" />",
 "minimize-2":"<polyline points=\"4 14 10 14 10 20\" /><polyline points=\"20 10 14 10 14 4\" /><line x1=\"14\" x2=\"21\" y1=\"10\" y2=\"3\" /><line x1=\"3\" x2=\"10\" y1=\"21\" y2=\"14\" />",
-"monitor":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" /><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\" /><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\" />",
-"monitor-smartphone":"<path d=\"M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8\" /><path d=\"M10 19v-3.96 3.15\" /><path d=\"M7 19h5\" /><rect width=\"6\" height=\"10\" x=\"16\" y=\"12\" rx=\"2\" />",
 "moon-star":"<path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9\" /><path d=\"M20 3v4\" /><path d=\"M22 5h-4\" />",
 "mountain":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\" />",
 "move-diagonal-2":"<path d=\"M19 13v6h-6\" /><path d=\"M5 11V5h6\" /><path d=\"m5 5 14 14\" />",
@@ -2661,9 +2667,7 @@ Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" 
 "paintbrush":"<path d=\"m14.622 17.897-10.68-2.913\" /><path d=\"M18.376 2.622a1 1 0 1 1 3.002 3.002L17.36 9.643a.5.5 0 0 0 0 .707l.944.944a2.41 2.41 0 0 1 0 3.408l-.944.944a.5.5 0 0 1-.707 0L8.354 7.348a.5.5 0 0 1 0-.707l.944-.944a2.41 2.41 0 0 1 3.408 0l.944.944a.5.5 0 0 0 .707 0z\" /><path d=\"M9 8c-1.804 2.71-3.97 3.46-6.583 3.948a.507.507 0 0 0-.302.819l7.32 8.883a1 1 0 0 0 1.185.204C12.735 20.405 16 16.792 16 15\" />",
 "panel-bottom":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M3 15h18\" />",
 "panel-right":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M15 3v18\" />",
-"paperclip":"<path d=\"M13.234 20.252 21 12.3\" /><path d=\"m16 6-8.414 8.586a2 2 0 0 0 0 2.828 2 2 0 0 0 2.828 0l8.414-8.586a4 4 0 0 0 0-5.656 4 4 0 0 0-5.656 0l-8.415 8.585a6 6 0 1 0 8.486 8.486\" />",
 "pen":"<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />",
-"pen-tool":"<path d=\"M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z\" /><path d=\"m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18\" /><path d=\"m2.3 2.3 7.286 7.286\" /><circle cx=\"11\" cy=\"11\" r=\"2\" />",
 "pencil-ruler":"<path d=\"M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13\" /><path d=\"m8 6 2-2\" /><path d=\"m18 16 2-2\" /><path d=\"m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17\" /><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" /><path d=\"m15 5 4 4\" />",
 "pentagon":"<path d=\"M10.83 2.38a2 2 0 0 1 2.34 0l8 5.74a2 2 0 0 1 .73 2.25l-3.04 9.26a2 2 0 0 1-1.9 1.37H7.04a2 2 0 0 1-1.9-1.37L2.1 10.37a2 2 0 0 1 .73-2.25z\" />",
 "phone-call":"<path d=\"M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z\" /><path d=\"M14.05 2a9 9 0 0 1 8 7.94\" /><path d=\"M14.05 6A5 5 0 0 1 18 10\" />",
@@ -2739,7 +2743,6 @@ Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" 
 "toy-brick":"<rect width=\"18\" height=\"12\" x=\"3\" y=\"8\" rx=\"1\" /><path d=\"M10 8V5c0-.6-.4-1-1-1H6a1 1 0 0 0-1 1v3\" /><path d=\"M19 8V5c0-.6-.4-1-1-1h-3a1 1 0 0 0-1 1v3\" />",
 "train-front":"<path d=\"M8 3.1V7a4 4 0 0 0 8 0V3.1\" /><path d=\"m9 15-1-1\" /><path d=\"m15 15 1-1\" /><path d=\"M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z\" /><path d=\"m8 19-2 3\" /><path d=\"m16 19 2 3\" />",
 "tree-pine":"<path d=\"m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z\" /><path d=\"M12 22v-3\" />",
-"trending-down":"<polyline points=\"22 17 13.5 8.5 8.5 13.5 2 7\" /><polyline points=\"16 17 22 17 22 11\" />",
 "triangle":"<path d=\"M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z\" />",
 "turtle":"<path d=\"m12 10 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a8 8 0 1 0-16 0v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3l2-4h4Z\" /><path d=\"M4.82 7.9 8 10\" /><path d=\"M15.18 7.9 12 10\" /><path d=\"M16.93 10H20a2 2 0 0 1 0 4H2\" />",
 "underline":"<path d=\"M6 4v6a6 6 0 0 0 12 0V4\" /><line x1=\"4\" x2=\"20\" y1=\"20\" y2=\"20\" />",
@@ -2750,7 +2753,6 @@ Object.assign(ICONS, {"align-left":"<path d=\"M15 12H3\" /><path d=\"M17 18H3\" 
 "user-round-check":"<path d=\"M2 21a8 8 0 0 1 13.292-6\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"m16 19 2 2 4-4\" />",
 "user-round-minus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"M22 19h-6\" />",
 "user-round-plus":"<path d=\"M2 21a8 8 0 0 1 13.292-6\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"M19 16v6\" /><path d=\"M22 19h-6\" />",
-"user-round-search":"<circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"M2 21a8 8 0 0 1 10.434-7.62\" /><circle cx=\"18\" cy=\"18\" r=\"3\" /><path d=\"m22 22-1.9-1.9\" />",
 "user-round-x":"<path d=\"M2 21a8 8 0 0 1 11.873-7\" /><circle cx=\"10\" cy=\"8\" r=\"5\" /><path d=\"m17 17 5 5\" /><path d=\"m22 17-5 5\" />",
 "user-search":"<circle cx=\"10\" cy=\"7\" r=\"4\" /><path d=\"M10.3 15H7a4 4 0 0 0-4 4v2\" /><circle cx=\"17\" cy=\"17\" r=\"3\" /><path d=\"m21 21-1.9-1.9\" />",
 "utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />",
@@ -2807,6 +2809,8 @@ var SHOP = { price: 300, payDays: 14, deliveryDays: 5, supportMonths: 12 };
 // Schulplan Pro: Monats-Abo für Lehrkräfte (auch Verbraucher). Preis inkl. USt.
 // checkoutUrl: optional – Bestellseite eines Zahlungsanbieters (z. B. Stripe Payment Link für das Abo).
 // cancelUrl:   optional – Kundenportal des Zahlungsanbieters (Kündigung mit sofortiger Bestätigung).
+// Schulplan Max als Abo in Schulplan und Schulplan Pro: Monats-Abo oder 12 Monate zum festen Preis (endet von selbst). Preise inkl. USt.
+var MAX_SHOP = { name: 'Schulplan Max', price: 69.99, period: 'Monat', year: 699.99, trialDays: 7, payDays: 14, keyDevices: 5, checkoutUrl: '', cancelUrl: '' };
 var PRO_SHOP = { name: 'Schulplan Pro', price: 19.99, period: 'Monat', trialDays: 7, payDays: 14, keyDevices: 5, checkoutUrl: '', cancelUrl: '' };
 
 var GITHUB_REPO = 'https://github.com/superali99-tech/Schul-Organisation-App';
@@ -2822,6 +2826,7 @@ function sellerContact() { return `E-Mail: ${sellerMail()}${SELLER.phone ? `<br>
 function priceText() { return `${SHOP.price} €`; }
 function proReady() { return sellerReady() && !!SELLER.phone; }
 function proPriceLegal() { return `${PRO_SHOP.price.toFixed(2).replace('.', ',')} € pro ${PRO_SHOP.period}`; }
+function maxPriceLegal(plan) { return plan === 'jahr' ? `${MAX_SHOP.year.toFixed(2).replace('.', ',')} € für 12 Monate` : `${MAX_SHOP.price.toFixed(2).replace('.', ',')} € pro ${MAX_SHOP.period}`; }
 function vatText(price = SHOP.price) {
   if (SELLER.vatMode === 'kleinunternehmer') return 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.';
   if (SELLER.vatMode === 'regelbesteuert') return `Der Preis enthält 19 % Umsatzsteuer (${(price - price / 1.19).toFixed(2).replace('.', ',')} €).`;
@@ -3219,7 +3224,7 @@ var LEGAL_SUMMARY_KIDS = [
 ];
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { LEGAL_VERSION, LEGAL_STAND, SELLER, SHOP, PRO_SHOP, legalDocs, sellerReady, proReady, priceText, proPriceLegal, vatText, LEGAL_SUMMARY, LEGAL_SUMMARY_MAX, LEGAL_SUMMARY_KIDS };
+  module.exports = { LEGAL_VERSION, LEGAL_STAND, SELLER, SHOP, PRO_SHOP, MAX_SHOP, legalDocs, sellerReady, proReady, priceText, proPriceLegal, maxPriceLegal, vatText, LEGAL_SUMMARY, LEGAL_SUMMARY_MAX, LEGAL_SUMMARY_KIDS };
 }
 
 ;
@@ -3542,6 +3547,7 @@ const Store = {
   },
   serialize() { return JSON.stringify(S); },
   _write() {
+    if (!S) return; // noch nichts geladen (die Seite wechselt gerade in die andere Ansicht)
     const json = this.serialize();
     let ok = false;
     if (Native.has) ok = !!Native.call('saveData', json);
@@ -3554,10 +3560,11 @@ const Store = {
   // dieses Geräts bleiben erhalten – außer bei { fresh: true } (neues Konto, Konto löschen).
   replace(data, opt = {}) {
     const cur = !opt.fresh && S && S.settings ? S.settings : null;
-    const keep = cur ? { account: cur.account, proApp: cur.proApp, maxApp: cur.maxApp, consent: cur.consent, onboarded: cur.onboarded, license: cur.license, planKey: cur.planKey, pro: cur.pro } : null;
+    const keep = cur ? { account: cur.account, proApp: cur.proApp, maxApp: cur.maxApp, maxAbo: cur.maxAbo, consent: cur.consent, onboarded: cur.onboarded, license: cur.license, planKey: cur.planKey, pro: cur.pro } : null;
     S = this.migrate(data);
     if (keep) {
-      ['account', 'proApp', 'maxApp', 'consent'].forEach((k) => { if (keep[k]) S.settings[k] = keep[k]; });
+      delete S.settings.maxAbo; // Eine Sicherung schaltet das Max-Abo nicht auf einem anderen Gerät frei
+      ['account', 'proApp', 'maxApp', 'maxAbo', 'consent'].forEach((k) => { if (keep[k]) S.settings[k] = keep[k]; });
       if (keep.license && keep.license.ok) S.settings.license = keep.license;
       if (keep.planKey && keep.planKey.ok) S.settings.planKey = keep.planKey;
       const bp = S.settings.pro;
@@ -4638,6 +4645,8 @@ function systemDark() {
 
 function applyTheme() {
   const st = S.settings;
+  // Zurück aus der Max-Ansicht: Ihre Akzentfarbe merken und die eigene Farbe von Schulplan wieder einsetzen
+  if (/^(gelb|mint|himmel|flieder|rosa|apricot)$/.test(st.themeColor || '')) { st.maxColor = st.themeColor; if (st.baseColor == null) delete st.themeColor; else st.themeColor = st.baseColor; }
   const dark = st.theme === 'dark' || (st.theme === 'auto' && systemDark());
   const root = document.documentElement;
   root.dataset.theme = dark ? 'dark' : 'light';
@@ -4765,7 +4774,9 @@ A['noop'] = () => {};
 'use strict';
 
 // Öffentlicher Prüfschlüssel. Lizenzschlüssel erzeugt nur, wer den geheimen Schlüssel hat (tools/lizenz.js).
-const LICENSE_PUB = { kty: 'EC', crv: 'P-256', x: 'DSnX50uGhUI_5qR8GhR2NgEl73Mn0I2OWQzH06WixJ0', y: '4ioMf-ZQ2azZ-8ImoNa6fVEwVfFayZGw-lqJ6mtOGyw' };
+const LICENSE_PUB = { kty: 'EC', crv: 'P-256', x: '1MbwEZOP29Y_oFnHiRKA5DsxecJUs7xTwRs0IWAqkiY', y: '3t-Mmlp0NW-p5jdbz9aRXPjJM5U38KeWu1AjMSe_L8I' };
+// Früherer Prüfschlüssel (bis Version 5.0): Damit ausgegebene Lizenzschlüssel bleiben gültig
+const LICENSE_PUB_OLD = { kty: 'EC', crv: 'P-256', x: 'DSnX50uGhUI_5qR8GhR2NgEl73Mn0I2OWQzH06WixJ0', y: '4ioMf-ZQ2azZ-8ImoNa6fVEwVfFayZGw-lqJ6mtOGyw' };
 
 function lcB64(s) {
   s = String(s).replace(/-/g, '+').replace(/_/g, '/');
@@ -4774,6 +4785,17 @@ function lcB64(s) {
   const u = new Uint8Array(b.length);
   for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
   return u;
+}
+
+// Stimmt die Unterschrift eines Lizenzschlüssels { data, sig }?
+async function licSigned(p) {
+  for (const jwk of [LICENSE_PUB, LICENSE_PUB_OLD]) {
+    try {
+      const pub = await crypto.subtle.importKey('jwk', jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+      if (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, p.sig, new TextEncoder().encode(p.data))) return true;
+    } catch (e) { /* nächster Prüfschlüssel */ }
+  }
+  return false;
 }
 
 // Geheime Hausschlüssel für Pro, Schullizenz, Pro-App und die normale Schulplan-App: Im Code steht nur
@@ -4785,6 +4807,10 @@ const MAX_PASS = { s: 'NqlBe8vRHaYMippwn3GrAg', h: 'urJ7RJbnnXemUzn3aBXkRVHSz1vV
 // Eigene Apps mit eigenem Lizenzschlüssel: Schulplan Pro und Schulplan Max (Max enthält alles aus Pro)
 function edOwn() { return typeof EDITION !== 'undefined' && (EDITION === 'pro' || EDITION === 'max'); }
 function edMax() { return typeof EDITION !== 'undefined' && EDITION === 'max'; }
+// Läuft gerade die Max-Oberfläche? In der Max-App immer, in Schulplan und Schulplan Pro mit dem Max-Abo (Seite max.html, siehe js/maxabo.js)
+function mxShell() { return edMax() || (typeof MAX_SHELL !== 'undefined' && MAX_SHELL === true); }
+// Eigener Speicher je App: Im Browser liegen Max-App, Schulplan und Schulplan Pro nebeneinander
+function mxOwn(n) { return n + (edMax() ? '' : '-' + EDITION); }
 // Passwort gegen einen Prüfwert { s, h } prüfen (PBKDF2). Beim Hausschlüssel gehört der Schlüssel zum Prüfwert.
 async function maxPassIs(pass, m, key) {
   const t = String(pass || '').trim() + (key ? '|' + String(key).toUpperCase().replace(/[^A-Z0-9]/g, '') : '');
@@ -4833,11 +4859,7 @@ const License = {
   async verify(key) {
     const p = License.parse(key);
     if (!p || !p.payload || p.payload.v !== 1 || !p.payload.s) return null;
-    try {
-      const pub = await crypto.subtle.importKey('jwk', LICENSE_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-      const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, p.sig, new TextEncoder().encode(p.data));
-      return ok ? p : null;
-    } catch (e) { return null; }
+    return (await licSigned(p)) ? p : null;
   },
   async activate(key) {
     if (!/^\s*SPL1-/.test(String(key || '')) && (await masterKeyIs('lic', key))) {
@@ -4907,10 +4929,11 @@ const Edition = {
   },
   apply() {
     document.body.classList.toggle('edition-demo', Edition.demo());
-    document.body.classList.toggle('edition-pro', EDITION === 'pro');
-    document.body.classList.toggle('edition-max', edMax());
-    document.title = { demo: 'Schulplan Demo', pro: 'Schulplan Pro', max: 'Schulplan Max' }[EDITION] || 'Schulplan';
-    if (EDITION === 'pro') {
+    const max = mxShell(), pro = EDITION === 'pro' && !max;
+    document.body.classList.toggle('edition-pro', pro);
+    document.body.classList.toggle('edition-max', max);
+    document.title = max ? 'Schulplan Max' : { demo: 'Schulplan Demo', pro: 'Schulplan Pro' }[EDITION] || 'Schulplan';
+    if (pro) {
       // Schulplan Pro: Startseite heißt „Zentrale“
       const n = document.getElementById('nav-today');
       if (n) n.innerHTML = icon('layout-dashboard');
@@ -5187,7 +5210,7 @@ const Consent = {
         <div class="cg-ic">${icon('shield-check')}</div>
         <h2>Bitte stimme zu</h2>
         <p class="text2">${intro}</p>
-        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : typeof edMax === 'function' && edMax() ? [...LEGAL_SUMMARY, ...LEGAL_SUMMARY_MAX] : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
+        <ul class="cg-list">${(typeof EDITION !== 'undefined' && EDITION === 'kids' ? LEGAL_SUMMARY_KIDS : typeof mxShell === 'function' && mxShell() ? [...LEGAL_SUMMARY, ...LEGAL_SUMMARY_MAX] : LEGAL_SUMMARY).map((t) => `<li>${icon('circle-check')}<span>${esc(t)}</span></li>`).join('')}</ul>
         <label class="cg-check"><input type="checkbox" id="cg-terms"><span>Ich akzeptiere die <a class="lk" data-legal="terms">Nutzungsbedingungen</a>.</span></label>
         <label class="cg-check"><input type="checkbox" id="cg-priv"><span>Ich habe die <a class="lk" data-legal="privacy">Datenschutzerklärung</a> gelesen.</span></label>
         <button class="btn btn-primary btn-block btn-lg" id="cg-ok" disabled>${icon('check')}Zustimmen und weiter</button>
@@ -5269,7 +5292,7 @@ const LEGAL_META = {
   terms: { ic: 'file-text', sub: 'Regeln für die Nutzung von Schulplan' },
   privacy: { ic: 'shield-check', sub: 'Was mit deinen Daten passiert' },
   agb: { ic: 'scroll-text', sub: 'Schullizenz für Schulen und Unternehmen' },
-  agbpro: { ic: 'gem', sub: 'Abo Schulplan Pro, mit Widerrufsbelehrung' },
+  agbpro: { ic: 'gem', sub: 'Abos Schulplan Pro und Schulplan Max, mit Widerrufsbelehrung' },
   imprint: { ic: 'building', sub: 'Anbieter und Kontakt' },
   licenses: { ic: 'package', sub: 'Verwendete Software und Schriften' },
 };
@@ -8722,6 +8745,7 @@ App.def('/settings', () => {
     ${typeof KidsHub !== 'undefined' ? setItem('send', 'Nachricht an Schüler:innen', kidsN ? `In ${KIDS_NAME} an die ganze Klasse oder einzelne Kinder – sofort oder später` : `Zuerst Schüler:innen mit ${KIDS_NAME} verbinden`, 'data-act="kids-msg-go"') : ''}
     ${setItem('palette', 'Designstudio', 'Arbeitsblätter, Wochenpläne, Urkunden und mehr gestalten und drucken', 'data-nav="/studio"', '<span class="badge acc">Neu</span>')}
     ${typeof Pro !== 'undefined' ? Pro.settingsItem() : ''}
+    ${MaxAbo.settingsItem()}
     ${typeof KidsHub !== 'undefined' ? setItem('smile', KIDS_NAME, kidsU ? plural(kidsU, 'neue Nachricht', 'neue Nachrichten') + ' von Kindern oder Eltern' : kidsN ? plural(kidsN, 'Klasse', 'Klassen') + ' verbunden · Nachrichten & Updates' : 'App für Schüler:innen und Eltern verbinden', 'data-nav="/kids"', kidsU ? `<span class="badge red">${kidsU}</span>` : '') : ''}
     ${setItem('crown', 'Schulleitermodus', lead ? 'Angemeldet als ' + Leader.name() + ' · Cockpit öffnen' : 'Anmeldung für die Schulleitung', 'data-nav="/leader"', lead ? '<span class="badge lead">Aktiv</span>' : '')}
     ${lead ? setItem('key', 'Zugang der Schulleitung', 'Zugangsdaten ändern, abmelden, im Kollegium eintragen', 'data-nav="/settings/leader"') : ''}
@@ -9273,6 +9297,7 @@ App.def('/more', () => {
   <div class="more-feat">
     <button class="mf" data-nav="/studio"><span class="mf-ic" style="--dc:#ec4899">${icon('palette')}</span><b>Designstudio</b><small>Arbeitsblätter, Pläne, Urkunden gestalten und drucken</small><span class="badge acc mf-new">Neu</span></button>
     <button class="mf" data-act="kids-msg-go"><span class="mf-ic" style="--dc:#16a34a">${icon('send')}</span><b>Nachricht an Schüler:innen</b><small>In ${KIDS_NAME} – an die Klasse oder einzelne Kinder</small></button>
+    ${MaxAbo.tile()}
   </div>
   ${Leader.active() || KidsHub.unread() ? `<div class="more-shortcuts">${Leader.active() ? `<button class="more-sc" data-nav="/leader">${icon('crown')}<span><b>Cockpit</b><small>Schulleitung</small></span></button>` : ''}${KidsHub.unread() ? `<button class="more-sc" data-nav="/kids">${icon('smile')}<span><b>${KIDS_NAME}</b><small>${plural(KidsHub.unread(), 'neue Nachricht', 'neue Nachrichten')}</small></span><i class="more-sc-dot"></i></button>` : ''}</div>` : ''}
   ${typeof ProApp !== 'undefined' && ProApp.on() ? ProApp.moreSection(tile) : ''}
@@ -12919,7 +12944,7 @@ function askSignBox(g) {
 }
 const askSignSVG = (g) => (askSign(g) ? `<svg class="sg-v" viewBox="${askSignBox(g)}" role="img" aria-label="Unterschrift"><path d="${askSign(g)}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` : '');
 // Antworten sollen in Schulplan Max ankommen, wenn die Lehrkraft damit arbeitet
-const kidsMax = () => (typeof Max !== 'undefined' && Max.on() ? { mx: 1 } : {});
+const kidsMax = () => (typeof edMax === 'function' && edMax() ? { mx: 1 } : {});
 
 // ------------------------------------------------------------------ Gemeinsame Kryptografie
 const KCrypto = {
@@ -14425,7 +14450,7 @@ App.def('/k/grades', () => {
   });
   if (!all.length) return { title: 'Noten', tab: 'kgrades', icon: 'award', html: html + UI.empty('award', 'Noch keine Noten. Sobald deine Lehrkraft welche einträgt und ein Update schickt, siehst du sie hier.') };
   const bySub = groupBy(sortBy(all, (g) => g.d || '').reverse(), (g) => g.s || 'Allgemein');
-  Object.entries(bySub).forEach(([s, list]) => {
+  bySub.forEach((list, s) => {
     html += `<div class="section-title">${icon('award')}${esc(s)}</div><div class="card pad0"><div class="list">${list.map((g) => `<div class="li">${kGrade(g)}<div class="li-main"><div class="li-t">${esc(g.t)} ${Kids.newBadge(g)}</div><div class="li-s">${esc([g.k, g.d ? fmtD(g.d) : '', g.p != null && g.mp ? `${fmtNumShort(g.p, 1)} von ${fmtNumShort(Number(g.mp), 1)} Punkten` : ''].filter(Boolean).join(' · '))}${g.n ? `<br><i>„${esc(g.n)}"</i>` : ''}</div></div></div>`).join('')}</div></div>`;
   });
   return { title: 'Noten', tab: 'kgrades', icon: 'award', html, mount: kSeenLater('g') };
@@ -15966,7 +15991,7 @@ PRO_THEMES.forEach((t) => { if (!THEMES.some((x) => x.v === t.v)) THEMES.push(t)
 
 // Vergleich Schulplan / Pro – wie in Shops: eine Zeile je Funktion, Häkchen je Tarif
 const PRO_COMPARE = [
-  ['In Schulplan und Pro'],
+  ['In allen enthalten'],
   ['Stundenplan, Klassen, Noten & Anwesenheit', 1, 1],
   ['Kalender, Aufgaben, Hausaufgaben & Notizen', 1, 1],
   ['Kollegium, Chat & Vertretungen', 1, 1],
@@ -15975,7 +16000,7 @@ const PRO_COMPARE = [
   ['Assistent mit festen Befehlen', 1, 1],
   ['Designstudio mit über 30 Vorlagen', 1, 1, 'Arbeitsblätter, Wochenpläne, Stundenpläne, Urkunden, Kärtchen – gestalten und drucken'],
   ['Design-KI – ohne API', 1, 1, 'Beschreiben, was du brauchst – die KI gestaltet es, offline auf dem Gerät'],
-  ['Nur mit Pro'],
+  ['Mit Pro und Max'],
   ['Designstudio Pro', 0, 1, '16 Pro-Vorlagen, Generatoren für Rechenblätter und Rätsel, Klassensatz mit Namen, QR-Codes, eigene Vorlagen'],
   ['Drucken ohne Wasserzeichen', 0, 1, 'Das kleine Schulplan-Logo unten rechts abschalten'],
   ['Schulplan KI – ohne API', 0, 1, 'Freie Sätze, Elternbriefe und Zeugnisbemerkungen – direkt auf dem Gerät'],
@@ -16001,12 +16026,13 @@ const PRO_COMPARE = [
 function proCompareTable() {
   const ck = (v) => (v ? `<span class="cmp-y" role="img" aria-label="enthalten">${icon('check')}</span>` : `<span class="cmp-n" role="img" aria-label="nicht enthalten">${icon('minus')}</span>`);
   const price = PRO_SHOP.price.toFixed(2).replace('.', ',');
-  return `<div class="card pad0 cmp"><table class="cmp-t">
-    <thead><tr><th scope="col">Funktion</th><th scope="col">Schulplan<small>mit Lizenz</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €/${esc(PRO_SHOP.period)}</small></th></tr></thead>
-    <tbody>${PRO_COMPARE.map(([t, f, p, d]) => (f === undefined
-      ? `<tr class="cmp-g"><th scope="rowgroup" colspan="3">${esc(t)}</th></tr>`
-      : `<tr><td><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</td><td>${ck(f)}</td><td class="cmp-pro">${ck(p)}</td></tr>`)).join('')}</tbody>
-  </table></div>`;
+  return `<div class="card pad0 cmp cmp3"><table class="cmp-t">
+    <thead><tr><th scope="col">Funktion</th><th scope="col">Schulplan<small>mit Lizenz</small></th><th scope="col" class="cmp-pro">Pro<small>${esc(price)} €</small></th><th scope="col" class="cmp-max">Max<small>${maxEur(MAX_SHOP.price)}</small></th></tr></thead>
+    <tbody>${[...PRO_COMPARE, ['Nur mit Max'], ...MAX_FEATURES.map((g) => [g.t, 0, 0, g.l.map((x) => x.l).join(', ')])].map(([t, f, p, d]) => (f === undefined
+      ? `<tr class="cmp-g"><th scope="rowgroup" colspan="4">${esc(t)}</th></tr>`
+      : `<tr><td><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</td><td>${ck(f)}</td><td class="cmp-pro">${ck(p)}</td><td class="cmp-max">${ck(1)}</td></tr>`)).join('')}</tbody>
+  </table></div>
+  <p class="muted small cmp-note">Pro und Max: Preis pro Monat. Max gibt es auch für 12 Monate (${maxEur(MAX_SHOP.year)}).</p>`;
 }
 
 function proOpen(url) { if (Native.has) location.href = url; else window.open(url, '_blank', 'noopener'); }
@@ -16025,11 +16051,12 @@ const Pro = {
     const p = Pro.st();
     return !!(p.ok && (p.master || (p.until && today() <= p.until)));
   },
-  active() { return Pro.avail() && (Pro.keyActive() || Pro.trialActive()); },
+  active() { return Pro.avail() && (Pro.keyActive() || Pro.trialActive() || MaxAbo.active()); }, // Max enthält alles aus Pro
   status() {
     const p = Pro.st();
-    if (Pro.app()) return Pro.keyActive() ? 'pro' : 'expired';
+    if (Pro.app()) return Pro.active() ? 'pro' : 'expired';
     if (Pro.keyActive()) return 'pro';
+    if (MaxAbo.active()) return 'max';
     if (Pro.trialActive()) return 'trial';
     if (p.ok && p.until) return 'expired';
     if (p.trialEnd) return 'trial-ended';
@@ -16037,8 +16064,8 @@ const Pro = {
   },
   label() {
     const p = Pro.st();
-    if (Pro.app()) return typeof ProLicense !== 'undefined' ? ProLicense.label() : '';
-    return { pro: p.master ? 'Dauerhaft aktiv' : `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
+    if (Pro.app()) return typeof ProLicense !== 'undefined' ? (ProLicense.ok() || !MaxAbo.active() ? ProLicense.label() : 'In Schulplan Max enthalten') : '';
+    return { max: 'In Schulplan Max enthalten', pro: p.master ? 'Dauerhaft aktiv' : `Aktiv bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, 'trial-ended': 'Testphase beendet', none: '7 Tage kostenlos testen' }[Pro.status()];
   },
   startTrial() {
     const p = Pro.st();
@@ -16059,10 +16086,7 @@ const Pro = {
   async verify(key) {
     const p = Pro.parse(key);
     if (!p || !p.payload || p.payload.v !== 1 || p.payload.t !== 'pro' || !/^\d{4}-\d{2}-\d{2}$/.test(p.payload.u || '')) return null;
-    try {
-      const pub = await crypto.subtle.importKey('jwk', LICENSE_PUB, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
-      return (await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, p.sig, new TextEncoder().encode(p.data))) ? p : null;
-    } catch (e) { return null; }
+    return (await licSigned(p)) ? p : null;
   },
   async activate(key) {
     if (!/^\s*SPP1-/.test(String(key || '')) && (await masterKeyIs('pro', key))) {
@@ -16092,18 +16116,18 @@ const Pro = {
     const s = Pro.status();
     return `<div class="team-tile pro-tile ${Pro.active() ? 'on' : ''}" data-nav="/pro"><div class="team-logo">${icon('gem')}</div>
       <div class="sp"><b>${PRO_SHOP.name}</b><span>${s === 'none' ? `KI ohne API, Vorlagen & mehr · ${PRO_SHOP.trialDays} Tage gratis` : esc(Pro.label())}</span></div>
-      ${s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Gratis testen</span>' : ''}${icon('chevron-right')}</div>`;
+      ${s === 'trial' || s === 'pro' || s === 'max' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Gratis testen</span>' : ''}${icon('chevron-right')}</div>`;
   },
   settingsItem() {
     if (!Pro.avail()) return '';
-    if (edMax()) return setItem('badge-check', 'Schulplan Max', ProLicense.label(), 'data-nav="/pro"');
+    if (mxShell()) return setItem('badge-check', 'Schulplan Max', edMax() ? ProLicense.label() : MaxAbo.label(), 'data-nav="/pro"');
     const s = Pro.status();
-    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, 12 Pro-Werkzeuge & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
+    return setItem('gem', PRO_SHOP.name, s === 'none' ? `KI ohne API, 12 Pro-Werkzeuge & mehr · ${PRO_SHOP.trialDays} Tage gratis testen` : Pro.label(), 'data-nav="/pro"', s === 'trial' || s === 'pro' || s === 'max' ? '<span class="badge pro-b">Pro</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : '');
   },
   settingsSection() {
     if (!Pro.avail()) return '';
     return `<div class="section-title">Verträge</div><div class="card pad0"><div class="list">
-      ${setItem('calendar-x', 'Verträge hier kündigen', 'Abo von Schulplan Pro kündigen', 'data-nav="/pro/kuendigen"')}
+      ${setItem('calendar-x', 'Verträge hier kündigen', 'Abo von Schulplan Pro oder Schulplan Max', 'data-nav="/pro/kuendigen"')}
       ${setItem('rotate-ccw', 'Vertrag hier widerrufen', 'Innerhalb von 14 Tagen nach Vertragsschluss', 'data-nav="/pro/widerrufen"')}
     </div></div>`;
   },
@@ -16134,11 +16158,12 @@ App.def('/pro', () => {
   if (s === 'trial') h += `<div class="banner ok">${icon('gift')}<div><b>Testphase aktiv – noch ${plural(Pro.trialLeft(), 'Tag', 'Tage')}</b><br><span class="text2">Endet am ${esc(fmtDL(addDays(p.trialEnd, -1)))} automatisch. Danach entstehen keine Kosten – es sei denn, du schließt ein Abo ab.</span></div></div>`;
   if (s === 'pro' && p.master) h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist dauerhaft aktiv</b><br><span class="text2">Alle Pro-Funktionen sind auf diesem Gerät freigeschaltet.</span></div></div>`;
   else if (s === 'pro') h += `<div class="banner ok">${icon('badge-check')}<div><b>Schulplan Pro ist aktiv</b><br><span class="text2">Bezahlt bis ${esc(fmtDL(p.until))}${p.name ? ' · ' + esc(p.name) : ''}${p.no ? ' · Nr. ' + esc(p.no) : ''}. Den neuen Schlüssel für den nächsten Monat bekommst du nach Zahlungseingang per E-Mail.</span></div></div>`;
+  if (s === 'max') h += `<div class="banner ok">${icon('badge-check')}<div><b>In Schulplan Max enthalten</b><br><span class="text2">Mit Max sind alle Pro-Funktionen frei. ${esc(MaxAbo.label())}.</span></div></div>`;
   if (s === 'expired') h += `<div class="banner warn">${icon('triangle-alert')}<div><b>Dein Pro-Zugang ist am ${esc(fmtD(p.until))} abgelaufen</b><br><span class="text2">Gib den neuen Pro-Schlüssel ein oder schließe das Abo erneut ab. Deine Daten bleiben vollständig erhalten.</span></div></div>`;
   if (s === 'trial-ended') h += `<div class="banner">${icon('info')}<div><b>Deine Testphase ist vorbei</b><br><span class="text2">Alles aus der Vollversion kannst du mit deinem Lizenzschlüssel weiter nutzen. Pro-Funktionen gibt es mit dem Abo.</span></div></div>`;
   if (p.cancel) h += `<div class="banner">${icon('calendar-x')}<div><b>Kündigung gesendet am ${esc(new Date(p.cancel.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }))}</b><br><span class="text2">Zum ${esc(p.cancel.when)}. Die Bestätigung bekommst du per E-Mail.</span></div></div>`;
   // Funktionen
-  h += `<div class="section-title">${icon('sparkles')}Schulplan und Pro im Vergleich</div>${proCompareTable()}`;
+  h += `<div class="section-title">${icon('sparkles')}Schulplan, Pro und Max im Vergleich</div>${proCompareTable()}${MaxAbo.card()}`;
   h += `<div class="card pro-appcard"><div class="pro-appcard-ic">${icon('smartphone')}</div><div class="sp"><b>Die Schulplan Pro-App</b><span>Eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen. Mit deinem Pro-Schlüssel freischalten.</span><button class="btn btn-soft btn-sm" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button></div></div>`;
   if (Pro.active()) {
     h += `<div class="section-title">${icon('layout-grid')}Deine Pro-Seiten</div><div class="card pad0"><div class="list">
@@ -16154,7 +16179,7 @@ App.def('/pro', () => {
   h += `<div class="pro-actions">`;
   if (s === 'none') h += `<button class="btn btn-primary btn-lg btn-block" data-act="pro-trial">${icon('gift')}${PRO_SHOP.trialDays} Tage kostenlos testen</button><p class="muted small center" style="margin:4px 0 10px">Ohne Zahlungsdaten. Endet automatisch – kein Abo.</p>`;
   // In der iPhone-/iPad-App kein Kauf (App-Store-Regeln) – Testphase und Pro-Schlüssel gehen
-  if (s !== 'pro' && !window.SCHULPLAN_IOS) h += `<button class="btn ${s === 'none' ? '' : 'btn-primary'} btn-block" data-act="pro-buy" ${canBuy ? '' : 'disabled'}>${icon('gem')}${PRO_SHOP.name} abonnieren</button>${canBuy ? '' : '<p class="muted small center" style="margin:4px 0 10px">Das Abo kann in Kürze abgeschlossen werden. Die Testphase geht schon jetzt.</p>'}`;
+  if (s !== 'pro' && !MaxAbo.keyActive() && !window.SCHULPLAN_IOS) h += `<button class="btn ${s === 'none' ? '' : 'btn-primary'} btn-block" data-act="pro-buy" ${canBuy ? '' : 'disabled'}>${icon('gem')}${PRO_SHOP.name} abonnieren</button>${canBuy ? '' : '<p class="muted small center" style="margin:4px 0 10px">Das Abo kann in Kürze abgeschlossen werden. Die Testphase geht schon jetzt.</p>'}`;
   h += `<button class="btn btn-block" data-act="pro-key">${icon('key')}Pro-Schlüssel eingeben</button>`;
   if (s === 'trial') h += `<button class="btn btn-ghost btn-block" data-act="pro-end-trial">Testphase vorzeitig beenden</button>`;
   h += `</div>`;
@@ -16175,6 +16200,7 @@ A['pro-theme'] = (el) => { if (!Pro.active()) return; S.settings.themeColor = el
 A['pro-key'] = async () => {
   const k = await UI.prompt('Pro-Schlüssel eingeben', { label: 'Der Schlüssel wird beim Eingeben verdeckt.', ph: 'SPP1-…', type: 'password', ok: 'Freischalten' });
   if (!k) return;
+  if (await MaxAbo.isKey(k.trim())) { A['max-key'](null, null, k.trim()); return; } // Max-Schlüssel: dazu gehört das Zugangspasswort
   const r = await Pro.activate(k);
   if (r === 'ok') { Native.call('vibrate', 60); App.refresh(); UI.toast(Pro.st().master ? `${PRO_SHOP.name} ist dauerhaft aktiv ✓` : `${PRO_SHOP.name} ist aktiv bis ${fmtD(Pro.st().until)} ✓`, { ms: 4500 }); }
   else UI.toast(r === 'expired' ? 'Dieser Schlüssel ist schon abgelaufen' : 'Dieser Schlüssel ist ungültig', { type: 'err' });
@@ -16224,40 +16250,55 @@ A['pro-buy'] = () => {
 
 // ------------------------------------------------------------------ Kündigen (§ 312k BGB)
 App.def('/pro/kuendigen', () => {
-  const p = Pro.avail() ? Pro.st() : {};
-  const h = `<div class="card"><h3 style="margin-top:0">${icon('calendar-x')}${PRO_SHOP.name} kündigen</h3>
-    <p class="text2 small">Hier kündigst du dein Abo – ohne Kundenkonto und ohne Frist zum Ende des bezahlten Monats. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
-    ${p.trialEnd && !p.ok ? `<div class="banner">${icon('info')}<div>Du nutzt nur die kostenlose Testphase? Die endet automatisch – kündigen musst du nichts.</div></div>` : ''}
+  const who = MaxAbo.who(MaxAbo.preset()), test = (Pro.avail() && Pro.st().trialEnd && !Pro.st().ok) || (MaxAbo.get().trialEnd && !MaxAbo.get().ok);
+  const h = `<div class="card"><h3 style="margin-top:0">${icon('calendar-x')}Vertrag kündigen</h3>
+    <p class="text2 small">Hier kündigst du dein Abo – ohne Kundenkonto. Monats-Abos enden zum Ende des bezahlten Monats, ohne Frist. Nach dem Absenden bekommst du eine Bestätigung mit Datum und Uhrzeit zum Speichern; die Eingangsbestätigung schicken wir dir unverzüglich per E-Mail.</p>
+    ${test ? `<div class="banner">${icon('info')}<div>Du nutzt nur die kostenlose Testphase? Die endet automatisch – kündigen musst du nichts.</div></div>` : ''}
     <form class="form" id="kd-form" onsubmit="return false">
       <div class="field"><span>Art der Kündigung *</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="kind" value="ordentlich" checked><span>Ordentlich</span></label><label class="seg-o"><input type="radio" name="kind" value="außerordentlich"><span>Außerordentlich</span></label></div></div>
       <label class="field" id="kd-reason" hidden><span>Grund der außerordentlichen Kündigung *</span><textarea name="reason" rows="2"></textarea></label>
-      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc((p.order && p.order.name) || p.name || '')}"></label>
-      <label class="field"><span>E-Mail-Adresse (für die Bestätigung) *</span><input name="email" type="email" autocomplete="email" value="${esc((p.order && p.order.email) || '')}"></label>
-      <label class="field"><span>Kundennummer oder Pro-Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(p.no || '')}"></label>
-      <label class="field"><span>Vertrag *</span><input name="contract" value="${esc(PRO_SHOP.name)} (Abo, ${esc(proPriceText())})"></label>
+      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc(who.name)}"></label>
+      <label class="field"><span>E-Mail-Adresse (für die Bestätigung) *</span><input name="email" type="email" autocomplete="email" value="${esc(who.email)}"></label>
+      <label class="field"><span>Kundennummer oder Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(who.no)}"></label>
+      ${MaxAbo.contractField()}
       <div class="field"><span>Kündigen zum *</span><div class="seg seg-form"><label class="seg-o"><input type="radio" name="when" value="next" checked><span>Nächstmöglich</span></label><label class="seg-o"><input type="radio" name="when" value="date"><span>Datum</span></label></div></div>
       <label class="field" id="kd-date" hidden><span>Gewünschtes Datum</span><input name="date" type="date" value="${esc(today())}"></label>
     </form>
+    <div class="banner" id="kd-year" hidden>${icon('info')}<div>Schulplan Max für 12 Monate endet von selbst und verlängert sich nicht. Du musst nichts kündigen. Möchtest du früher aussteigen, geht das nur aus wichtigem Grund („Außerordentlich“).</div></div>
     <button class="btn btn-primary btn-block btn-lg danger-fill" id="kd-go">${icon('calendar-x')}Jetzt kündigen</button></div>`;
   return {
     title: 'Verträge hier kündigen', tab: 'more', icon: 'calendar-x', html: h,
     mount: (el) => {
       const f = el.querySelector('#kd-form');
-      const sync = () => { el.querySelector('#kd-reason').hidden = f.kind.value !== 'außerordentlich'; el.querySelector('#kd-date').hidden = f.when.value !== 'date'; };
-      f.addEventListener('change', sync);
+      const sync = () => { proCtSync(f); el.querySelector('#kd-year').hidden = f.ct.value !== 'jahr' || f.kind.value !== 'ordentlich'; el.querySelector('#kd-reason').hidden = f.kind.value !== 'außerordentlich'; el.querySelector('#kd-date').hidden = f.when.value !== 'date'; };
+      f.addEventListener('change', sync); sync();
       el.querySelector('#kd-go').addEventListener('click', () => {
-        const v = { kind: f.kind.value, reason: f.reason.value.trim(), name: f.name.value.trim(), email: f.email.value.trim(), no: f.no.value.trim(), contract: f.contract.value.trim(), when: f.when.value === 'date' && f.date.value ? `${fmtD(f.date.value)} (bzw. nächstmöglich)` : 'nächstmöglichen Zeitpunkt' };
+        const ct = MaxAbo.contractOf(f);
+        const v = { kind: f.kind.value, reason: f.reason.value.trim(), name: f.name.value.trim(), email: f.email.value.trim(), no: f.no.value.trim(), contract: ct.name, when: f.when.value === 'date' && f.date.value ? `${fmtD(f.date.value)} (bzw. nächstmöglich)` : 'nächstmöglichen Zeitpunkt' };
         if (!v.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email) || !v.contract || (v.kind === 'außerordentlich' && !v.reason)) { UI.toast('Bitte alle Pflichtfelder (*) ausfüllen', { type: 'err' }); return; }
         const at = new Date();
         const stamp = at.toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'medium' });
         const text = [`Kündigung ${v.contract}`, '', `Hiermit kündige ich ${v.kind === 'ordentlich' ? 'ordentlich' : 'außerordentlich'} meinen Vertrag „${v.contract}" zum ${v.when}.`, v.kind === 'außerordentlich' ? `Grund: ${v.reason}` : '', '', `Name: ${v.name}`, `E-Mail: ${v.email}`, v.no ? `Kundennummer / Schlüssel-Nr.: ${v.no}` : '', '', `Abgegeben am ${stamp} über „Verträge hier kündigen" in der Schulplan-App.`, 'Bitte bestätigt mir den Eingang und das Vertragsende per E-Mail.'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
-        if (Pro.avail()) { Pro.st().cancel = { at: at.getTime(), when: v.when, email: v.email }; save(); }
-        if (PRO_SHOP.cancelUrl) proOpen(PRO_SHOP.cancelUrl);
-        proDeclSheet({ what: 'Kündigungserklärung', title: 'Kündigung erstellt', stamp, text, subject: `Kündigung ${PRO_SHOP.name} – ${v.name}`, file: `Kuendigung-Schulplan-Pro-${today()}.txt` });
+        proDeclNote(ct, 'cancel', { at: at.getTime(), when: v.when, email: v.email });
+        if (ct.v === 'pro' && PRO_SHOP.cancelUrl) proOpen(PRO_SHOP.cancelUrl); else if (ct.v === 'monat' && MAX_SHOP.cancelUrl) proOpen(MAX_SHOP.cancelUrl);
+        proDeclSheet({ what: 'Kündigungserklärung', title: 'Kündigung erstellt', stamp, text, subject: `Kündigung ${ct.short} – ${v.name}`, file: `Kuendigung-${ct.v === 'pro' ? 'Schulplan-Pro' : ct.v === 'x' ? 'Vertrag' : 'Schulplan-Max'}-${today()}.txt` });
       });
     },
   };
 });
+
+// Vertrag gewechselt: Feld für „Anderer Vertrag“ zeigen, bekannte Angaben eintragen (Eingaben bleiben)
+function proCtSync(f) {
+  f.querySelector('[data-ct-x]').hidden = f.ct.value !== 'x';
+  if (f.dataset.ct === f.ct.value) return;
+  f.dataset.ct = f.ct.value; const w = MaxAbo.who(f.ct.value);
+  [['name', w.name], ['email', w.email], ['no', w.no], ['ordered', w.at]].forEach(([k, v]) => { const i = f[k]; if (i && v && (!i.value || i.dataset.auto === i.value)) { i.value = v; } if (i) i.dataset.auto = v || i.dataset.auto || ''; });
+}
+// Kündigung oder Widerruf merken (für den Hinweis auf der Seite des Abos)
+function proDeclNote(ct, k, x) {
+  if (ct.v === 'pro' && Pro.avail()) Pro.st()[k] = x; else if (ct.max && MaxAbo.avail()) MaxAbo.st()[k] = x; else return;
+  save();
+}
 
 // Bestätigung einer Erklärung (Kündigung/Widerruf) mit Datum und Uhrzeit – speichern, kopieren, per E-Mail senden
 function proDeclSheet({ what, title, stamp, text, subject, file }) {
@@ -16275,30 +16316,31 @@ function proDeclSheet({ what, title, stamp, text, subject, file }) {
 
 // ------------------------------------------------------------------ Widerrufen (Widerrufsfunktion)
 App.def('/pro/widerrufen', () => {
-  const p = Pro.avail() ? Pro.st() : {};
-  const ordered = p.order && p.order.at ? new Date(p.order.at).toISOString().slice(0, 10) : '';
+  const who = MaxAbo.who(MaxAbo.preset()), ordered = who.at;
   const h = `<div class="card"><h3 style="margin-top:0">${icon('undo-2')}Vertrag hier widerrufen</h3>
     <p class="text2 small">Als Verbraucher:in kannst du dein Abo innerhalb von 14 Tagen nach Vertragsschluss ohne Angabe von Gründen widerrufen – Einzelheiten in der <a class="lk" data-legal="agbpro">Widerrufsbelehrung</a>. Nach dem Bestätigen bekommst du deine Widerrufserklärung mit Datum und Uhrzeit zum Speichern; den Eingang bestätigen wir dir unverzüglich per E-Mail.</p>
     <form class="form" id="wd-form" onsubmit="return false">
-      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc((p.order && p.order.name) || p.name || '')}"></label>
-      <label class="field"><span>Vertrag *</span><input name="contract" value="${esc(PRO_SHOP.name)} (Abo, ${esc(proPriceText())})"></label>
+      <label class="field"><span>Vor- und Nachname *</span><input name="name" autocomplete="name" value="${esc(who.name)}"></label>
+      ${MaxAbo.contractField()}
       <label class="field"><span>Bestellt am</span><input name="ordered" type="date" value="${esc(ordered)}"></label>
-      <label class="field"><span>Kundennummer oder Pro-Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(p.no || '')}"></label>
-      <label class="field"><span>E-Mail-Adresse für die Bestätigung *</span><input name="email" type="email" autocomplete="email" value="${esc((p.order && p.order.email) || '')}"></label>
+      <label class="field"><span>Kundennummer oder Schlüssel-Nr. (falls zur Hand)</span><input name="no" value="${esc(who.no)}"></label>
+      <label class="field"><span>E-Mail-Adresse für die Bestätigung *</span><input name="email" type="email" autocomplete="email" value="${esc(who.email)}"></label>
     </form>
     <button class="btn btn-primary btn-block btn-lg danger-fill" id="wd-go">${icon('undo-2')}Widerruf bestätigen</button></div>`;
   return {
     title: 'Vertrag hier widerrufen', tab: 'more', icon: 'undo-2', html: h,
     mount: (el) => {
       const f = el.querySelector('#wd-form');
+      f.addEventListener('change', () => proCtSync(f)); proCtSync(f);
       el.querySelector('#wd-go').addEventListener('click', () => {
-        const v = { name: f.name.value.trim(), contract: f.contract.value.trim(), ordered: f.ordered.value, no: f.no.value.trim(), email: f.email.value.trim() };
+        const ct = MaxAbo.contractOf(f);
+        const v = { name: f.name.value.trim(), contract: ct.name, ordered: f.ordered.value, no: f.no.value.trim(), email: f.email.value.trim() };
         if (!v.name || !v.contract || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) { UI.toast('Bitte alle Pflichtfelder (*) ausfüllen', { type: 'err' }); return; }
         const at = new Date();
         const stamp = at.toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'medium' });
         const text = [`Widerruf ${v.contract}`, '', `Hiermit widerrufe ich den von mir abgeschlossenen Vertrag „${v.contract}“${v.ordered ? `, bestellt am ${fmtD(v.ordered)}` : ''}.`, '', `Name: ${v.name}`, `E-Mail für die Bestätigung: ${v.email}`, v.no ? `Kundennummer / Schlüssel-Nr.: ${v.no}` : '', '', `Abgegeben am ${stamp} über „Vertrag hier widerrufen“ in der Schulplan-App.`, 'Bitte bestätigt mir den Eingang des Widerrufs per E-Mail.'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
-        if (Pro.avail()) { Pro.st().withdraw = { at: at.getTime(), email: v.email }; save(); }
-        proDeclSheet({ what: 'Widerrufserklärung', title: 'Widerruf erstellt', stamp, text, subject: `Widerruf ${PRO_SHOP.name} – ${v.name}`, file: `Widerruf-Schulplan-Pro-${today()}.txt` });
+        proDeclNote(ct, 'withdraw', { at: at.getTime(), email: v.email });
+        proDeclSheet({ what: 'Widerrufserklärung', title: 'Widerruf erstellt', stamp, text, subject: `Widerruf ${ct.short} – ${v.name}`, file: `Widerruf-${ct.v === 'pro' ? 'Schulplan-Pro' : ct.v === 'x' ? 'Vertrag' : 'Schulplan-Max'}-${today()}.txt` });
       });
     },
   };
@@ -16328,7 +16370,7 @@ function proFill(text) {
 }
 App.def('/pro/vorlagen', () => {
   const groups = groupBy(PRO_TEMPLATES, (t) => t.cat);
-  const html = Object.entries(groups).map(([cat, list]) => `<div class="section-title">${esc(cat)}</div><div class="card pad0"><div class="list">${list.map((t) => `<div class="li" data-act="pro-tpl" data-id="${t.id}"><div class="li-ic set-ic" style="--lc:#7c3aed">${icon(cat === 'Checklisten' ? 'list-checks' : cat === 'Klassenleitung' ? 'users' : cat === 'Rückmeldungen' ? 'star' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(t.t)}</div><div class="li-s">${esc(t.x.replace(/\s+/g, ' ').slice(0, 70))} …</div></div>${icon('chevron-right', 'chev')}</div>`).join('')}</div></div>`).join('');
+  const html = [...groups].map(([cat, list]) => `<div class="section-title">${esc(cat)}</div><div class="card pad0"><div class="list">${list.map((t) => `<div class="li" data-act="pro-tpl" data-id="${t.id}"><div class="li-ic set-ic" style="--lc:#7c3aed">${icon(cat === 'Checklisten' ? 'list-checks' : cat === 'Klassenleitung' ? 'users' : cat === 'Rückmeldungen' ? 'star' : 'mail')}</div><div class="li-main"><div class="li-t">${esc(t.t)}</div><div class="li-s">${esc(t.x.replace(/\s+/g, ' ').slice(0, 70))} …</div></div>${icon('chevron-right', 'chev')}</div>`).join('')}</div></div>`).join('');
   return Pro.gate('Vorlagen-Bibliothek', 'book-marked', html);
 });
 function proTextSheet(title, text) {
@@ -16698,6 +16740,427 @@ setTimeout(() => { if (typeof S !== 'undefined' && S && Pro.avail()) Pro.recheck
 
 ;
 
+/* === js/maxdb.js === */
+/* Schulplan Max – Ablage im Browser-Speicher (IndexedDB) für Dateien, Fotos und den Geräte-Abgleich.
+   Liegt bei den gemeinsamen Dateien: Wird ein Kind gelöscht, verschwinden seine Fotos und Scans auch in der normalen Ansicht. */
+'use strict';
+const MxDB = {
+  _p: null,
+  open() {
+    if (MxDB._p) return MxDB._p;
+    MxDB._p = new Promise((res, rej) => {
+      if (!window.indexedDB) { rej(new Error('Kein Speicher für Dateien')); return; }
+      const r = indexedDB.open(mxOwn('schulplan-max'), 1);
+      r.onupgradeneeded = () => { ['kv', 'files'].forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); }); };
+      r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); MxDB._p = null; }; res(r.result); };
+      r.onerror = () => { MxDB._p = null; rej(r.error || new Error('Speicher nicht verfügbar')); };
+    });
+    return MxDB._p;
+  },
+  async _do(store, mode, fn) {
+    const db = await MxDB.open();
+    return new Promise((res, rej) => { const t = db.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onabort = t.onerror = () => rej(t.error || new Error('Speichern fehlgeschlagen')); });
+  },
+  get: (store, key) => MxDB._do(store, 'readonly', (s) => s.get(key)),
+  set: (store, key, val) => MxDB._do(store, 'readwrite', (s) => s.put(val, key)),
+  del: (store, key) => MxDB._do(store, 'readwrite', (s) => s.delete(key)),
+  keys: (store) => MxDB._do(store, 'readonly', (s) => s.getAllKeys()),
+  clear: (store) => MxDB._do(store, 'readwrite', (s) => s.clear()),
+  // Browser bitten, die Dateien nicht bei Platzmangel zu löschen
+  async keep() { try { if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist(); } catch (e) { /* egal */ } return false; },
+};
+
+// Inhalte (Dateien, Scans der Ankreuztests) passend zu den Einträgen halten
+const MxKeep = {
+  // Alles, wozu ein Inhalt nur auf diesem Gerät liegt
+  refs() { const m = (S && S.max) || {}; return new Set([...((m.files || {}).list || []).map((f) => f.id), ...((m.tests || {}).list || []).flatMap((t) => [...Object.keys(t.res || {}), ...(t.loose || []).map((x) => x.id)].map((k) => `scan:${t.id}:${k}`))]); },
+  onDel: null, // zusätzlicher Zwischenspeicher der Max-Ansicht
+  del: (k) => { if (MxKeep.onDel) MxKeep.onDel(k); return MxDB.del(k.startsWith('scan:') ? 'kv' : 'files', k).catch(() => {}); },
+  // Kind oder Klasse gelöscht: Inhalte gehen mit, sobald „Rückgängig“ nicht mehr geht. Wird die App vorher geschlossen, beim nächsten Start.
+  wait: 20000,
+  forget() {
+    const was = MxKeep.refs(); if (!was.size) return;
+    setTimeout(async () => {
+      const is = MxKeep.refs(), l = [...was].filter((k) => !is.has(k)); if (!l.length) return;
+      await MxDB.set('kv', 'del', [...((await MxDB.get('kv', 'del').catch(() => null)) || []), ...l]).catch(() => {}); setTimeout(() => MxKeep.purge(), MxKeep.wait);
+    });
+  },
+  async purge() { const l = (await MxDB.get('kv', 'del').catch(() => null)) || [], is = MxKeep.refs(); for (const k of l) if (!is.has(k)) await MxKeep.del(k); if (l.length) await MxDB.del('kv', 'del').catch(() => {}); },
+  // Inhalte ohne Eintrag nach zwei Wochen aufräumen
+  async tidy() {
+    await MxKeep.purge(); const have = MxKeep.refs(), keys = [...await MxDB.keys('files').catch(() => []), ...(await MxDB.keys('kv').catch(() => [])).filter((k) => String(k).startsWith('scan:'))], o = (await MxDB.get('kv', 'orph').catch(() => null)) || {}, n = {};
+    for (const k of keys) { if (have.has(k)) continue; if (o[k] && daysBetween(o[k], today()) > 14) await MxKeep.del(k); else n[k] = o[k] || today(); }
+    await MxDB.set('kv', 'orph', n).catch(() => {});
+  },
+};
+
+;
+
+/* === js/maxabo.js === */
+/* Schulplan Max als Abo in Schulplan und Schulplan Pro:
+   - Zeichen und Funktionsliste von Max,
+   - 7 Tage Test, Schlüssel mit Zugangspasswort, Bestellung,
+   - Wechsel zwischen der normalen Ansicht (index.html) und der Max-Ansicht (max.html).
+   Die Max-Ansicht hat dieselben Daten. Sie entsteht beim Bauen (tools/bundle.js, abo()) und setzt MAX_SHELL. */
+'use strict';
+
+// Zeichen von Schulplan Max: M mit farbiger Spitze
+const mxLogo = (bg = 'var(--nav)', a = '#fff', v = 'var(--hi)') => `<svg class="mx-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="${bg}"/><path d="M11.4 12.2 20 22.5 28.6 12.2" fill="none" stroke="${v}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.2" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/><rect x="25.4" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/></svg>`;
+// Dasselbe Zeichen als Symbol, z. B. auf der Anmeldeseite
+ICONS['max-logo'] = '<g stroke="none"><path d="M3.9 4.9 12 14.5l8.1-9.6" fill="none" stroke="var(--hi)" stroke-width="5.7"/><rect x="1" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/><rect x="17.2" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/></g>';
+
+// Die 24 Funktionen von Max: für die Seite „Schulplan Max“ und den Vergleich
+const MAX_FEATURES = [
+  { t: 'Neues Aussehen', c: '#52607a', l: [
+    { l: 'Startseite aus Kacheln', s: 'Verschieben, vergrößern, färben', i: 'layout-dashboard', nav: '/today' },
+    { l: 'Ein Feld für alles', s: 'Suchen und Befehle auf jeder Seite', i: 'search', act: 'mx-cmd' },
+    { l: 'Liste und Details nebeneinander', s: 'Am PC und auf dem Tablet quer', i: 'columns-2', nav: '/classes' },
+    { l: 'Stunden-Cockpit', s: 'Sitzplan, Anwesenheit und Timer im Vollbild', i: 'gauge', nav: '/mx/cockpit' },
+    { l: 'Beamer-Modus', s: 'Eigene Ansicht für die Klasse', i: 'presentation', nav: '/mx/beamer' }] },
+  { t: 'Zeit sparen', c: '#5046e0', l: [
+    { l: 'Handy und PC gleich', s: 'Verschlüsselt über deine eigene Cloud', i: 'monitor-smartphone', nav: '/mx/sync' },
+    { l: 'Automatik', s: 'Legt fertige Briefe und Aufgaben bereit', i: 'zap', nav: '/mx/auto' },
+    { l: 'Serienbriefe', s: 'Mit Noten und Fehlzeiten je Kind', i: 'mails', nav: '/mx/briefe' },
+    { l: 'Vertretungs-Vorschlag', s: 'Wer in der Stunde frei hat', i: 'user-round-search', nav: '/mx/vertretung' },
+    { l: 'Dateien zur Stunde', s: 'Fotos und Dokumente ablegen', i: 'paperclip', nav: '/mx/ablage' }] },
+  { t: 'Noten und Zeugnis', c: '#c9410c', l: [
+    { l: 'Zeugnis-Assistent', s: 'Die ganze Klasse in einem Rutsch', i: 'scroll-text', nav: '/mx/zeugnis' },
+    { l: 'Was wäre, wenn …', s: 'Noten vorausberechnen', i: 'calculator', nav: '/mx/was' },
+    { l: 'Noten-Warnung', s: 'Zeigt, bei wem es schlechter wird', i: 'trending-down', nav: '/mx/verlauf' },
+    { l: 'Schülerakte', s: 'Zeitleiste für das Elterngespräch', i: 'folder-open', nav: '/mx/akte' },
+    { l: 'Ankreuztests', s: 'Mit der Kamera auswerten', i: 'scan-line', nav: '/mx/test' }] },
+  { t: 'Unterricht', c: '#1f5fe0', l: [
+    { l: 'Jahresplaner', s: 'Verteilt den Stoff und rechnet Ferien ein', i: 'calendar-range', nav: '/mx/jahr' },
+    { l: 'Sitzplan mit Regeln', s: 'Zum Beispiel: Ben nicht neben Tim', i: 'armchair', nav: '/mx/sitz' },
+    { l: 'Digitale Tafel', s: 'Schreiben, zeichnen, speichern', i: 'pen-tool', nav: '/mx/tafel' },
+    { l: 'Ausflugs-Planer', s: 'Kosten, Zimmer und Packliste', i: 'bus', nav: '/mx/ausflug' }] },
+  { t: 'Eltern und Kinder', c: '#137338', l: [
+    { l: 'Eltern stimmen zu', s: 'Mit Unterschrift in Schulplan Kids', i: 'signature', nav: '/mx/fragen/ja' },
+    { l: 'Sprechtag', s: 'Eltern wählen ihren Termin selbst', i: 'calendar-clock', nav: '/mx/sprechtag' },
+    { l: 'Umfragen', s: 'Antworten zählen sich von selbst', i: 'vote', nav: '/mx/fragen/wahl' },
+    { l: 'Monatsbericht', s: 'Für jedes Kind, fertig zum Senden', i: 'file-heart', nav: '/mx/bericht' },
+    { l: 'Lernkarten und Quiz', s: 'Mit Abzeichen in Schulplan Kids', i: 'layers', nav: '/mx/karten' }] },
+];
+
+// ------------------------------------------------------------------ Preise
+function maxEur(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+const MAX_PLANS = {
+  monat: { l: 'Monat', price: MAX_SHOP.price, text: `${maxEur(MAX_SHOP.price)} pro Monat`, contract: `${MAX_SHOP.name} (Abo, ${maxEur(MAX_SHOP.price)} pro Monat)`, run: '1 Monat, verlängert sich jeweils um 1 Monat', end: 'Jederzeit zum Ende des bezahlten Monats, ohne Frist', pay: `Rechnung per E-Mail, Überweisung innerhalb von ${MAX_SHOP.payDays} Tagen, monatlich im Voraus` },
+  jahr: { l: 'Jahr', price: MAX_SHOP.year, text: `${maxEur(MAX_SHOP.year)} für 12 Monate`, contract: `${MAX_SHOP.name} (12 Monate, ${maxEur(MAX_SHOP.year)})`, run: '12 Monate, endet von selbst, keine Verlängerung', end: 'Nicht nötig, der Vertrag endet nach 12 Monaten von selbst', pay: `Rechnung per E-Mail, einmalige Überweisung innerhalb von ${MAX_SHOP.payDays} Tagen` },
+};
+const maxSaved = () => Math.round((12 * MAX_SHOP.price - MAX_SHOP.year) * 100) / 100;
+
+// ------------------------------------------------------------------ Schlüssel prüfen (Max-App und Max-Abo)
+// Ergebnis: Eintrag für die Lizenz oder 'invalid' | 'needpass' | 'pass' | 'wait' | 'pro' | 'expired'.
+// soft: Der Schlüssel kann auch zu einer anderen Ausgabe gehören, ein falscher zählt nicht als Fehlversuch.
+// known(name): Passwort wurde auf diesem Gerät für diese Person schon einmal bestätigt
+async function maxKeyCheck(raw, pass, { soft = false, known = null } = {}) {
+  const no = (r) => { MaxTry.fail(); return MaxTry.left() ? 'wait' : r; }, at = new Date().toISOString(), pw = String(pass || '').trim();
+  if (!soft && MaxTry.left()) return 'wait';
+  if (!/^\s*SPP1-/i.test(raw)) {
+    if (!(await masterKeyIs('max', raw))) return soft ? 'invalid' : no('invalid');
+    if (MaxTry.left()) return 'wait';
+    if (!pw) return 'needpass';
+    if (!(await maxPassIs(pw, MAX_PASS, raw))) return no('pass');
+    MaxTry.set(null);
+    return { ok: true, master: true, key: '', name: '', no: '', until: '', at };
+  }
+  const p = await Pro.verify(raw);
+  if (!p) return soft ? 'invalid' : no('invalid');
+  if (p.payload.p !== 'max') return 'pro';
+  if (p.payload.u < today()) return 'expired';
+  if (p.payload.z && !(known && known(p.payload.n || ''))) {
+    if (MaxTry.left()) return 'wait';
+    if (!pw) return 'needpass';
+    if (!(await maxPassIs(pw, p.payload.z))) return no('pass');
+  }
+  MaxTry.set(null);
+  return { ok: true, master: false, key: p.key, name: p.payload.n || '', no: p.payload.no || '', until: p.payload.u, at };
+}
+const maxKeyError = (r) => ({ wait: MaxTry.text(), needpass: 'Bitte gib auch das Zugangspasswort ein.', pass: 'Das Zugangspasswort stimmt nicht. Achte auf Groß- und Kleinschreibung.', pro: 'Das ist ein Schlüssel für Schulplan Pro. Schulplan Max braucht einen eigenen Schlüssel.', expired: 'Dieser Schlüssel ist abgelaufen. Bitte nimm den aktuellen Schlüssel.' }[r] || 'Dieser Schlüssel ist ungültig. Prüfe bitte die Schreibweise.');
+
+// ------------------------------------------------------------------ Status, Test, Schlüssel und Wechsel der Ansicht
+const MaxAbo = {
+  failed: false, // Max-Ansicht ist in dieser Sitzung nicht gestartet
+  avail() { return typeof EDITION !== 'undefined' && (EDITION === 'full' || EDITION === 'pro'); },
+  // S.settings.maxAbo: { ok, master, key, name, no, until, at, trialStart, trialEnd, order, cancel, withdraw, view: 'normal', hello, was }
+  st() { if (!S.settings.maxAbo || typeof S.settings.maxAbo !== 'object') S.settings.maxAbo = {}; return S.settings.maxAbo; },
+  get() { return (S && S.settings && S.settings.maxAbo) || {}; },
+  trialActive() { const p = MaxAbo.get(); return MaxAbo.avail() && !!(p.trialEnd && today() < p.trialEnd); },
+  trialLeft() { const p = MaxAbo.get(); return p.trialEnd ? Math.max(0, daysBetween(today(), p.trialEnd)) : 0; },
+  keyActive() { const p = MaxAbo.get(); return MaxAbo.avail() && !!(p.ok && (p.master || (p.until && today() <= p.until))); },
+  active() { return MaxAbo.keyActive() || MaxAbo.trialActive(); },
+  status() { const p = MaxAbo.get(); return MaxAbo.keyActive() ? 'on' : MaxAbo.trialActive() ? 'trial' : p.ok && p.until ? 'expired' : p.trialEnd ? 'ended' : 'none'; },
+  label() {
+    const p = MaxAbo.get();
+    return { on: p.master ? 'Dauerhaft aktiv' : `Bezahlt bis ${fmtD(p.until)}`, trial: `Test: noch ${plural(MaxAbo.trialLeft(), 'Tag', 'Tage')}`, expired: `Abgelaufen am ${fmtD(p.until)}`, ended: 'Testphase beendet', none: `${MAX_SHOP.trialDays} Tage kostenlos testen` }[MaxAbo.status()];
+  },
+  startTrial() {
+    const p = MaxAbo.st();
+    if (p.trialEnd) { UI.toast('Die Testphase wurde auf diesem Gerät schon genutzt', { type: 'err' }); return; }
+    p.trialStart = today(); p.trialEnd = addDays(today(), MAX_SHOP.trialDays);
+    save(); Native.call('vibrate', 60);
+    MaxAbo.started();
+  },
+  endTrial() { const p = MaxAbo.st(); if (MaxAbo.trialActive()) { p.trialEnd = today(); delete p.hello; save(); if (mxShell()) MaxAbo.go(false, '/max'); else { Pro.apply(); App.refresh(); } } },
+  // Gehört dieser Schlüssel zu Schulplan Max?
+  async isKey(raw) { if (/^\s*SPP1-/i.test(raw)) { const p = await Pro.verify(raw); return !!(p && p.payload.p === 'max'); } return masterKeyIs('max', raw); },
+  async activate(raw, pass, soft) {
+    if (!String(raw || '').trim()) return 'empty';
+    const cur = MaxAbo.get(), r = await maxKeyCheck(raw, pass, { soft, known: (n) => !!(cur.ok && cur.key && n && n === cur.name) });
+    if (typeof r === 'string') return r;
+    const p = MaxAbo.st(), was = MaxAbo.active();
+    Object.assign(p, r); delete p.view; delete p.was; if (!was) p.hello = 1;
+    save(); Pro.apply();
+    return 'ok';
+  },
+  async recheck() {
+    const p = MaxAbo.get();
+    if (!p.ok || !p.key || p.master) return;
+    const k = await Pro.verify(p.key);
+    if (!k || k.payload.p !== 'max' || k.payload.u !== p.until) { p.ok = false; save(); if (!MaxAbo.check()) App.refresh(); }
+  },
+
+  // ---------------------------------------------------------------- Normale Ansicht oder Max-Ansicht
+  K: location.pathname.replace(/[^/]*$/, ''), // je App (Ordner) getrennt
+  flag(on) { try { if (on) localStorage.setItem('sp-shell:' + MaxAbo.K, 'max'); else localStorage.removeItem('sp-shell:' + MaxAbo.K); } catch (e) { /* egal */ } Native.call('setShell', on ? 'max' : ''); },
+  // Zählt Starts der Max-Ansicht, die nicht durchgelaufen sind (max.html erhöht, ein guter Start setzt zurück)
+  tries(set) { const k = 'sp-shell-try:' + MaxAbo.K; try { if (set === 0) localStorage.removeItem(k); return Number(localStorage.getItem(k)) || 0; } catch (e) { return 0; } },
+  ready() { return mxShell() || !!window.MAX_READY; },
+  want() { return MaxAbo.active() && MaxAbo.get().view !== 'normal' && MaxAbo.ready(); },
+  // Passt die geöffnete Seite zum Abo? true = die Seite wechselt gerade
+  check() {
+    if (window.SP_GO) return true;
+    if (!S || !MaxAbo.avail()) return false;
+    if (mxShell()) {
+      if (MaxAbo.want()) return false;
+      const p = MaxAbo.st(), s = MaxAbo.status();
+      if (s === 'expired' || s === 'ended') { p.was = s; delete p.hello; }
+      MaxAbo.go(false); return true;
+    }
+    if (/[?&]max=aus/.test(location.search)) { MaxAbo.failed = true; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* egal */ } }
+    if (!MaxAbo.want() || MaxAbo.failed || MaxAbo.tries() >= 3) { if (MaxAbo.want()) MaxAbo.failed = true; MaxAbo.flag(false); return false; }
+    MaxAbo.go(true); return true;
+  },
+  go(on, path) {
+    if (window.SP_GO) return;
+    Store.save.flush(); MaxAbo.flag(on); window.SP_GO = 1;
+    const o = document.createElement('div'); o.className = 'mxa-go'; o.setAttribute('role', 'status');
+    o.innerHTML = on ? `${mxLogo('#272d35', '#fff', '#ffd23f')}<span>Schulplan Max wird geladen</span>` : '<span>Normale Ansicht wird geladen</span>';
+    document.body.appendChild(o);
+    setTimeout(() => location.replace((on ? 'max.html' : 'index.html') + location.search.replace(/[?&]max=aus/, '') + (path ? '#' + path : location.hash)), 30);
+  },
+  // Von Hand wechseln (Knopf auf der Seite „Schulplan Max“)
+  view(max) {
+    const p = MaxAbo.st();
+    if (max) delete p.view; else p.view = 'normal';
+    MaxAbo.failed = false; MaxAbo.tries(0); save();
+    if (max && !MaxAbo.ready()) { UI.toast('Die Max-Ansicht ist in dieser Ausgabe nicht enthalten', { type: 'err' }); return; }
+    if (max !== mxShell()) MaxAbo.go(max, '/today');
+  },
+  // Nach dem Freischalten: gleich in die Max-Ansicht
+  started() {
+    const p = MaxAbo.st(); delete p.view; delete p.was; p.hello = 1; save();
+    if (mxShell()) { delete p.hello; save(); App.refresh(); UI.toast('Schulplan Max ist freigeschaltet ✓'); return; }
+    MaxAbo.failed = false; MaxAbo.tries(0);
+    if (MaxAbo.ready()) MaxAbo.go(true, '/today'); else { Pro.apply(); App.refresh(); UI.toast('Schulplan Max ist freigeschaltet ✓'); }
+  },
+  // Einmaliger Hinweis nach dem Start: Willkommen in Max oder zurück in der normalen Ansicht
+  note() {
+    if (!S || !MaxAbo.avail() || !S.settings.maxAbo) return false;
+    const p = MaxAbo.st(), close = (el, m) => el.querySelector('[data-x="ok"]').addEventListener('click', () => m.close());
+    if (mxShell() && p.hello) {
+      delete p.hello; save();
+      UI.open({ title: 'Willkommen bei Schulplan Max', body: `<p class="text2" style="margin-top:0">Alles, was du schon eingetragen hast, ist da. Das hier ist neu:</p><ul class="upd-notes">
+          <li>${icon('check')}<span>Die Startseite besteht aus Kacheln. Du kannst sie verschieben, vergrößern und färben.</span></li>
+          <li>${icon('check')}<span>Mit der Lupe suchst du und gibst Befehle, auf jeder Seite.</span></li>
+          <li>${icon('check')}<span>Alle Max-Funktionen und den Weg zurück zur normalen Ansicht findest du unter „Mehr“ bei „Schulplan Max“.</span></li></ul>
+          ${MaxAbo.status() === 'trial' ? `<p class="text2">Dein Test läuft bis ${esc(fmtDL(addDays(p.trialEnd, -1)))} und endet von selbst.</p>` : ''}`,
+        foot: '<span class="sp"></span><button class="btn btn-primary" data-x="ok">Los geht’s</button>', onMount: close });
+      return true;
+    }
+    if (!mxShell() && p.was) {
+      const t = p.was === 'ended'; delete p.was; save();
+      UI.open({ title: t ? 'Dein Max-Test ist vorbei' : 'Schulplan Max ist abgelaufen', body: `<p class="text2" style="margin-top:0">Du siehst wieder die normale Ansicht. Alle Daten sind noch da, auch die aus den Max-Funktionen. ${t ? 'Es entstehen keine Kosten.' : 'Mit dem neuen Schlüssel geht es genau dort weiter.'}</p>`,
+        foot: '<button class="btn btn-ghost" data-x="ok">Schließen</button><span class="sp"></span><button class="btn btn-primary" data-x="go">Schulplan Max ansehen</button>',
+        onMount: (el, m) => { close(el, m); el.querySelector('[data-x="go"]').addEventListener('click', () => { m.close(); App.navigate('/max'); }); } });
+      return true;
+    }
+    if (MaxAbo.failed) UI.toast('Die Max-Ansicht konnte nicht starten. Du siehst die normale Ansicht.', { type: 'err', ms: 5000 });
+    return false;
+  },
+
+  // ---------------------------------------------------------------- Einstiege in der normalen Ansicht
+  badge() { const s = MaxAbo.status(); return s === 'on' || s === 'trial' ? '<span class="badge mxa-b">Max</span>' : s === 'none' ? '<span class="badge acc">Testen</span>' : ''; },
+  settingsItem() {
+    if (!MaxAbo.avail() || mxShell()) return '';
+    return `<div class="li" data-nav="/max"><div class="li-ic mxa-li">${mxLogo('#14181d', '#fff', '#ffd23f')}</div><div class="li-main"><div class="li-t">${MAX_SHOP.name}</div><div class="li-s">${esc(MaxAbo.status() === 'none' ? `Neues Aussehen und 24 Funktionen · ${MAX_SHOP.trialDays} Tage gratis testen` : MaxAbo.label())}</div></div>${MaxAbo.badge() || icon('chevron-right', 'chev')}</div>`;
+  },
+  tile() {
+    if (!MaxAbo.avail() || mxShell()) return '';
+    return `<button class="mf mxa-tile" data-nav="/max">${mxLogo('#272d35', '#fff', '#ffd23f')}<span class="sp"><b>${MAX_SHOP.name}</b><small>${esc(MaxAbo.status() === 'none' ? `Neues Aussehen und 24 Funktionen. ${MAX_SHOP.trialDays} Tage gratis` : MaxAbo.label())}</small></span>${icon('chevron-right')}</button>`;
+  },
+  card() {
+    if (!MaxAbo.avail() || mxShell()) return '';
+    return `<div class="card pro-appcard mxa-card"><div class="pro-appcard-ic">${mxLogo('#14181d', '#fff', '#ffd23f')}</div><div class="sp"><b>Noch mehr: ${MAX_SHOP.name}</b><span>Komplett neues Aussehen, 24 Funktionen, die es nur dort gibt, und alles aus Pro. Mit denselben Daten.</span><button class="btn btn-soft btn-sm" data-nav="/max">${icon('arrow-right')}Schulplan Max ansehen</button></div></div>`;
+  },
+
+  // ---------------------------------------------------------------- Verträge (Kündigen und Widerrufen)
+  // Alle Verträge zur Auswahl; vorgewählt ist der, um den es wahrscheinlich geht
+  pick: '',
+  contracts() { return [{ v: 'pro', l: `${PRO_SHOP.name} (Abo, ${proPriceText()})` }, { v: 'monat', l: MAX_PLANS.monat.contract }, { v: 'jahr', l: MAX_PLANS.jahr.contract }, { v: 'x', l: 'Anderer Vertrag' }]; },
+  preset() {
+    const m = MaxAbo.avail() ? MaxAbo.get() : {};
+    if (typeof edMax === 'function' && edMax()) return 'x';
+    if (MaxAbo.pick === 'max' || (m.order && !(Pro.avail() && Pro.st().order))) return m.order && m.order.plan === 'jahr' ? 'jahr' : 'monat';
+    return 'pro';
+  },
+  contractField() {
+    const c = MaxAbo.preset();
+    return `<label class="field"><span>Vertrag *</span><select name="ct">${MaxAbo.contracts().map((o) => `<option value="${o.v}" ${o.v === c ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}</select></label>
+      <label class="field" data-ct-x ${c === 'x' ? '' : 'hidden'}><span>Bezeichnung des Vertrags *</span><input name="contract" value="${edMax() ? 'Schulplan Max (App)' : ''}" placeholder="z. B. Schulplan Max (App)"></label>`;
+  },
+  contractOf(f) { const v = f.ct.value; return { v, name: v === 'x' ? f.contract.value.trim() : MaxAbo.contracts().find((o) => o.v === v).l, max: v === 'monat' || v === 'jahr' || /max/i.test(v === 'x' ? f.contract.value : ''), short: v === 'pro' ? PRO_SHOP.name : v === 'x' ? f.contract.value.trim() : MAX_SHOP.name }; },
+  // Angaben zur Person: vom Vertrag, der gerade gewählt ist
+  who(v) { const p = v === 'pro' ? (Pro.avail() ? Pro.st() : {}) : MaxAbo.avail() ? MaxAbo.get() : edMax() ? ProLicense.st() : {}, o = p.order || {}; return { name: o.name || p.name || '', email: o.email || '', no: p.no || '', at: o.at ? new Date(o.at).toISOString().slice(0, 10) : '' }; },
+};
+
+// Zeichen und Aufräumen gelten auch in der normalen Ansicht; die Max-Ansicht setzt eigene Fassungen
+App.onForget = () => MxKeep.forget();
+App.onWipe = () => {
+  if (!MaxAbo.avail() || !S.max || !Object.keys(S.max).length) return null;
+  Native.call('mxClear'); try { localStorage.removeItem(mxOwn('sp-max-sync')); } catch (e) { /* egal */ }
+  return Promise.race([Promise.all(['kv', 'files'].map((n) => MxDB.clear(n).catch(() => {}))), new Promise((r) => { setTimeout(r, 4000); })]);
+};
+setTimeout(() => { if (S && MaxAbo.avail() && !mxShell() && S.max && Object.keys(S.max).length) MxKeep.purge().catch(() => {}); }, 9000);
+
+// ------------------------------------------------------------------ Seite „Schulplan Max“
+const MAX_PICS = [['start', 'Startseite aus Kacheln'], ['befehl', 'Ein Feld für alles'], ['akte', 'Schülerakte'], ['sitz', 'Sitzplan mit Regeln'], ['jahr', 'Jahresplaner'], ['briefe', 'Serienbriefe']];
+App.def('/max', () => {
+  if (mxShell()) return App.routes.find((r) => r.pattern === '/pro').fn({});
+  if (!MaxAbo.avail()) return { title: MAX_SHOP.name, html: UI.empty('layers', `${MAX_SHOP.name} gibt es in der Vollversion von Schulplan und in Schulplan Pro.`) };
+  const s = MaxAbo.status(), p = MaxAbo.get(), on = MaxAbo.active(), canBuy = proReady() || !!MAX_SHOP.checkoutUrl, sell = !window.SCHULPLAN_IOS;
+  const bn = (cls_, ic, t, x) => `<div class="banner ${cls_}">${icon(ic)}<div><b>${t}</b><br><span class="text2">${x}</span></div></div>`;
+  const cta = on ? `<button class="btn mxa-cta" data-act="max-open">${icon('arrow-right')}Max-Ansicht öffnen</button>`
+    : s === 'none' ? `<button class="btn mxa-cta" data-act="max-trial">${icon('gift')}${MAX_SHOP.trialDays} Tage kostenlos testen</button><small>Ohne Zahlungsdaten. Endet von selbst.</small>`
+    : `<button class="btn mxa-cta" data-act="max-key">${icon('key')}Schlüssel eingeben</button>`;
+  let h = `<section class="mxa-hero"><div class="mxa-h">${mxLogo('#272d35', '#fff', '#ffd23f')}<h2>${MAX_SHOP.name}</h2>
+    <p>Schulplan sieht damit komplett anders aus und kann 24 Dinge mehr. Alles aus Schulplan und Pro ist dabei, und deine Daten bleiben dieselben.</p>${cta}</div></section>`;
+  if (s === 'on') h += bn('ok', 'badge-check', p.master ? 'Schulplan Max ist dauerhaft aktiv' : 'Schulplan Max ist aktiv', p.master ? 'Du siehst gerade die normale Ansicht.' : `Bezahlt bis ${esc(fmtDL(p.until))}${p.no ? ' · Nr. ' + esc(p.no) : ''}. Du siehst gerade die normale Ansicht.`);
+  if (s === 'trial') h += bn('ok', 'gift', `Test aktiv, noch ${plural(MaxAbo.trialLeft(), 'Tag', 'Tage')}`, `Er endet am ${esc(fmtDL(addDays(p.trialEnd, -1)))} von selbst. Es entstehen keine Kosten.`);
+  if (s === 'expired') h += bn('warn', 'triangle-alert', `Abgelaufen am ${esc(fmtD(p.until))}`, 'Gib den neuen Schlüssel ein oder bestelle Schulplan Max noch einmal. Deine Daten sind alle noch da.');
+  if (s === 'ended') h += bn('', 'info', 'Deine Testphase ist vorbei', 'Deine Daten aus den Max-Funktionen bleiben erhalten. Mit dem Abo geht es genau dort weiter.');
+  if (on && (MaxAbo.failed || MaxAbo.tries() >= 3)) h += bn('warn', 'triangle-alert', 'Die Max-Ansicht ist nicht gestartet', 'Tippe oben auf „Max-Ansicht öffnen“, um es noch einmal zu versuchen.');
+  h += MaxAbo.cancelNote();
+  h += `<div class="mxa-gal" tabindex="0" aria-label="Bilder aus Schulplan Max">${MAX_PICS.map(([f, t]) => `<figure><img src="media/max-h-${f}.webp" alt="${esc(t)}" width="400" height="840" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
+  if (s !== 'on' && sell) {
+    const plan = (k, t, sub, extra = '') => `<div class="mxa-plan ${k}"><span class="mxa-pt">${t}</span><b>${maxEur(MAX_PLANS[k].price)}</b><small>${sub}</small>${extra}<button class="btn ${k === 'jahr' ? 'btn-primary' : ''}" data-act="max-buy" data-plan="${k}" ${canBuy ? '' : 'disabled'}>Bestellen</button></div>`;
+    h += `<div class="section-title">Preis</div><div class="mxa-plans">${plan('monat', 'Monat', 'pro Monat, jederzeit zum Monatsende kündbar')}${plan('jahr', 'Jahr', 'für 12 Monate, endet von selbst', `<i>${maxEur(maxSaved())} gespart</i>`)}</div>
+      <p class="muted small mxa-vat">Gesamtpreise. ${vatText(MAX_SHOP.price)}${canBuy ? '' : ' Bestellen geht in Kürze.'}</p>`;
+  }
+  h += `<div class="section-title">Das gibt es nur in Max</div><div class="mxa-f">${MAX_FEATURES.map((g) => `<section class="card" style="--c:${g.c}"><h3>${esc(g.t)}</h3>${g.l.map((f) => `<div class="mxa-r"><span class="mxa-ic">${icon(ICONS[f.i] ? f.i : 'circle')}</span><span><b>${esc(f.l)}</b><small>${esc(f.s)}</small></span></div>`).join('')}</section>`).join('')}</div>`;
+  h += `<div class="section-title">Schulplan, Pro und Max im Vergleich</div>${proCompareTable()}`;
+  h += `<div class="section-title">So geht es</div><ol class="up-steps">
+    <li><b>Testen</b><span>${MAX_SHOP.trialDays} Tage alles ausprobieren. Danach siehst du wieder die normale Ansicht.</span></li>
+    ${sell ? `<li><b>Bestellen</b><span>${esc(MAX_PLANS.monat.text)} oder ${esc(MAX_PLANS.jahr.text)}. Du bekommst eine Rechnung per E-Mail und überweist.</span></li>` : ''}
+    <li><b>Freischalten</b><span>Du bekommst deinen Max-Schlüssel und das Zugangspasswort per E-Mail. Das Passwort brauchst du nur beim ersten Mal.</span></li>
+    <li><b>Umschalten</b><span>Du kannst jederzeit zwischen der Max-Ansicht und der normalen Ansicht wechseln.</span></li></ol>`;
+  h += `<div class="pro-actions"><button class="btn btn-block" data-act="max-key">${icon('key')}${on && s === 'on' ? 'Anderen Schlüssel eingeben' : 'Max-Schlüssel eingeben'}</button>${s === 'trial' ? '<button class="btn btn-ghost btn-block" data-act="max-end">Test vorzeitig beenden</button>' : ''}</div>
+    <div class="card"><p class="small text2" style="margin:0">Ein Max-Schlüssel schaltet auch Schulplan, Schulplan Pro und die Max-App frei. Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro und Schulplan Max</a> mit Widerrufsbelehrung und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>.</p></div>
+    <button class="btn btn-ghost btn-block danger mt" data-act="max-contract" data-to="/pro/kuendigen">${icon('calendar-x')}Verträge hier kündigen</button>
+    <button class="btn btn-ghost btn-block" data-act="max-contract" data-to="/pro/widerrufen">${icon('undo-2')}Vertrag hier widerrufen</button>`;
+  return { title: MAX_SHOP.name, tab: 'more', icon: 'layers', back: true, html: `<div class="mxa">${h}</div>`, mount: (el) => el.querySelectorAll('.mxa-gal img').forEach((i) => i.addEventListener('error', () => { const g = i.closest('.mxa-gal'); i.closest('figure').remove(); if (g && !g.children.length) g.remove(); })) };
+});
+MaxAbo.cancelNote = () => {
+  const p = MaxAbo.get(), t = (x) => esc(new Date(x.at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' }));
+  return p.withdraw ? `<div class="banner">${icon('undo-2')}<div><b>Widerruf erstellt am ${t(p.withdraw)}</b><br><span class="text2">Die Bestätigung bekommst du per E-Mail.</span></div></div>` : p.cancel ? `<div class="banner">${icon('calendar-x')}<div><b>Kündigung erstellt am ${t(p.cancel)}</b><br><span class="text2">Zum ${esc(p.cancel.when)}. Die Bestätigung bekommst du per E-Mail.</span></div></div>` : '';
+};
+// Bereich „Abo“ auf der Seite „Schulplan Max“ in der Max-Ansicht
+MaxAbo.shellSection = () => {
+  const s = MaxAbo.status(), sell = s !== 'on' && !window.SCHULPLAN_IOS;
+  return `${MaxAbo.cancelNote()}<div class="section-title">Dein Abo</div><div class="card pad0"><div class="list">
+    ${setItem('app-window', 'Zur normalen Ansicht', 'Schulplan wie bisher, mit denselben Daten', 'data-act="max-normal"')}
+    ${sell ? setItem('shopping-cart', 'Schulplan Max bestellen', `${MAX_PLANS.monat.text} oder ${MAX_PLANS.jahr.text}`, 'data-act="max-buy"') : ''}
+    ${setItem('key', s === 'on' ? 'Schlüssel ändern' : 'Max-Schlüssel eingeben', 'Zum Beispiel den neuen für den nächsten Zeitraum', 'data-act="max-key"')}
+    ${s === 'trial' ? setItem('x', 'Test vorzeitig beenden', `Sonst endet er am ${fmtD(addDays(MaxAbo.get().trialEnd, -1))} von selbst`, 'data-act="max-end"') : ''}
+    ${setItem('calendar-x', 'Verträge hier kündigen', 'Abo von Schulplan Max oder Schulplan Pro', 'data-act="max-contract" data-to="/pro/kuendigen"')}
+    ${setItem('undo-2', 'Vertrag hier widerrufen', 'Innerhalb von 14 Tagen nach Vertragsschluss', 'data-act="max-contract" data-to="/pro/widerrufen"')}
+    ${setItem('scale', 'Bedingungen', 'AGB, Datenschutz und Impressum', 'data-nav="/legal"')}
+  </div></div>`;
+};
+
+// ------------------------------------------------------------------ Aktionen
+A['max-trial'] = () => MaxAbo.startTrial();
+A['max-open'] = () => MaxAbo.view(true);
+A['max-normal'] = () => MaxAbo.view(false);
+A['max-end'] = async () => { if (await UI.confirm('Den Test jetzt beenden? Du siehst dann wieder die normale Ansicht. Ein neuer Test ist danach nicht möglich.', { ok: 'Beenden' })) MaxAbo.endTrial(); };
+A['max-contract'] = (el) => { MaxAbo.pick = 'max'; App.navigate(el.dataset.to); };
+A['max-key'] = (el, e, key = '') => UI.form({
+  title: 'Max-Schlüssel eingeben', submit: 'Freischalten', values: { key },
+  fields: [
+    { k: 'key', label: 'Lizenzschlüssel für Schulplan Max', req: true, ph: 'MAX-… oder SPP1-…' },
+    { k: 'pass', label: 'Zugangspasswort', type: 'password', hint: 'Steht zusammen mit dem Schlüssel in deiner E-Mail. Du brauchst es nur beim ersten Mal.' },
+  ],
+  onMount: (m) => { const i = m.querySelector('[name="key"]'); i.id = 'au-key-max'; i.setAttribute('autocapitalize', 'characters'); i.setAttribute('autocorrect', 'off'); i.spellcheck = false; if (key) setTimeout(() => m.querySelector('[name="pass"]').focus(), 300); },
+  onSave: async (v) => {
+    const r = await MaxAbo.activate(v.key, v.pass);
+    if (r !== 'ok') { UI.toast(maxKeyError(r), { type: 'err', ms: 4500 }); return false; }
+    Native.call('vibrate', 60);
+    setTimeout(() => MaxAbo.started(), 250);
+    return true;
+  },
+});
+A['max-buy'] = (el) => {
+  if (MAX_SHOP.checkoutUrl) { proOpen(MAX_SHOP.checkoutUrl); return; }
+  if (!proReady()) { UI.toast('Bestellen geht in Kürze.', { type: 'err' }); return; }
+  const st = S.settings, a = Account.get() || {}, proPaid = EDITION === 'full' && Pro.keyActive() && !Pro.st().master;
+  const sum = (k) => { const x = MAX_PLANS[k]; return { type: 'html', if: 'plan=' + k, html: `<div class="pro-sum"><b>Deine Bestellung</b><dl class="kv"><dt>Leistung</dt><dd>${MAX_SHOP.name} in Schulplan und Schulplan Pro: Max-Ansicht, 24 Max-Funktionen (u. a. Zeugnis-Assistent, digitale Tafel, Ankreuztests, Geräte-Abgleich) und alles aus Schulplan Pro</dd><dt>Preis</dt><dd><b>${esc(x.text)}</b> (Gesamtpreis). ${vatText(x.price)}</dd><dt>Laufzeit</dt><dd>${esc(x.run)}</dd><dt>Kündigung</dt><dd>${esc(x.end)}</dd><dt>Zahlung</dt><dd>${esc(x.pay)}</dd></dl></div>` }; };
+  const now = 'Ich stimme ausdrücklich zu, dass ihr vor Ablauf der Widerrufsfrist mit der Vertragserfüllung beginnt. Mir ist bekannt, dass ich durch diese Zustimmung mit Beginn der Vertragserfüllung mein Widerrufsrecht verliere.';
+  UI.form({
+    title: `${MAX_SHOP.name} bestellen`,
+    fields: [
+      { k: 'plan', label: 'Laufzeit', type: 'seg', opts: [{ v: 'monat', l: 'Monat' }, { v: 'jahr', l: 'Jahr' }] },
+      { k: 'name', label: 'Vor- und Nachname', req: true },
+      { k: 'email', label: 'E-Mail (für Rechnung und Schlüssel)', type: 'email', req: true },
+      { k: 'address', label: 'Anschrift für die Rechnung', type: 'textarea', rows: 2, req: true, ph: 'Straße, PLZ, Ort' },
+      { k: 'now', label: 'Sofort starten (Widerrufsrecht erlischt)', type: 'switch', hint: `${now} Ohne Zustimmung kommt der Schlüssel nach Ablauf der 14-tägigen Widerrufsfrist.` },
+      ...(proPaid ? [{ k: 'proEnd', label: 'Mein Pro-Abo dafür beenden', type: 'switch', hint: 'Schulplan Max enthält alles aus Pro. Schon bezahlte Tage rechnen wir dir an.' }] : []),
+      { k: 'agb', label: 'Ich akzeptiere die AGB für Schulplan Pro und Schulplan Max', type: 'switch' },
+      { type: 'html', html: '<p class="small text2" style="margin:2px 0 6px"><a class="lk" data-legal="agbpro">AGB mit Widerrufsbelehrung und Muster-Widerrufsformular</a> · <a class="lk" data-legal="privacy">Datenschutzerklärung</a></p>' },
+      sum('monat'), sum('jahr'),
+    ],
+    values: { plan: (el && el.dataset && el.dataset.plan) || 'monat', proEnd: true, name: [a.first, a.last].filter(Boolean).join(' ') || st.teacher || '', email: a.method === 'email' || a.email ? a.email || '' : '' },
+    submit: 'Zahlungspflichtig bestellen',
+    onSave: (v) => {
+      if (!v.agb) { UI.toast('Bitte die AGB akzeptieren', { type: 'err' }); return false; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) { UI.toast('Bitte eine gültige E-Mail-Adresse angeben', { type: 'err' }); return false; }
+      const x = MAX_PLANS[v.plan] || MAX_PLANS.monat;
+      const text = [
+        `Hiermit bestelle ich ${MAX_SHOP.name} zum Preis von ${x.text} (Gesamtpreis).`, '',
+        `Name: ${v.name}`, `E-Mail: ${v.email}`, `Rechnungsanschrift: ${String(v.address).replace(/\n+/g, ', ')}`, '',
+        `Laufzeit: ${x.run}.`, `Kündigung: ${x.end}.`,
+        proPaid && v.proEnd ? 'Mein Abo Schulplan Pro soll enden, sobald Schulplan Max startet. Schon bezahlte Tage rechnet ihr mir an.' : null,
+        v.now ? now : 'Die Freischaltung soll erst nach Ablauf der 14-tägigen Widerrufsfrist beginnen.',
+        `Ich akzeptiere die AGB für Schulplan Pro und Schulplan Max (Fassung vom ${LEGAL_STAND}) und habe die Widerrufsbelehrung erhalten.`, '',
+        `Gesendet aus ${EDITION === 'pro' ? 'Schulplan Pro' : 'Schulplan'} am ${new Date().toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}.`,
+      ].filter((l) => l !== null).join('\n');
+      const subject = `Bestellung ${MAX_SHOP.name} (${x.l}) – ${v.name}`;
+      const href = `mailto:${SELLER.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+      MaxAbo.st().order = { at: Date.now(), plan: v.plan, name: v.name, email: v.email, now: !!v.now };
+      save();
+      setTimeout(() => UI.open({
+        title: 'Bestellung absenden',
+        body: `<p class="text2" style="margin-top:0">Deine Bestellung ist vorbereitet. Tippe auf <b>E-Mail öffnen</b> und sende sie ab. Du bekommst dann die Bestätigung mit AGB und Widerrufsbelehrung, die Rechnung und nach der Zahlung deinen Schlüssel mit dem Zugangspasswort.</p>
+          <pre class="up-mail">${esc(text)}</pre><p class="muted small">Klappt es nicht? Kopiere den Text und schicke ihn an <b>${esc(SELLER.email)}</b>.</p>`,
+        foot: `<button class="btn btn-ghost" data-x="copy">${icon('copy')}Text kopieren</button><span class="sp"></span><a class="btn btn-primary" href="${esc(href)}">${icon('send')}E-Mail öffnen</a>`,
+        onMount: (m) => m.querySelector('[data-x="copy"]').addEventListener('click', () => Files.copy(`An: ${SELLER.email}\nBetreff: ${subject}\n\n${text}`)),
+      }), 250);
+    },
+  });
+};
+
+;
+
 /* === js/proapp.js === */
 /* Schulplan Pro-App: Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen.
    Nur in der eigenen App „Schulplan Pro“. Alles wird auf diesem Gerät gespeichert und berechnet. */
@@ -16721,11 +17184,11 @@ const pzCsv = (rows) => '\uFEFF' + rows.map((r) => r.map((x) => { const t = Stri
 
 const ProApp = {
   wk: 0, cls: '', tick: 0,
-  on() { return edOwn(); },
+  on() { return edOwn() || mxShell(); }, // auch in der Max-Ansicht: Max enthält alles aus der Pro-App
   // Beim ersten Start: eigene Farbwelt (Aurora, Violett)
   init() {
     const st = S.settings;
-    if (st.proInit || edMax()) return;
+    if (st.proInit || mxShell()) return;
     st.proInit = true;
     st.themeColor = 'aurora';
     save();
@@ -16915,13 +17378,13 @@ const ProApp = {
     if (typeof PRO_TOOLS !== 'undefined') h += `<div class="section-title">${icon('gem')}Klassenleitung & Unterricht</div><div class="card pad0"><div class="list">${PRO_TOOLS.map((t) => tool(t.ic, t.l, t.s, '/pro/' + t.id)).join('')}</div></div>`;
     h += `<div class="section-title">${icon('palette')}Premium-Farbwelten</div><div class="card"><div class="themes">${PRO_THEMES.map((t) => `<label class="theme-o"><input type="radio" name="pth" ${S.settings.themeColor === t.v ? 'checked' : ''} data-act="pro-theme" data-v="${t.v}"><span style="--ta:${t.a};--tb:${t.b}">${icon('check')}</span><small>${esc(t.l)}</small></label>`).join('')}</div></div>`;
     h += `<div class="pro-actions"><button class="btn btn-block" data-act="acc-license">${icon('key')}Lizenzschlüssel ändern</button></div>`;
-    h += `<div class="section-title">${icon('sparkles')}Schulplan und Pro im Vergleich</div>${proCompareTable()}`;
+    h += `<div class="section-title">${icon('sparkles')}Schulplan, Pro und Max im Vergleich</div>${proCompareTable()}${MaxAbo.card()}`;
     h += `<div class="card"><p class="small text2" style="margin:0">Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro</a> und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>. Alle Daten bleiben auf diesem Gerät.</p></div>`;
     return { title: 'Schulplan Pro', tab: 'more', icon: 'gem', back: true, html: h };
   },
-  // Pro-Werkzeuge gibt es nur in der Pro-App
+  // Pro-Werkzeuge gibt es nur in der Pro-App und mit dem Max-Abo
   only(title, ic, fn) {
-    if (ProApp.on()) return fn();
+    if (ProApp.on() || MaxAbo.active()) return fn();
     return { title, icon: ic, tab: 'more', back: true, html: `<div class="pro-lock"><div class="pro-lock-ic">${icon('gem')}</div><h2>${esc(title)} gibt es in der Schulplan Pro-App</h2><p class="text2">Die Pro-App ist eine eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen.</p><div class="btn-row center"><button class="btn btn-primary" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button><button class="btn" data-nav="/pro">Mehr erfahren</button></div></div>` };
   },
 };
@@ -20111,7 +20574,7 @@ App.def('/studio', () => {
   }
   h += `<p class="small text2 stg-foot">${icon('shield-check')} Designs, Fotos und Bilder bleiben auf deinem Gerät und sind in deiner Datensicherung enthalten. Fotos von Schüler:innen nur mit Einwilligung verwenden.</p>`;
   return {
-    title: 'Designstudio', icon: 'palette', tab: 'more', html: h, sub: typeof edMax === 'function' && edMax() ? 'Alle Vorlagen und Werkzeuge' : pro ? 'Mit Schulplan Pro' : '',
+    title: 'Designstudio', icon: 'palette', tab: 'more', html: h, sub: typeof mxShell === 'function' && mxShell() ? 'Alle Vorlagen und Werkzeuge' : pro ? 'Mit Schulplan Pro' : '',
     actions: [{ icon: 'file-plus', act: 'st-blank', label: 'Neues Design' }],
     mount: () => Studio.mountGallery(),
   };
@@ -24407,8 +24870,8 @@ const Update = {
     if (typeof EDITION !== 'undefined' && EDITION === 'kids') {
       return CHANGELOG.map((c) => ({ v: c.v, items: c.items.filter((n) => /^Schulplan Kids: /.test(n)).map((n) => n.replace(/^Schulplan Kids: /, '')) })).filter((c) => c.items.length);
     }
-    const own = /^Schulplan Max: /, max = updMax();
-    return CHANGELOG.map((c) => ({ ...c, items: c.items.filter((n) => max ? !/^Neu als eigene App: Schulplan Max/.test(n) : !own.test(n)).map((n) => n.replace(own, '')) }));
+    const own = /^Schulplan Max: /, max = typeof mxShell === 'function' && mxShell();
+    return CHANGELOG.map((c) => ({ ...c, items: c.items.filter((n) => max ? !(updMax() && /^Neu( als eigene App)?: Schulplan Max/.test(n)) : !own.test(n)).map((n) => n.replace(own, '')) })).filter((c) => c.items.length);
   },
   logHTML() {
     const raw = Update.q.trim(), q = raw.toLowerCase(), cur = Update.versionName();
@@ -24805,22 +25268,9 @@ const ProLicense = {
   },
   // Schulplan Max: Lizenzschlüssel und Zugangspasswort (einmal beim Freischalten)
   async activateMax(raw, pass) {
-    if (MaxTry.left()) return 'wait';
-    const no = (r) => { MaxTry.fail(); return MaxTry.left() ? 'wait' : r; };
-    const at = new Date().toISOString();
-    if (!/^SPP1-/i.test(raw)) {
-      if (!(await masterKeyIs('max', raw))) return no('invalid');
-      if (!(await maxPassIs(pass, MAX_PASS, raw))) return no('pass');
-      Object.assign(ProLicense.st(), { ok: true, master: true, key: '', name: '', no: '', until: '', at });
-    } else {
-      const p = typeof Pro !== 'undefined' ? await Pro.verify(raw) : null;
-      if (!p) return no('invalid');
-      if (p.payload.p !== 'max') return 'pro';
-      if (p.payload.u < today()) return 'expired';
-      if (p.payload.z && !(await maxPassIs(pass, p.payload.z))) return no('pass');
-      Object.assign(ProLicense.st(), { ok: true, master: false, key: p.key, name: p.payload.n || '', no: p.payload.no || '', until: p.payload.u, at });
-    }
-    MaxTry.set(null);
+    const r = await maxKeyCheck(raw, pass);
+    if (typeof r === 'string') return r;
+    Object.assign(ProLicense.st(), r);
     save();
     return 'ok';
   },
@@ -24842,18 +25292,20 @@ const AppLicense = {
   // eigener Schlüssel der normalen Schulplan-App (gilt nur dort, nicht in Demo und Pro-App)
   plan() { const k = S.settings && S.settings.planKey; return !!(k && k.ok); },
   ok() {
-    if (edOwn()) return ProLicense.ok();
+    if (edOwn()) return ProLicense.ok() || MaxAbo.keyActive();
     if (!AppLicense.full()) return true;
-    return AppLicense.plan() || (typeof License !== 'undefined' && License.active()) || ProLicense.ok() || (typeof Pro !== 'undefined' && Pro.keyActive());
+    return AppLicense.plan() || (typeof License !== 'undefined' && License.active()) || ProLicense.ok() || (typeof Pro !== 'undefined' && Pro.keyActive()) || MaxAbo.keyActive();
   },
   // Datum, an dem der zuletzt gültige befristete Schlüssel abgelaufen ist (sonst '')
   expired() {
-    if (edOwn()) return ProLicense.expired() ? ProLicense.st().until : '';
-    if (!AppLicense.full() || AppLicense.ok() || typeof Pro === 'undefined') return '';
-    const p = Pro.st();
-    return p.ok && !p.master && p.until && today() > p.until ? p.until : '';
+    if (AppLicense.ok()) return '';
+    const ex = (p) => (p.ok && !p.master && p.until && today() > p.until ? p.until : ''), max = MaxAbo.avail() ? ex(MaxAbo.get()) : '';
+    if (edOwn()) return [ex(ProLicense.st()), max].sort().pop();
+    if (!AppLicense.full() || typeof Pro === 'undefined') return '';
+    return [ex(Pro.st()), max].sort().pop();
   },
   label() {
+    if (MaxAbo.keyActive() && !(edOwn() && ProLicense.ok())) { const p = MaxAbo.get(); return p.master ? 'Max-Schlüssel · unbegrenzt' : 'Max-Schlüssel · gültig bis ' + fmtD(p.until); }
     if (edOwn()) return ProLicense.label();
     if (!AppLicense.full()) return '';
     if (AppLicense.plan()) return 'Schulplan-Schlüssel · unbegrenzt';
@@ -24865,9 +25317,12 @@ const AppLicense = {
     return ex ? 'Lizenz abgelaufen am ' + fmtD(ex) : 'Noch keine Lizenz';
   },
   async activate(key, pass) {
-    if (edOwn()) return ProLicense.activate(key, pass);
     const raw = String(key || '').trim();
+    if (edMax()) return ProLicense.activate(key, pass);
     if (!raw) return 'empty';
+    // Ein Max-Schlüssel (mit Zugangspasswort) schaltet auch Schulplan und Schulplan Pro frei
+    if (/^SPP1-/i.test(raw) && (await MaxAbo.isKey(raw))) return MaxAbo.activate(raw, pass);
+    if (edOwn()) { const r = await ProLicense.activate(key, pass); return r === 'invalid' ? MaxAbo.activate(raw, pass, true) : r; }
     if (/^SPL1-/i.test(raw)) return (await License.activate(raw)) ? 'ok' : 'invalid';
     if (/^SPP1-/i.test(raw)) return typeof Pro !== 'undefined' ? Pro.activate(raw) : 'invalid';
     if (await masterKeyIs('plan', raw)) {
@@ -24882,7 +25337,7 @@ const AppLicense = {
       save();
       return 'ok';
     }
-    return 'invalid';
+    return MaxAbo.activate(raw, pass, true);
   },
 };
 
@@ -24944,7 +25399,7 @@ const Account = {
   },
   // Alle Daten von diesem Gerät entfernen (neues Konto oder Konto löschen)
   wipe(keepLicense) {
-    const lic = { proApp: S.settings.proApp, maxApp: S.settings.maxApp, license: S.settings.license, pro: S.settings.pro };
+    const lic = { proApp: S.settings.proApp, maxApp: S.settings.maxApp, license: S.settings.license, pro: S.settings.pro, maxAbo: S.settings.maxAbo };
     const look = { theme: S.settings.theme, themeColor: S.settings.themeColor, kidsInit: S.settings.kidsInit };
     const done = App.onWipe ? App.onWipe() : null; // eigene Speicher einer Ausgabe leeren
     Store.replace(authKids() ? {} : defaultData(), { fresh: true });
@@ -24962,7 +25417,8 @@ const Account = {
       document.body.classList.add('edition-kids');
       if (!S.settings.kidsInit) { S.settings.themeColor = 'koralle'; applyTheme(); }
     }
-    if (edOwn()) { document.body.classList.add('edition-' + authEd()); ProApp.init(); }
+    if (mxShell()) document.body.classList.add('edition-max');
+    if (edOwn()) { if (!mxShell()) document.body.classList.add('edition-' + authEd()); ProApp.init(); }
     document.title = authAppName();
     setTimeout(() => Native.call('appReady'), 0);
     Auth.open({ mode: 'login', done: cont });
@@ -25047,12 +25503,12 @@ const Auth = {
     const old = !pro && !ex && (Account.signedIn() || S.settings.onboarded);
     return `<div class="au-ic">${icon(pro ? authAppIcon() : 'key')}</div>
       <h2>${esc(authAppName())} freischalten</h2>
-      <p class="au-lead">${max ? 'Gib deinen Lizenzschlüssel und das Zugangspasswort ein. Das brauchst du nur beim ersten Mal.' : pro ? 'Gib deinen Lizenzschlüssel ein. Danach meldest du dich an – wie bei Schulplan.' : 'Gib den Lizenzschlüssel ein – zum Beispiel aus der Schullizenz deiner Schule. Ein Pro-Schlüssel funktioniert auch.' + (Account.signedIn() ? '' : ' Danach meldest du dich an.')}</p>
+      <p class="au-lead">${max ? 'Gib deinen Lizenzschlüssel und das Zugangspasswort ein. Das brauchst du nur beim ersten Mal.' : pro ? 'Gib deinen Lizenzschlüssel ein. Danach meldest du dich an – wie bei Schulplan.' : 'Gib den Lizenzschlüssel ein – zum Beispiel aus der Schullizenz deiner Schule. Ein Pro-Schlüssel oder ein Max-Schlüssel funktioniert auch.' + (Account.signedIn() ? '' : ' Danach meldest du dich an.')}</p>
       ${old ? `<div class="banner">${icon('info')}<div>Neu: Schulplan wird jetzt mit einem Lizenzschlüssel freigeschaltet. Deine Daten bleiben erhalten – du kannst sie jederzeit sichern.</div></div>` : ''}
       ${ex ? `<div class="banner warn">${icon('hourglass')}<div>Deine Lizenz ist am ${fmtD(ex)} abgelaufen. Deine Daten bleiben erhalten – gib einen neuen Schlüssel ein.</div></div>` : ''}
       <form class="au-f" novalidate autocomplete="off">
         <label class="field"><span>Lizenzschlüssel</span><input id="au-key" class="au-key" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" enterkeyhint="go"></label>
-        ${max ? `<label class="field"><span>Zugangspasswort</span><span class="au-pw"><input id="au-pass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Passwort" enterkeyhint="go"><button type="button" data-au="eye" aria-label="Passwort anzeigen">${icon('eye')}</button></span></label>` : ''}
+        ${max || MaxAbo.avail() ? `<label class="field" id="au-pass-f" ${max ? '' : 'hidden'}><span>Zugangspasswort</span><span class="au-pw"><input id="au-pass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Passwort" enterkeyhint="go"><button type="button" data-au="eye" aria-label="Passwort anzeigen">${icon('eye')}</button></span></label>` : ''}
         <div class="au-err" id="au-err" role="alert" hidden></div>
         <button class="btn btn-primary btn-block btn-lg" type="submit">${icon(max ? 'lock-open' : 'key')}<span>Freischalten</span></button>
       </form>
@@ -25287,18 +25743,25 @@ const Auth = {
     const v = inp.value.trim();
     if (!v) { Auth.err('Bitte gib deinen Lizenzschlüssel ein.'); inp.focus(); return; }
     const pw = Auth.el.querySelector('#au-pass');
-    if (pw && !pw.value.trim()) { Auth.err('Bitte gib das Zugangspasswort ein.'); pw.focus(); return; }
+    const pf = Auth.el.querySelector('#au-pass-f');
+    if (pw && !pf.hidden && !pw.value.trim()) { Auth.err('Bitte gib das Zugangspasswort ein.'); pw.focus(); return; }
     Auth.wait(true);
     let r;
-    try { r = await AppLicense.activate(v, pw ? pw.value : ''); } catch (e) { r = 'invalid'; }
+    try { r = await AppLicense.activate(v, pw && !pf.hidden ? pw.value : ''); } catch (e) { r = 'invalid'; }
     Auth.wait(false);
+    if (r === 'needpass') {
+      pf.hidden = false; Auth.err('');
+      UI.toast('Das ist ein Schlüssel für Schulplan Max. Gib noch das Zugangspasswort ein.', { ms: 5000 });
+      pw.focus();
+      return;
+    }
     if (r === 'ok') {
       Native.call('vibrate', 40);
       UI.toast(authAppName() + ' ist freigeschaltet ✓');
       if (Account.signedIn()) Auth.finish(); else Auth.go('start');
       return;
     }
-    Auth.err(r === 'wait' ? MaxTry.text() : r === 'pass' ? 'Das Zugangspasswort stimmt nicht. Achte auf Groß- und Kleinschreibung.' : r === 'pro' ? 'Das ist ein Schlüssel für Schulplan Pro. Schulplan Max braucht einen eigenen Schlüssel.' : r === 'expired' ? 'Dieser Schlüssel ist abgelaufen. Bitte nutze einen aktuellen Schlüssel.' : 'Dieser Lizenzschlüssel ist ungültig. Prüfe bitte die Schreibweise.');
+    Auth.err(r === 'wait' || r === 'pass' || r === 'pro' ? maxKeyError(r) : r === 'expired' ? 'Dieser Schlüssel ist abgelaufen. Bitte nutze einen aktuellen Schlüssel.' : 'Dieser Lizenzschlüssel ist ungültig. Prüfe bitte die Schreibweise.');
     Auth.shake(r === 'pass' ? pw : inp);
   },
   // Zeigt der Startschritt das Konto auf diesem Gerät (nur „Anmelden“ tippen)?
@@ -25628,10 +26091,12 @@ A['acc-license'] = async () => {
     });
     return;
   }
+  if (mxShell()) { A['max-key'](); return; }
   const v = await UI.prompt('Lizenzschlüssel', { ph: 'XXXX-XXXX-XXXX-XXXX-XXXX', label: `${AppLicense.label()}. Neuen Schlüssel eingeben – deine Daten bleiben erhalten.`, ok: 'Freischalten' });
   if (v === null || !v.trim()) return;
   const r = await AppLicense.activate(v);
-  if (r === 'ok') { UI.toast('Lizenz aktualisiert ✓'); App.refresh(); return; }
+  if (r === 'needpass' || r === 'wait') { A['max-key'](null, null, v.trim()); return; }
+  if (r === 'ok') { UI.toast('Lizenz aktualisiert ✓'); if (!MaxAbo.check()) App.refresh(); return; }
   UI.toast(r === 'expired' ? 'Dieser Schlüssel ist abgelaufen' : 'Dieser Lizenzschlüssel ist ungültig', { type: 'err', ms: 4000 });
 };
 A['acc-signout'] = async () => {
@@ -25650,7 +26115,7 @@ A['acc-delete'] = async () => {
 
 /* === js/max/max.js === */
 /* Schulplan Max – Grundlagen: Schalter, Farben, Daten, eigene Seiten.
-   Max.on() ist der einzige Schalter: Wer Max später auch in Schulplan freischaltet, ändert nur diese Stelle. */
+   Max.on() ist der Schalter: Max-App oder Max-Ansicht mit dem Max-Abo in Schulplan und Schulplan Pro (js/maxabo.js). */
 'use strict';
 
 // Akzentfarben: Befehlsknopf, neue Meldungen, Heute-Markierung. a = Farbe (hell und dunkel gleich), Schrift darauf ist immer dunkel
@@ -25703,7 +26168,9 @@ const Max = {
   rev: 0, // zählt jede Änderung an den Daten
   // Teures Ergebnis merken, bis sich Daten oder Tag ändern
   memo(fn) { let k = null, v; return () => { const n = Max.rev + '|' + today() + '|' + S.created; if (n !== k) { v = fn(); k = n; } return v; }; },
-  on() { return edMax(); },
+  on() { return mxShell(); },
+  // Eigener Speicher je App: Im Browser liegen Max-App, Schulplan und Schulplan Pro nebeneinander
+  own: (n) => mxOwn(n),
   // Alle Daten von Schulplan Max liegen unter S.max
   st() { if (!S.max || typeof S.max !== 'object') S.max = {}; return S.max; },
   part(name, def) { const m = Max.st(); if (m[name] == null || typeof m[name] !== 'object') m[name] = typeof def === 'function' ? def() : deepCopy(def); return m[name]; },
@@ -25767,8 +26234,11 @@ const Max = {
   },
   // Beim ersten Start: Gelb, danach frei wählbar
   init() {
-    const st = S.settings;
-    if (!MX_BOARDS.some((b) => b.v === st.themeColor)) st.themeColor = 'gelb';
+    const st = S.settings, is = (v) => MX_BOARDS.some((b) => b.v === v);
+    if (is(st.themeColor)) return;
+    // Mit dem Max-Abo: eigene Farbe von Schulplan merken, sie gilt wieder in der normalen Ansicht
+    if (!edMax()) { if (st.themeColor == null) delete st.baseColor; else st.baseColor = st.themeColor; }
+    st.themeColor = !edMax() && is(st.maxColor) ? st.maxColor : 'gelb';
   },
 };
 
@@ -25812,10 +26282,7 @@ const MX_DETAIL = [
 // Seiten, die immer die ganze Breite brauchen (neben ihnen geht nichts auf)
 const MX_SOLO = [/^\/(studio|update|upgrade|legal|about)(\/|$)/, /^\/mx\/(cockpit|tafel|zeugnis|sitz|quiz)(\/|$)/, /^\/tool\//];
 
-// Zeichen der App: M mit farbiger Spitze
-const mxLogo = (bg = 'var(--nav)', a = '#fff', v = 'var(--hi)') => `<svg class="mx-logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="${bg}"/><path d="M11.4 12.2 20 22.5 28.6 12.2" fill="none" stroke="${v}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.2" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/><rect x="25.4" y="9" width="6.4" height="22" rx="3.2" fill="${a}"/></svg>`;
-// Dasselbe Zeichen als Symbol, z. B. auf der Anmeldeseite
-ICONS['max-logo'] = '<g stroke="none"><path d="M3.9 4.9 12 14.5l8.1-9.6" fill="none" stroke="var(--hi)" stroke-width="5.7"/><rect x="1" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/><rect x="17.2" y="2" width="5.8" height="20" rx="2.9" fill="#fff"/></g>';
+// Zeichen der App (M mit farbiger Spitze): mxLogo und 'max-logo' stehen in js/maxabo.js
 if (Max.on()) window.authAppIcon = () => 'max-logo';
 
 const MxShell = {
@@ -26258,6 +26725,7 @@ const MxHome = {
 const MxImport = {
   pc: undefined,
   found() {
+    if (!edMax()) return null; // mit dem Max-Abo sind es schon dieselben Daten
     if (window.SCHULPLAN_DESKTOP === true) {
       if (MxImport.pc === undefined) { MxImport.pc = null; try { const d = JSON.parse(Native.call('mxOld') || 'null'); if (d && Array.isArray(d.classes) && d.classes.length) MxImport.pc = { name: 'Schulplan', d }; } catch (e) { /* egal */ } }
       return MxImport.pc;
@@ -26548,39 +27016,6 @@ const MxToc = {
   row(e, col) { return `<button ${e.act ? `data-act="${e.act}"` : `data-nav="${e.nav}"${e.root ? ' data-root' : ''}`} data-find="${esc((e.l + ' ' + (e.k || '')).toLowerCase())}">${mxIc(ICONS[e.i] ? e.i : 'circle', col)}<span>${esc(e.l)}</span>${e.n ? `<em class="${e.hot ? 'hot' : ''}">${e.n}</em>` : ''}</button>`; },
 };
 
-// Die 24 Funktionen von Max: für die Seite „Schulplan Max“ (Texte wie im Funktionsplan)
-const MX_FEATURES = [
-  { t: 'Neues Aussehen', c: MX_GC.App, l: [
-    { l: 'Startseite aus Kacheln', s: 'Verschieben, vergrößern, färben', i: 'layout-dashboard', nav: '/today' },
-    { l: 'Ein Feld für alles', s: 'Suchen und Befehle auf jeder Seite', i: 'search', act: 'mx-cmd' },
-    { l: 'Liste und Details nebeneinander', s: 'Am PC und auf dem Tablet quer', i: 'columns-2', nav: '/classes' },
-    { l: 'Stunden-Cockpit', s: 'Sitzplan, Anwesenheit und Timer im Vollbild', i: 'gauge', nav: '/mx/cockpit' },
-    { l: 'Beamer-Modus', s: 'Eigene Ansicht für die Klasse', i: 'presentation', nav: '/mx/beamer' }] },
-  { t: 'Zeit sparen', c: MX_GC.Organisation, l: [
-    { l: 'Handy und PC gleich', s: 'Verschlüsselt über deine eigene Cloud', i: 'monitor-smartphone', nav: '/mx/sync' },
-    { l: 'Automatik', s: 'Legt fertige Briefe und Aufgaben bereit', i: 'zap', nav: '/mx/auto' },
-    { l: 'Serienbriefe', s: 'Mit Noten und Fehlzeiten je Kind', i: 'mails', nav: '/mx/briefe' },
-    { l: 'Vertretungs-Vorschlag', s: 'Wer in der Stunde frei hat', i: 'user-round-search', nav: '/mx/vertretung' },
-    { l: 'Dateien zur Stunde', s: 'Fotos und Dokumente ablegen', i: 'paperclip', nav: '/mx/ablage' }] },
-  { t: 'Noten und Zeugnis', c: MX_GC.Noten, l: [
-    { l: 'Zeugnis-Assistent', s: 'Die ganze Klasse in einem Rutsch', i: 'scroll-text', nav: '/mx/zeugnis' },
-    { l: 'Was wäre, wenn …', s: 'Noten vorausberechnen', i: 'calculator', nav: '/mx/was' },
-    { l: 'Noten-Warnung', s: 'Zeigt, bei wem es schlechter wird', i: 'trending-down', nav: '/mx/verlauf' },
-    { l: 'Schülerakte', s: 'Zeitleiste für das Elterngespräch', i: 'folder-open', nav: '/mx/akte' },
-    { l: 'Ankreuztests', s: 'Mit der Kamera auswerten', i: 'scan-line', nav: '/mx/test' }] },
-  { t: 'Unterricht', c: MX_GC.Unterricht, l: [
-    { l: 'Jahresplaner', s: 'Verteilt den Stoff und rechnet Ferien ein', i: 'calendar-range', nav: '/mx/jahr' },
-    { l: 'Sitzplan mit Regeln', s: 'Zum Beispiel: Ben nicht neben Tim', i: 'armchair', nav: '/mx/sitz' },
-    { l: 'Digitale Tafel', s: 'Schreiben, zeichnen, speichern', i: 'pen-tool', nav: '/mx/tafel' },
-    { l: 'Ausflugs-Planer', s: 'Kosten, Zimmer und Packliste', i: 'bus', nav: '/mx/ausflug' }] },
-  { t: 'Eltern und Kinder', c: MX_GC['Eltern und Kinder'], l: [
-    { l: 'Eltern stimmen zu', s: 'Mit Unterschrift in Schulplan Kids', i: 'signature', nav: '/mx/fragen/ja' },
-    { l: 'Sprechtag', s: 'Eltern wählen ihren Termin selbst', i: 'calendar-clock', nav: '/mx/sprechtag' },
-    { l: 'Umfragen', s: 'Antworten zählen sich von selbst', i: 'vote', nav: '/mx/fragen/wahl' },
-    { l: 'Monatsbericht', s: 'Für jedes Kind, fertig zum Senden', i: 'file-heart', nav: '/mx/bericht' },
-    { l: 'Lernkarten und Quiz', s: 'Mit Abzeichen in Schulplan Kids', i: 'layers', nav: '/mx/karten' }] },
-];
-
 const MxPages = {
   // Nächste Stunde einer Klasse: { d, l, t } oder null
   next(c) {
@@ -26663,16 +27098,16 @@ if (Max.on()) {
     return v;
   });
   Max.page('/pro', () => {
-    const p = ProLicense.st(), ok = ProLicense.ok(), have = MX_FEATURES.reduce((n, g) => n + g.l.length, 0);
+    const abo = !edMax(), p = abo ? MaxAbo.get() : ProLicense.st(), ok = abo || ProLicense.ok(), have = MAX_FEATURES.reduce((n, g) => n + g.l.length, 0);
     const row = (f) => { const go = f.act || App.match(f.nav.split('?')[0]); return `<button ${go ? (f.act ? `data-act="${f.act}"` : `data-nav="${f.nav}"`) : 'disabled'}>${mxIc(ICONS[f.i] ? f.i : 'circle', f.c)}<span>${esc(f.l)}<small>${esc(f.s)}</small></span></button>`; };
     return { title: 'Schulplan Max', tab: 'more', back: true, html: `
       <div class="hero mxp" style="--tc:var(--nav);--ti:var(--on-nav);--ts:var(--nav2);--tm:var(--nav-dim)">${mxLogo('var(--nav2)')}<div><h2>Schulplan Max</h2><p>Alles aus Schulplan und Pro, dazu ${have} Funktionen, die es nur hier gibt.</p>
-        <p class="mxp-l">${icon(ok ? 'badge-check' : 'triangle-alert')}${esc(ProLicense.label())}${ok && p.at ? `, seit ${fmtD(String(p.at).slice(0, 10))}` : ''}</p></div></div>
-      <div class="toc mxp-f">${MX_FEATURES.map((g) => `<section><h2>${esc(g.t)}</h2><div class="card toc-l">${g.l.map((f) => row({ c: g.c, ...f })).join('')}</div></section>`).join('')}</div>
-      <div class="section-title">Lizenz</div><div class="card pad0"><div class="list">
+        <p class="mxp-l">${icon(ok ? 'badge-check' : 'triangle-alert')}${esc(abo ? MaxAbo.label() : ProLicense.label())}${ok && p.at && (!abo || MaxAbo.status() === 'on') ? `, seit ${fmtD(String(p.at).slice(0, 10))}` : ''}</p></div></div>
+      <div class="toc mxp-f">${MAX_FEATURES.map((g) => `<section><h2>${esc(g.t)}</h2><div class="card toc-l">${g.l.map((f) => row({ c: g.c, ...f })).join('')}</div></section>`).join('')}</div>
+      ${abo ? MaxAbo.shellSection() : `<div class="section-title">Lizenz</div><div class="card pad0"><div class="list">
         ${setItem('key', 'Lizenzschlüssel ändern', 'Mit Schlüssel und Zugangspasswort', 'data-act="acc-license"')}
         ${setItem('scale', 'Bedingungen', 'AGB, Datenschutz und Impressum', 'data-nav="/legal"')}
-      </div></div>` };
+      </div></div>`}` };
   });
   Max.page('/about', () => {
     return { title: 'Über die App', tab: 'more', back: true, html: `
@@ -27385,7 +27820,7 @@ const MxBeamer = {
   },
   boot() {
     if (MxBeamer.ch || !window.BroadcastChannel) return;
-    MxBeamer.ch = new BroadcastChannel('schulplan-max-beamer');
+    MxBeamer.ch = new BroadcastChannel('schulplan-max-beamer' + location.pathname.replace(/[^/]*$/, ''));
     MxBeamer.ch.onmessage = (e) => { const t = e.data && e.data.t; if (t === 'da') { MxBeamer.open = true; MxBeamer.send(true); MxBeamer.state(); } else if (t === 'weg') { MxBeamer.open = false; MxBeamer.state(); } };
   },
   draw() {
@@ -27467,37 +27902,6 @@ if (Max.on()) {
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#bm-full') && !Native.has) MxBeamer.shut(); });
   window.addEventListener('resize', () => { const e = document.querySelector('#bm-full .bm-scr'); if (e) BmScreen.fit(e); });
 }
-
-;
-
-/* === js/max/db.js === */
-/* Schulplan Max – Ablage im Browser-Speicher (IndexedDB) für Dateien, Fotos und den Geräte-Abgleich */
-'use strict';
-const MxDB = {
-  _p: null,
-  open() {
-    if (MxDB._p) return MxDB._p;
-    MxDB._p = new Promise((res, rej) => {
-      if (!window.indexedDB) { rej(new Error('Kein Speicher für Dateien')); return; }
-      const r = indexedDB.open('schulplan-max', 1);
-      r.onupgradeneeded = () => { ['kv', 'files'].forEach((n) => { if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n); }); };
-      r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); MxDB._p = null; }; res(r.result); };
-      r.onerror = () => { MxDB._p = null; rej(r.error || new Error('Speicher nicht verfügbar')); };
-    });
-    return MxDB._p;
-  },
-  async _do(store, mode, fn) {
-    const db = await MxDB.open();
-    return new Promise((res, rej) => { const t = db.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => res(q && q.result); t.onabort = t.onerror = () => rej(t.error || new Error('Speichern fehlgeschlagen')); });
-  },
-  get: (store, key) => MxDB._do(store, 'readonly', (s) => s.get(key)),
-  set: (store, key, val) => MxDB._do(store, 'readwrite', (s) => s.put(val, key)),
-  del: (store, key) => MxDB._do(store, 'readwrite', (s) => s.delete(key)),
-  keys: (store) => MxDB._do(store, 'readonly', (s) => s.getAllKeys()),
-  clear: (store) => MxDB._do(store, 'readwrite', (s) => s.clear()),
-  // Browser bitten, die Dateien nicht bei Platzmangel zu löschen
-  async keep() { try { if (navigator.storage && navigator.storage.persist) return await navigator.storage.persist(); } catch (e) { /* egal */ } return false; },
-};
 
 ;
 
@@ -27592,13 +27996,13 @@ if (typeof module !== 'undefined') module.exports = MxMerge;
 'use strict';
 
 // Bleibt auf jedem Gerät eigen: Konto, Lizenzen, Sperre, Aussehen, Kacheln
-const SY_OWN = ['account', 'proApp', 'maxApp', 'consent', 'license', 'planKey', 'pro', 'onboarded', 'pin', 'secure', 'lockDelay', 'theme', 'fontScale', 'lastBackup', 'updateUrl', 'updAuto', 'updNews', 'seenVersion', 'appBadge', 'startTab', 'ai', 'teamPromoHidden', 'kidsInit'];
+const SY_OWN = ['account', 'proApp', 'maxApp', 'maxAbo', 'baseColor', 'maxColor', 'proInit', 'consent', 'license', 'planKey', 'pro', 'onboarded', 'pin', 'secure', 'lockDelay', 'theme', 'fontScale', 'lastBackup', 'updateUrl', 'updAuto', 'updNews', 'seenVersion', 'appBadge', 'startTab', 'ai', 'teamPromoHidden', 'kidsInit'];
 const SY_OWN_MAX = ['home', 'cmd', 'beamer'];
 const SY_NAMES = { classes: ['Klasse', 'Klassen'], students: ['Kind', 'Kinder'], assessments: ['Arbeit mit Noten', 'Arbeiten mit Noten'], attendance: ['Anwesenheitsliste', 'Anwesenheitslisten'], lessons: ['Klassenbuch-Eintrag', 'Klassenbuch-Einträge'], homework: ['Hausaufgabe', 'Hausaufgaben'], tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], notes: ['Notiz', 'Notizen'], observations: ['Beobachtung', 'Beobachtungen'], timetable: ['Stunde im Stundenplan', 'Stunden im Stundenplan'], talks: ['Gespräch', 'Gespräche'], units: ['Unterrichtsreihe', 'Unterrichtsreihen'], subjects: ['Fach', 'Fächer'], changes: ['Planänderung', 'Planänderungen'] };
 const syHash = (s) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 
 const MxSync = {
-  KEY: 'sp-max-sync', FILE: 'Schulplan-Max-Abgleich.json', _c: undefined, busy: false, again: false, waits: {}, pend: null, applying: false,
+  KEY: Max.own('sp-max-sync'), FILE: 'Schulplan-Max-Abgleich.json', _c: undefined, busy: false, again: false, waits: {}, pend: null, applying: false,
   cfg() { if (MxSync._c === undefined) { try { MxSync._c = JSON.parse(localStorage.getItem(MxSync.KEY)) || null; } catch (e) { MxSync._c = null; } } return MxSync._c; },
   put(c) { MxSync._c = c; try { if (c) localStorage.setItem(MxSync.KEY, JSON.stringify(c)); else localStorage.removeItem(MxSync.KEY); } catch (e) { /* voll */ } },
   on() { return !!MxSync.cfg(); },
@@ -28398,30 +28802,11 @@ const MxFiles = {
   },
   cam(on, after) { const ids = []; return MxCam.open({ multi: true, hint: MxFiles.place(on).t, shot: async (b) => { ids.push(...await MxFiles.add([b], on, { quiet: true })); }, close: () => { if (ids.length) { App.refresh(); UI.toast(ids.length === 1 ? 'Foto abgelegt' : `${ids.length} Fotos abgelegt`, { undo: () => MxFiles.remove(ids, true) }); } if (after) after(ids); } }); },
   async pick(on) { const l = await MxCam.pick('', true); if (l.length) { await MxFiles.add(l, on); App.refresh(); } },
-  // Alles, wozu ein Inhalt nur auf diesem Gerät liegt: Dateien und die Bilder der Ankreuztests
-  have() { return new Set([...MxFiles.st().list.map((f) => f.id), ...((S.max.tests || {}).list || []).flatMap((t) => [...Object.keys(t.res || {}), ...(t.loose || []).map((x) => x.id)].map((k) => `scan:${t.id}:${k}`))]); },
-  del: (k) => MxDB.del(k.startsWith('scan:') ? 'kv' : 'files', k).catch(() => {}),
-  // Kind oder Klasse gelöscht: Inhalte gehen mit, sobald „Rückgängig“ nicht mehr geht. Wird die App vorher geschlossen, beim nächsten Start.
-  wait: 20000,
-  forget() {
-    const was = MxFiles.have();
-    setTimeout(async () => {
-      const is = MxFiles.have(), l = [...was].filter((k) => !is.has(k)); if (!l.length) return;
-      await MxDB.set('kv', 'del', [...((await MxDB.get('kv', 'del').catch(() => null)) || []), ...l]).catch(() => {}); setTimeout(() => MxFiles.purge(), MxFiles.wait);
-    });
-  },
-  async purge() { const l = (await MxDB.get('kv', 'del').catch(() => null)) || [], is = MxFiles.have(); for (const k of l) if (!is.has(k)) { await MxFiles.del(k); MxFiles.cache.delete(k); } if (l.length) await MxDB.del('kv', 'del').catch(() => {}); },
-  // Inhalte ohne Eintrag nach zwei Wochen aufräumen
-  async tidy() {
-    await MxFiles.purge(); const have = MxFiles.have(), keys = [...await MxDB.keys('files').catch(() => []), ...(await MxDB.keys('kv').catch(() => [])).filter((k) => String(k).startsWith('scan:'))], o = (await MxDB.get('kv', 'orph').catch(() => null)) || {}, n = {};
-    for (const k of keys) { if (have.has(k)) continue; if (o[k] && daysBetween(o[k], today()) > 14) await MxFiles.del(k); else n[k] = o[k] || today(); }
-    await MxDB.set('kv', 'orph', n).catch(() => {});
-  },
 };
 
 if (Max.on()) {
   App.def('/mx/ablage', () => MxFiles.page()); App.def('/mx/ablage/:id', (p) => MxFiles.one(p));
-  Max.onDraw.push((el) => MxFiles.paint(el)); Max.onBoot.push(() => setTimeout(() => MxFiles.tidy().catch(() => {}), 9000)); App.onForget = () => MxFiles.forget();
+  Max.onDraw.push((el) => MxFiles.paint(el)); Max.onBoot.push(() => setTimeout(() => MxKeep.tidy().catch(() => {}), 9000)); App.onForget = () => MxKeep.forget(); MxKeep.onDel = (k) => MxFiles.cache.delete(k);
   const on_ = (el) => { try { return JSON.parse(el.dataset.on); } catch (e) { return null; } };
   A['fi-cam'] = (el) => MxFiles.cam(on_(el)); A['fi-add'] = (el) => MxFiles.pick(on_(el));
   A['fi-new'] = async () => { const v = await UI.menu('Hinzufügen', [{ l: 'Foto aufnehmen', i: 'camera', v: 'cam' }, { l: 'Fotos oder Dateien auswählen', i: 'paperclip', v: 'file' }]); if (!v) return; if (v === 'file') { const l = await MxCam.pick('', true); if (!l.length) return; const on = await MxFiles.where(); await MxFiles.add(l, on === undefined ? null : on); App.refresh(); return; } setTimeout(async () => { const on = await MxFiles.where(); if (on !== undefined) MxFiles.cam(on); }, 250); };
@@ -30848,12 +31233,16 @@ function askNotificationsOnce() {
 
 // ------------------------------------------------------------------ Native Rückrufe
 App.onPause = () => {
+  if (!S || window.SP_GO) return;
   Store.save.flush();
   Lock.hiddenAt = Date.now();
   // Lehrer-App: Neues für Schulplan Kids gleich verteilen statt erst nach der Wartezeit
   if (typeof KidsFeed !== 'undefined' && KidsFeed.active()) KidsFeed.schedule.flush();
 };
 App.onResume = () => {
+  if (!S || window.SP_GO) return;
+  // Test oder Abo von Max beim Zurückkommen abgelaufen: Ansicht wechseln, aber nicht mitten in einer Eingabe
+  if (!UI.stack.length && !(typeof Auth !== 'undefined' && Auth.active) && MaxAbo.check()) return;
   Lock.maybeLock();
   if (Date.now() - Update.lastCheck > 3 * 3600000) Update.check(true);
   if (Update.state === 'permission') Native.call('installDownloaded');
@@ -30908,11 +31297,15 @@ function navBadges() {
 
 // ------------------------------------------------------------------ Start
 (function boot() {
+  if (window.SP_GO) return; // Die Seite wechselt gerade in die Max-Ansicht (siehe tools/bundle.js, abo())
   Store.load();
+  if (MaxAbo.check()) return; // Max-Abo: gehört die andere Ansicht geöffnet?
   applyTheme();
-  const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else bootMain(); };
+  const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else if (!MaxAbo.check()) bootMain(); };
   // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
   if (typeof Account !== 'undefined') Account.ensure(run); else run();
+  window.SP_UP = 1;
+  if (mxShell() && MaxAbo.avail()) setTimeout(() => MaxAbo.tries(0), 2500); // Start der Max-Ansicht hat geklappt
 }());
 // Schon geöffnete Web-App: Ein Link mit Code (#SPE1…, #SPM1…, #SPK1…) ändert nur den „#“-Teil der Adresse
 window.addEventListener('hashchange', () => {
@@ -30947,7 +31340,7 @@ function bootMain() {
   App.render();
   setTimeout(() => Native.call('appReady'), 0);
   // Nach einem Update oder geänderten Rechtstexten: Zustimmung einholen; Lizenz erneut prüfen
-  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); if (typeof ProApp !== 'undefined' && ProApp.on()) ProLicense.recheck(); }, 120);
+  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); if (typeof ProApp !== 'undefined' && ProApp.on() && (edOwn() || S.settings.proApp)) ProLicense.recheck(); MaxAbo.recheck(); }, 120);
   if (!Lock.unlockedOnce) Lock.maybeLock(true);
   const incoming = Native.has ? Native.call('getIncoming') : '';
   if (incoming) setTimeout(() => App.onIncoming(incoming), 400);
@@ -30961,7 +31354,7 @@ function bootMain() {
   setTimeout(() => { if (Team.on()) ChatCrypto.ensureKeys().catch(() => {}); }, 2500);
   // Neuerungen nach einem Update, Update-Prüfung, Benachrichtigungs-Erlaubnis
   setTimeout(() => {
-    if (!UI.stack.length && !Lock.active) showWhatsNew();
+    if (!UI.stack.length && !Lock.active && !MaxAbo.note()) showWhatsNew();
     Update.check(true);
     askNotificationsOnce();
   }, 1200);

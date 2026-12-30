@@ -3,13 +3,13 @@
 'use strict';
 
 // Bleibt auf jedem Gerät eigen: Konto, Lizenzen, Sperre, Aussehen, Kacheln
-const SY_OWN = ['account', 'proApp', 'maxApp', 'consent', 'license', 'planKey', 'pro', 'onboarded', 'pin', 'secure', 'lockDelay', 'theme', 'fontScale', 'lastBackup', 'updateUrl', 'updAuto', 'updNews', 'seenVersion', 'appBadge', 'startTab', 'ai', 'teamPromoHidden', 'kidsInit'];
+const SY_OWN = ['account', 'proApp', 'maxApp', 'maxAbo', 'baseColor', 'maxColor', 'proInit', 'consent', 'license', 'planKey', 'pro', 'onboarded', 'pin', 'secure', 'lockDelay', 'theme', 'fontScale', 'lastBackup', 'updateUrl', 'updAuto', 'updNews', 'seenVersion', 'appBadge', 'startTab', 'ai', 'teamPromoHidden', 'kidsInit'];
 const SY_OWN_MAX = ['home', 'cmd', 'beamer'];
 const SY_NAMES = { classes: ['Klasse', 'Klassen'], students: ['Kind', 'Kinder'], assessments: ['Arbeit mit Noten', 'Arbeiten mit Noten'], attendance: ['Anwesenheitsliste', 'Anwesenheitslisten'], lessons: ['Klassenbuch-Eintrag', 'Klassenbuch-Einträge'], homework: ['Hausaufgabe', 'Hausaufgaben'], tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], notes: ['Notiz', 'Notizen'], observations: ['Beobachtung', 'Beobachtungen'], timetable: ['Stunde im Stundenplan', 'Stunden im Stundenplan'], talks: ['Gespräch', 'Gespräche'], units: ['Unterrichtsreihe', 'Unterrichtsreihen'], subjects: ['Fach', 'Fächer'], changes: ['Planänderung', 'Planänderungen'] };
 const syHash = (s) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
 
 const MxSync = {
-  KEY: 'sp-max-sync', FILE: 'Schulplan-Max-Abgleich.json', _c: undefined, busy: false, again: false, waits: {}, pend: null, applying: false,
+  KEY: Max.own('sp-max-sync'), FILE: 'Schulplan-Max-Abgleich.json', _c: undefined, busy: false, again: false, waits: {}, pend: null, applying: false,
   cfg() { if (MxSync._c === undefined) { try { MxSync._c = JSON.parse(localStorage.getItem(MxSync.KEY)) || null; } catch (e) { MxSync._c = null; } } return MxSync._c; },
   put(c) { MxSync._c = c; try { if (c) localStorage.setItem(MxSync.KEY, JSON.stringify(c)); else localStorage.removeItem(MxSync.KEY); } catch (e) { /* voll */ } },
   on() { return !!MxSync.cfg(); },

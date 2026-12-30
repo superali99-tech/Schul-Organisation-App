@@ -1,5 +1,5 @@
 /* Schulplan Max – Grundlagen: Schalter, Farben, Daten, eigene Seiten.
-   Max.on() ist der einzige Schalter: Wer Max später auch in Schulplan freischaltet, ändert nur diese Stelle. */
+   Max.on() ist der Schalter: Max-App oder Max-Ansicht mit dem Max-Abo in Schulplan und Schulplan Pro (js/maxabo.js). */
 'use strict';
 
 // Akzentfarben: Befehlsknopf, neue Meldungen, Heute-Markierung. a = Farbe (hell und dunkel gleich), Schrift darauf ist immer dunkel
@@ -52,7 +52,9 @@ const Max = {
   rev: 0, // zählt jede Änderung an den Daten
   // Teures Ergebnis merken, bis sich Daten oder Tag ändern
   memo(fn) { let k = null, v; return () => { const n = Max.rev + '|' + today() + '|' + S.created; if (n !== k) { v = fn(); k = n; } return v; }; },
-  on() { return edMax(); },
+  on() { return mxShell(); },
+  // Eigener Speicher je App: Im Browser liegen Max-App, Schulplan und Schulplan Pro nebeneinander
+  own: (n) => mxOwn(n),
   // Alle Daten von Schulplan Max liegen unter S.max
   st() { if (!S.max || typeof S.max !== 'object') S.max = {}; return S.max; },
   part(name, def) { const m = Max.st(); if (m[name] == null || typeof m[name] !== 'object') m[name] = typeof def === 'function' ? def() : deepCopy(def); return m[name]; },
@@ -116,8 +118,11 @@ const Max = {
   },
   // Beim ersten Start: Gelb, danach frei wählbar
   init() {
-    const st = S.settings;
-    if (!MX_BOARDS.some((b) => b.v === st.themeColor)) st.themeColor = 'gelb';
+    const st = S.settings, is = (v) => MX_BOARDS.some((b) => b.v === v);
+    if (is(st.themeColor)) return;
+    // Mit dem Max-Abo: eigene Farbe von Schulplan merken, sie gilt wieder in der normalen Ansicht
+    if (!edMax()) { if (st.themeColor == null) delete st.baseColor; else st.baseColor = st.themeColor; }
+    st.themeColor = !edMax() && is(st.maxColor) ? st.maxColor : 'gelb';
   },
 };
 

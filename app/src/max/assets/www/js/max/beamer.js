@@ -54,7 +54,7 @@ const MxBeamer = {
   },
   boot() {
     if (MxBeamer.ch || !window.BroadcastChannel) return;
-    MxBeamer.ch = new BroadcastChannel('schulplan-max-beamer');
+    MxBeamer.ch = new BroadcastChannel('schulplan-max-beamer' + location.pathname.replace(/[^/]*$/, ''));
     MxBeamer.ch.onmessage = (e) => { const t = e.data && e.data.t; if (t === 'da') { MxBeamer.open = true; MxBeamer.send(true); MxBeamer.state(); } else if (t === 'weg') { MxBeamer.open = false; MxBeamer.state(); } };
   },
   draw() {

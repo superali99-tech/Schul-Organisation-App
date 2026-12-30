@@ -213,12 +213,16 @@ function askNotificationsOnce() {
 
 // ------------------------------------------------------------------ Native Rückrufe
 App.onPause = () => {
+  if (!S || window.SP_GO) return;
   Store.save.flush();
   Lock.hiddenAt = Date.now();
   // Lehrer-App: Neues für Schulplan Kids gleich verteilen statt erst nach der Wartezeit
   if (typeof KidsFeed !== 'undefined' && KidsFeed.active()) KidsFeed.schedule.flush();
 };
 App.onResume = () => {
+  if (!S || window.SP_GO) return;
+  // Test oder Abo von Max beim Zurückkommen abgelaufen: Ansicht wechseln, aber nicht mitten in einer Eingabe
+  if (!UI.stack.length && !(typeof Auth !== 'undefined' && Auth.active) && MaxAbo.check()) return;
   Lock.maybeLock();
   if (Date.now() - Update.lastCheck > 3 * 3600000) Update.check(true);
   if (Update.state === 'permission') Native.call('installDownloaded');
@@ -273,11 +277,15 @@ function navBadges() {
 
 // ------------------------------------------------------------------ Start
 (function boot() {
+  if (window.SP_GO) return; // Die Seite wechselt gerade in die Max-Ansicht (siehe tools/bundle.js, abo())
   Store.load();
+  if (MaxAbo.check()) return; // Max-Abo: gehört die andere Ansicht geöffnet?
   applyTheme();
-  const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else bootMain(); };
+  const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else if (!MaxAbo.check()) bootMain(); };
   // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
   if (typeof Account !== 'undefined') Account.ensure(run); else run();
+  window.SP_UP = 1;
+  if (mxShell() && MaxAbo.avail()) setTimeout(() => MaxAbo.tries(0), 2500); // Start der Max-Ansicht hat geklappt
 }());
 // Schon geöffnete Web-App: Ein Link mit Code (#SPE1…, #SPM1…, #SPK1…) ändert nur den „#“-Teil der Adresse
 window.addEventListener('hashchange', () => {
@@ -312,7 +320,7 @@ function bootMain() {
   App.render();
   setTimeout(() => Native.call('appReady'), 0);
   // Nach einem Update oder geänderten Rechtstexten: Zustimmung einholen; Lizenz erneut prüfen
-  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); if (typeof ProApp !== 'undefined' && ProApp.on()) ProLicense.recheck(); }, 120);
+  setTimeout(() => { if (typeof Consent !== 'undefined') Consent.boot(); if (typeof License !== 'undefined') License.recheck(); if (typeof ProApp !== 'undefined' && ProApp.on() && (edOwn() || S.settings.proApp)) ProLicense.recheck(); MaxAbo.recheck(); }, 120);
   if (!Lock.unlockedOnce) Lock.maybeLock(true);
   const incoming = Native.has ? Native.call('getIncoming') : '';
   if (incoming) setTimeout(() => App.onIncoming(incoming), 400);
@@ -326,7 +334,7 @@ function bootMain() {
   setTimeout(() => { if (Team.on()) ChatCrypto.ensureKeys().catch(() => {}); }, 2500);
   // Neuerungen nach einem Update, Update-Prüfung, Benachrichtigungs-Erlaubnis
   setTimeout(() => {
-    if (!UI.stack.length && !Lock.active) showWhatsNew();
+    if (!UI.stack.length && !Lock.active && !MaxAbo.note()) showWhatsNew();
     Update.check(true);
     askNotificationsOnce();
   }, 1200);

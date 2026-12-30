@@ -20,11 +20,11 @@ const pzCsv = (rows) => '\uFEFF' + rows.map((r) => r.map((x) => { const t = Stri
 
 const ProApp = {
   wk: 0, cls: '', tick: 0,
-  on() { return edOwn(); },
+  on() { return edOwn() || mxShell(); }, // auch in der Max-Ansicht: Max enthält alles aus der Pro-App
   // Beim ersten Start: eigene Farbwelt (Aurora, Violett)
   init() {
     const st = S.settings;
-    if (st.proInit || edMax()) return;
+    if (st.proInit || mxShell()) return;
     st.proInit = true;
     st.themeColor = 'aurora';
     save();
@@ -214,13 +214,13 @@ const ProApp = {
     if (typeof PRO_TOOLS !== 'undefined') h += `<div class="section-title">${icon('gem')}Klassenleitung & Unterricht</div><div class="card pad0"><div class="list">${PRO_TOOLS.map((t) => tool(t.ic, t.l, t.s, '/pro/' + t.id)).join('')}</div></div>`;
     h += `<div class="section-title">${icon('palette')}Premium-Farbwelten</div><div class="card"><div class="themes">${PRO_THEMES.map((t) => `<label class="theme-o"><input type="radio" name="pth" ${S.settings.themeColor === t.v ? 'checked' : ''} data-act="pro-theme" data-v="${t.v}"><span style="--ta:${t.a};--tb:${t.b}">${icon('check')}</span><small>${esc(t.l)}</small></label>`).join('')}</div></div>`;
     h += `<div class="pro-actions"><button class="btn btn-block" data-act="acc-license">${icon('key')}Lizenzschlüssel ändern</button></div>`;
-    h += `<div class="section-title">${icon('sparkles')}Schulplan und Pro im Vergleich</div>${proCompareTable()}`;
+    h += `<div class="section-title">${icon('sparkles')}Schulplan, Pro und Max im Vergleich</div>${proCompareTable()}${MaxAbo.card()}`;
     h += `<div class="card"><p class="small text2" style="margin:0">Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro</a> und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>. Alle Daten bleiben auf diesem Gerät.</p></div>`;
     return { title: 'Schulplan Pro', tab: 'more', icon: 'gem', back: true, html: h };
   },
-  // Pro-Werkzeuge gibt es nur in der Pro-App
+  // Pro-Werkzeuge gibt es nur in der Pro-App und mit dem Max-Abo
   only(title, ic, fn) {
-    if (ProApp.on()) return fn();
+    if (ProApp.on() || MaxAbo.active()) return fn();
     return { title, icon: ic, tab: 'more', back: true, html: `<div class="pro-lock"><div class="pro-lock-ic">${icon('gem')}</div><h2>${esc(title)} gibt es in der Schulplan Pro-App</h2><p class="text2">Die Pro-App ist eine eigene App mit Pro-Zentrale, Arbeitszeit, Klassenarbeiten-Planer, Korrekturen und Auswertungen.</p><div class="btn-row center"><button class="btn btn-primary" data-act="pro-app-dl">${icon('download')}Zur Pro-App</button><button class="btn" data-nav="/pro">Mehr erfahren</button></div></div>` };
   },
 };

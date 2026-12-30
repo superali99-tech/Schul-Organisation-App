@@ -43,6 +43,9 @@ if (DEMO) {
 // Schulplan Max: eine Skriptdatei statt rund 80 – startet deutlich schneller (mit --einzeln bleiben die Dateien getrennt)
 if (ED === 'max' && !process.argv.includes('--einzeln')) console.log(require('./bundle').bundle(dst));
 
+// Max-Abo: die Max-Ansicht liegt in Schulplan und Schulplan Pro mit dabei (max.html)
+if (ED === 'full' || ED === 'pro') console.log(require('./bundle').abo(dst, ED));
+
 const files = [];
 (function walk(dir) {
   for (const f of fs.readdirSync(dir)) {

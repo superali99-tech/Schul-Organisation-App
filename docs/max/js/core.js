@@ -315,6 +315,7 @@ const Store = {
   },
   serialize() { return JSON.stringify(S); },
   _write() {
+    if (!S) return; // noch nichts geladen (die Seite wechselt gerade in die andere Ansicht)
     const json = this.serialize();
     let ok = false;
     if (Native.has) ok = !!Native.call('saveData', json);
@@ -327,10 +328,11 @@ const Store = {
   // dieses Geräts bleiben erhalten – außer bei { fresh: true } (neues Konto, Konto löschen).
   replace(data, opt = {}) {
     const cur = !opt.fresh && S && S.settings ? S.settings : null;
-    const keep = cur ? { account: cur.account, proApp: cur.proApp, maxApp: cur.maxApp, consent: cur.consent, onboarded: cur.onboarded, license: cur.license, planKey: cur.planKey, pro: cur.pro } : null;
+    const keep = cur ? { account: cur.account, proApp: cur.proApp, maxApp: cur.maxApp, maxAbo: cur.maxAbo, consent: cur.consent, onboarded: cur.onboarded, license: cur.license, planKey: cur.planKey, pro: cur.pro } : null;
     S = this.migrate(data);
     if (keep) {
-      ['account', 'proApp', 'maxApp', 'consent'].forEach((k) => { if (keep[k]) S.settings[k] = keep[k]; });
+      delete S.settings.maxAbo; // Eine Sicherung schaltet das Max-Abo nicht auf einem anderen Gerät frei
+      ['account', 'proApp', 'maxApp', 'maxAbo', 'consent'].forEach((k) => { if (keep[k]) S.settings[k] = keep[k]; });
       if (keep.license && keep.license.ok) S.settings.license = keep.license;
       if (keep.planKey && keep.planKey.ok) S.settings.planKey = keep.planKey;
       const bp = S.settings.pro;
