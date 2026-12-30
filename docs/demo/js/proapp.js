@@ -215,7 +215,7 @@ const ProApp = {
     h += `<div class="section-title">${icon('palette')}Premium-Farbwelten</div><div class="card"><div class="themes">${PRO_THEMES.map((t) => `<label class="theme-o"><input type="radio" name="pth" ${S.settings.themeColor === t.v ? 'checked' : ''} data-act="pro-theme" data-v="${t.v}"><span style="--ta:${t.a};--tb:${t.b}">${icon('check')}</span><small>${esc(t.l)}</small></label>`).join('')}</div></div>`;
     h += `<div class="pro-actions"><button class="btn btn-block" data-act="acc-license">${icon('key')}Lizenzschlüssel ändern</button></div>`;
     h += `<div class="section-title">${icon('sparkles')}Schulplan, Pro und Max im Vergleich</div>${proCompareTable()}${MaxAbo.card()}`;
-    h += `<div class="card"><p class="small text2" style="margin:0">Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro</a> und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>. Alle Daten bleiben auf diesem Gerät.</p></div>`;
+    h += `<div class="card"><p class="small text2" style="margin:0">Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro und Schulplan Max</a> und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>. Alle Daten bleiben auf diesem Gerät.</p></div>`;
     return { title: 'Schulplan Pro', tab: 'more', icon: 'gem', back: true, html: h };
   },
   // Pro-Werkzeuge gibt es nur in der Pro-App und mit dem Max-Abo

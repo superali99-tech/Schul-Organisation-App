@@ -244,6 +244,7 @@ App.def('/max', () => {
   const bn = (cls_, ic, t, x) => `<div class="banner ${cls_}">${icon(ic)}<div><b>${t}</b><br><span class="text2">${x}</span></div></div>`;
   const cta = on ? `<button class="btn mxa-cta" data-act="max-open">${icon('arrow-right')}Max-Ansicht öffnen</button>`
     : s === 'none' ? `<button class="btn mxa-cta" data-act="max-trial">${icon('gift')}${MAX_SHOP.trialDays} Tage kostenlos testen</button><small>Ohne Zahlungsdaten. Endet von selbst.</small>`
+    : sell && canBuy ? `<button class="btn mxa-cta" data-act="max-buy">${icon('shopping-cart')}Schulplan Max bestellen</button>`
     : `<button class="btn mxa-cta" data-act="max-key">${icon('key')}Schlüssel eingeben</button>`;
   let h = `<section class="mxa-hero"><div class="mxa-h">${mxLogo('#272d35', '#fff', '#ffd23f')}<h2>${MAX_SHOP.name}</h2>
     <p>Schulplan sieht damit komplett anders aus und kann 24 Dinge mehr. Alles aus Schulplan und Pro ist dabei, und deine Daten bleiben dieselben.</p>${cta}</div></section>`;
@@ -253,10 +254,10 @@ App.def('/max', () => {
   if (s === 'ended') h += bn('', 'info', 'Deine Testphase ist vorbei', 'Deine Daten aus den Max-Funktionen bleiben erhalten. Mit dem Abo geht es genau dort weiter.');
   if (on && (MaxAbo.failed || MaxAbo.tries() >= 3)) h += bn('warn', 'triangle-alert', 'Die Max-Ansicht ist nicht gestartet', 'Tippe oben auf „Max-Ansicht öffnen“, um es noch einmal zu versuchen.');
   h += MaxAbo.cancelNote();
-  h += `<div class="mxa-gal" tabindex="0" aria-label="Bilder aus Schulplan Max">${MAX_PICS.map(([f, t]) => `<figure><img src="media/max-h-${f}.webp" alt="${esc(t)}" width="400" height="840" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
+  h += `<div class="mxa-gal" tabindex="0" aria-label="Bilder aus Schulplan Max">${MAX_PICS.map(([f, t]) => `<figure><img src="media/max-h-${f}.webp" alt="${esc(t)}" width="640" height="1385" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
   if (s !== 'on' && sell) {
     const plan = (k, t, sub, extra = '') => `<div class="mxa-plan ${k}"><span class="mxa-pt">${t}</span><b>${maxEur(MAX_PLANS[k].price)}</b><small>${sub}</small>${extra}<button class="btn ${k === 'jahr' ? 'btn-primary' : ''}" data-act="max-buy" data-plan="${k}" ${canBuy ? '' : 'disabled'}>Bestellen</button></div>`;
-    h += `<div class="section-title">Preis</div><div class="mxa-plans">${plan('monat', 'Monat', 'pro Monat, jederzeit zum Monatsende kündbar')}${plan('jahr', 'Jahr', 'für 12 Monate, endet von selbst', `<i>${maxEur(maxSaved())} gespart</i>`)}</div>
+    h += `<div class="section-title">Preis</div><div class="mxa-plans">${plan('monat', 'Monat', 'pro Monat, kündbar zum Ende des bezahlten Monats')}${plan('jahr', 'Jahr', 'für 12 Monate, endet von selbst', `<i>${maxEur(maxSaved())} gespart</i>`)}</div>
       <p class="muted small mxa-vat">Gesamtpreise. ${vatText(MAX_SHOP.price)}${canBuy ? '' : ' Bestellen geht in Kürze.'}</p>`;
   }
   h += `<div class="section-title">Das gibt es nur in Max</div><div class="mxa-f">${MAX_FEATURES.map((g) => `<section class="card" style="--c:${g.c}"><h3>${esc(g.t)}</h3>${g.l.map((f) => `<div class="mxa-r"><span class="mxa-ic">${icon(ICONS[f.i] ? f.i : 'circle')}</span><span><b>${esc(f.l)}</b><small>${esc(f.s)}</small></span></div>`).join('')}</section>`).join('')}</div>`;

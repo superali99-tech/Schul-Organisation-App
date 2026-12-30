@@ -254,7 +254,7 @@ App.def('/max', () => {
   if (s === 'ended') h += bn('', 'info', 'Deine Testphase ist vorbei', 'Deine Daten aus den Max-Funktionen bleiben erhalten. Mit dem Abo geht es genau dort weiter.');
   if (on && (MaxAbo.failed || MaxAbo.tries() >= 3)) h += bn('warn', 'triangle-alert', 'Die Max-Ansicht ist nicht gestartet', 'Tippe oben auf „Max-Ansicht öffnen“, um es noch einmal zu versuchen.');
   h += MaxAbo.cancelNote();
-  h += `<div class="mxa-gal" tabindex="0" aria-label="Bilder aus Schulplan Max">${MAX_PICS.map(([f, t]) => `<figure><img src="media/max-h-${f}.webp" alt="${esc(t)}" width="400" height="840" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
+  h += `<div class="mxa-gal" tabindex="0" aria-label="Bilder aus Schulplan Max">${MAX_PICS.map(([f, t]) => `<figure><img src="media/max-h-${f}.webp" alt="${esc(t)}" width="640" height="1385" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`;
   if (s !== 'on' && sell) {
     const plan = (k, t, sub, extra = '') => `<div class="mxa-plan ${k}"><span class="mxa-pt">${t}</span><b>${maxEur(MAX_PLANS[k].price)}</b><small>${sub}</small>${extra}<button class="btn ${k === 'jahr' ? 'btn-primary' : ''}" data-act="max-buy" data-plan="${k}" ${canBuy ? '' : 'disabled'}>Bestellen</button></div>`;
     h += `<div class="section-title">Preis</div><div class="mxa-plans">${plan('monat', 'Monat', 'pro Monat, kündbar zum Ende des bezahlten Monats')}${plan('jahr', 'Jahr', 'für 12 Monate, endet von selbst', `<i>${maxEur(maxSaved())} gespart</i>`)}</div>

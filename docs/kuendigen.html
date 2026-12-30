@@ -20,7 +20,7 @@
 </header>
 <main>
 
-<div class="page-head"><div class="wrap"><span class="eyebrow">Schulplan Pro</span><h1>Verträge hier kündigen</h1><p class="lead">Kündige dein Abo von Schulplan Pro – ohne Anmeldung und ohne Frist zum Ende des bezahlten Monats. Oder widerrufe es innerhalb von 14 Tagen nach Vertragsschluss. Du bekommst sofort eine Bestätigung mit Datum und Uhrzeit zum Speichern.</p></div></div>
+<div class="page-head"><div class="wrap"><span class="eyebrow">Schulplan Pro und Schulplan Max</span><h1>Verträge hier kündigen</h1><p class="lead">Kündige dein Abo von Schulplan Pro oder Schulplan Max – ohne Anmeldung und ohne Frist zum Ende des bezahlten Monats. Oder widerrufe es innerhalb von 14 Tagen nach Vertragsschluss. Du bekommst sofort eine Bestätigung mit Datum und Uhrzeit zum Speichern.</p></div></div>
 <div class="wrap doc">
 <nav class="toc" aria-label="Inhalt"><strong>Inhalt</strong><ol><li><a href="#kuendigen">Verträge hier kündigen</a></li><li><a href="#widerruf">Vertrag hier widerrufen</a></li></ol></nav>
 <article class="prose">
@@ -29,7 +29,8 @@
 .sp-form label, .sp-form fieldset { display: grid; gap: 6px; font-weight: 600; border: 0; padding: 0; margin: 0; }
 .sp-form legend { font-weight: 600; margin-bottom: 6px; }
 .sp-form .opt { display: flex; gap: 8px; align-items: center; font-weight: 500; }
-.sp-form input:not([type=radio]), .sp-form textarea { font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface, #fff); color: inherit; width: 100%; box-sizing: border-box; }
+.sp-form [hidden] { display: none; }
+.sp-form input:not([type=radio]), .sp-form textarea, .sp-form select { font: inherit; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface, #fff); color: inherit; width: 100%; box-sizing: border-box; }
 .sp-out { border: 1.5px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 10px 0 24px; }
 .sp-out pre { white-space: pre-wrap; font: inherit; font-size: .92rem; background: var(--accent-soft); border-radius: 12px; padding: 12px; }
 .sp-out .row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -41,8 +42,10 @@
   <label id="kd-reason" hidden>Grund der außerordentlichen Kündigung *<textarea name="reason" rows="2"></textarea></label>
   <label>Vor- und Nachname *<input name="name" autocomplete="name"></label>
   <label>E-Mail-Adresse für die Bestätigung *<input name="email" type="email" autocomplete="email"></label>
-  <label>Kundennummer oder Pro-Schlüssel-Nr. (falls zur Hand)<input name="no"></label>
-  <label>Vertrag *<input name="contract" value="Schulplan Pro (Abo, 19,99 € pro Monat)"></label>
+  <label>Kundennummer oder Schlüssel-Nr. (falls zur Hand)<input name="no"></label>
+  <label>Vertrag *<select name="ct"><option value="Schulplan Pro (Abo, 19,99 € pro Monat)" data-n="Schulplan Pro">Schulplan Pro, 19,99 € pro Monat</option><option value="Schulplan Max (Abo, 69,99 € pro Monat)" data-n="Schulplan Max">Schulplan Max, 69,99 € pro Monat</option><option value="Schulplan Max (12 Monate, 699,99 €)" data-n="Schulplan Max" data-year="1">Schulplan Max, 699,99 € für 12 Monate</option><option value="" data-n="Vertrag">Anderer Vertrag</option></select></label>
+  <label class="ct-x" hidden>Welcher Vertrag? *<input name="contract"></label>
+  <p class="muted" id="kd-year" hidden>Schulplan Max für 12 Monate endet von selbst und verlängert sich nicht. Du musst nichts kündigen. Möchtest du früher aussteigen, geht das nur aus wichtigem Grund („Außerordentliche Kündigung“).</p>
   <fieldset><legend>Kündigen zum *</legend><label class="opt"><input type="radio" name="when" value="next" checked> nächstmöglichen Zeitpunkt</label><label class="opt"><input type="radio" name="when" value="date"> Datum: <input type="date" name="date" style="width:auto"></label></fieldset>
   <div><button class="btn btn-primary btn-lg btn-danger" id="kd-go" type="button">Jetzt kündigen</button></div>
   <p class="muted" id="kd-err" hidden>Bitte alle Pflichtfelder (*) ausfüllen.</p>
@@ -53,9 +56,10 @@
 <p>Verbraucher:innen können das Abo innerhalb von 14 Tagen nach Vertragsschluss ohne Angabe von Gründen widerrufen. Einzelheiten stehen in der <a href="agb-pro.html#widerruf">Widerrufsbelehrung</a>.</p>
 <form class="sp-form" id="wd" onsubmit="return false">
   <label>Vor- und Nachname *<input name="name" autocomplete="name"></label>
-  <label>Vertrag *<input name="contract" value="Schulplan Pro (Abo, 19,99 € pro Monat)"></label>
+  <label>Vertrag *<select name="ct"><option value="Schulplan Pro (Abo, 19,99 € pro Monat)" data-n="Schulplan Pro">Schulplan Pro, 19,99 € pro Monat</option><option value="Schulplan Max (Abo, 69,99 € pro Monat)" data-n="Schulplan Max">Schulplan Max, 69,99 € pro Monat</option><option value="Schulplan Max (12 Monate, 699,99 €)" data-n="Schulplan Max" data-year="1">Schulplan Max, 699,99 € für 12 Monate</option><option value="" data-n="Vertrag">Anderer Vertrag</option></select></label>
+  <label class="ct-x" hidden>Welcher Vertrag? *<input name="contract"></label>
   <label>Bestellt am<input name="ordered" type="date"></label>
-  <label>Kundennummer oder Pro-Schlüssel-Nr. (falls zur Hand)<input name="no"></label>
+  <label>Kundennummer oder Schlüssel-Nr. (falls zur Hand)<input name="no"></label>
   <label>E-Mail-Adresse für die Bestätigung *<input name="email" type="email" autocomplete="email"></label>
   <div><button class="btn btn-primary btn-lg btn-danger" id="wd-go" type="button">Widerruf bestätigen</button></div>
   <p class="muted" id="wd-err" hidden>Bitte alle Pflichtfelder (*) ausfüllen.</p>
@@ -78,26 +82,36 @@
     box.querySelector('[data-x="print"]').onclick = () => window.print();
     box.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  // Vertrag aus der Auswahl oder aus dem freien Feld
+  const pick = (f) => { const o = f.ct.selectedOptions[0]; return { contract: o.value || f.contract.value.trim(), n: o.dataset.n, year: !!o.dataset.year }; };
+  const file = (n) => n.replace(/[^\wÄÖÜäöüß]+/g, '-');
   const kd = document.getElementById('kd');
-  kd.addEventListener('change', () => { document.getElementById('kd-reason').hidden = kd.kind.value !== 'außerordentlich'; });
+  const sync = () => {
+    document.getElementById('kd-reason').hidden = kd.kind.value !== 'außerordentlich';
+    kd.querySelector('.ct-x').hidden = !!kd.ct.value;
+    document.getElementById('kd-year').hidden = !pick(kd).year || kd.kind.value !== 'ordentlich';
+  };
+  kd.addEventListener('change', sync); sync();
   document.getElementById('kd-go').addEventListener('click', () => {
-    const v = { kind: kd.kind.value, reason: kd.reason.value.trim(), name: kd.name.value.trim(), email: kd.email.value.trim(), no: kd.no.value.trim(), contract: kd.contract.value.trim(), when: kd.when.value === 'date' && kd.date.value ? fmt(kd.date.value) + ' (bzw. nächstmöglich)' : 'nächstmöglichen Zeitpunkt' };
+    const v = { kind: kd.kind.value, reason: kd.reason.value.trim(), name: kd.name.value.trim(), email: kd.email.value.trim(), no: kd.no.value.trim(), ...pick(kd), when: kd.when.value === 'date' && kd.date.value ? fmt(kd.date.value) + ' (bzw. nächstmöglich)' : 'nächstmöglichen Zeitpunkt' };
     const bad = !v.name || !okMail(v.email) || !v.contract || (v.kind === 'außerordentlich' && !v.reason);
     document.getElementById('kd-err').hidden = !bad;
     if (bad) return;
     const stamp = new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'medium' });
     const text = ['Kündigung ' + v.contract, '', 'Hiermit kündige ich ' + v.kind + ' meinen Vertrag „' + v.contract + '“ zum ' + v.when + '.', v.kind === 'außerordentlich' ? 'Grund: ' + v.reason : null, '', 'Name: ' + v.name, 'E-Mail: ' + v.email, v.no ? 'Kundennummer / Schlüssel-Nr.: ' + v.no : null, '', 'Abgegeben am ' + stamp + ' über „Verträge hier kündigen“ auf der Schulplan-Website.', 'Bitte bestätigt mir den Eingang und das Vertragsende per E-Mail.'].filter((x) => x !== null).join('\n');
-    show(document.getElementById('kd-out'), 'Kündigungserklärung', 'Kündigung Schulplan Pro – ' + v.name, text, 'Kuendigung-Schulplan-Pro.txt', stamp);
+    show(document.getElementById('kd-out'), 'Kündigungserklärung', 'Kündigung ' + v.n + ' – ' + v.name, text, 'Kuendigung-' + file(v.n) + '.txt', stamp);
   });
   const wd = document.getElementById('wd');
+  const wsync = () => { wd.querySelector('.ct-x').hidden = !!wd.ct.value; };
+  wd.addEventListener('change', wsync); wsync();
   document.getElementById('wd-go').addEventListener('click', () => {
-    const v = { name: wd.name.value.trim(), contract: wd.contract.value.trim(), ordered: wd.ordered.value, no: wd.no.value.trim(), email: wd.email.value.trim() };
+    const v = { name: wd.name.value.trim(), ...pick(wd), ordered: wd.ordered.value, no: wd.no.value.trim(), email: wd.email.value.trim() };
     const bad = !v.name || !okMail(v.email) || !v.contract;
     document.getElementById('wd-err').hidden = !bad;
     if (bad) return;
     const stamp = new Date().toLocaleString('de-DE', { dateStyle: 'long', timeStyle: 'medium' });
     const text = ['Widerruf ' + v.contract, '', 'Hiermit widerrufe ich den von mir abgeschlossenen Vertrag „' + v.contract + '“' + (v.ordered ? ', bestellt am ' + fmt(v.ordered) : '') + '.', '', 'Name: ' + v.name, 'E-Mail für die Bestätigung: ' + v.email, v.no ? 'Kundennummer / Schlüssel-Nr.: ' + v.no : null, '', 'Abgegeben am ' + stamp + ' über „Vertrag hier widerrufen“ auf der Schulplan-Website.', 'Bitte bestätigt mir den Eingang des Widerrufs per E-Mail.'].filter((x) => x !== null).join('\n');
-    show(document.getElementById('wd-out'), 'Widerrufserklärung', 'Widerruf Schulplan Pro – ' + v.name, text, 'Widerruf-Schulplan-Pro.txt', stamp);
+    show(document.getElementById('wd-out'), 'Widerrufserklärung', 'Widerruf ' + v.n + ' – ' + v.name, text, 'Widerruf-' + file(v.n) + '.txt', stamp);
   });
 })();
 </script>
@@ -107,10 +121,10 @@
   <div class="wrap">
     <div class="about">
       <a class="brand" href="index.html"><img src="img/icon.png" alt="" width="36" height="36">Schulplan</a>
-      <p class="muted" style="margin-top:10px;max-width:42ch">Der Organisations-Planer für Lehrkräfte – für Android, Windows, Mac und Linux. Ohne Werbung – dein Konto bleibt auf deinem Gerät. Freigeschaltet mit Schullizenz oder Pro-Schlüssel.</p>
+      <p class="muted" style="margin-top:10px;max-width:42ch">Der Organisations-Planer für Lehrkräfte – für Android, Windows, Mac und Linux. Ohne Werbung – dein Konto bleibt auf deinem Gerät. Freigeschaltet mit Schullizenz, Pro- oder Max-Schlüssel.</p>
     </div>
     <div><h4>App</h4><ul><li><a href="index.html#download">Downloads</a></li><li><a href="index.html#funktionen">Funktionen</a></li><li><a href="index.html#kids">Schulplan Kids</a></li><li><a href="index.html#pro">Schulplan Pro</a></li><li><a href="schulplan-max.html">Schulplan Max</a></li><li><a href="anleitung.html">Anleitung</a></li><li><a href="anleitung.html#probleme">Hilfe bei Problemen</a></li></ul></div>
-    <div><h4>Rechtliches</h4><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="nutzungsbedingungen.html">Nutzungsbedingungen</a></li><li><a href="agb.html">AGB Schullizenz</a></li><li><a href="agb-pro.html">AGB Schulplan Pro</a></li><li><a href="kuendigen.html">Verträge hier kündigen</a></li><li><a href="lizenz.html">Lizenzen</a></li></ul></div>
+    <div><h4>Rechtliches</h4><ul><li><a href="impressum.html">Impressum</a></li><li><a href="datenschutz.html">Datenschutz</a></li><li><a href="nutzungsbedingungen.html">Nutzungsbedingungen</a></li><li><a href="agb.html">AGB Schullizenz</a></li><li><a href="agb-pro.html">AGB Schulplan Pro und Max</a></li><li><a href="kuendigen.html">Verträge hier kündigen</a></li><li><a href="lizenz.html">Lizenzen</a></li></ul></div>
     <div><h4>Projekt</h4><ul><li><a href="https://github.com/superali99-tech/Schul-Organisation-App">Quellcode auf GitHub</a></li><li><a href="https://github.com/superali99-tech/Schul-Organisation-App/issues">Fragen &amp; Fehler melden</a></li><li><a href="https://github.com/superali99-tech/Schul-Organisation-App/blob/HEAD/release/version.json">Aktuelle Versionen</a></li></ul></div>
     <div class="legal"><span>© 2026 Schulplan · <a href="impressum.html">Impressum</a></span><span>Diese Website verwendet keine Cookies und kein Tracking.</span></div>
   </div>

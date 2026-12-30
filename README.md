@@ -14,6 +14,8 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
+**Neu in 5.1:** **Schulplan Max gibt es jetzt als Abo** in Schulplan und in der Schulplan Pro-App (69,99 € pro Monat oder 699,99 € für 12 Monate, 7 Tage kostenlos testen). Schulplan sieht dann komplett anders aus und bekommt alle 24 Max-Funktionen, mit denselben Daten. Behoben: Die Vorlagen-Bibliothek in Schulplan Pro und die Notenseite in Schulplan Kids zeigen wieder alles an.
+
 **Neu in 5.0:** **Schulplan Max** – eine eigene App (Android, Windows, Web) mit ganz anderem Aussehen und 24 zusätzlichen Funktionen, z. B. Startseite aus Kacheln, Stunden-Cockpit, Beamer-Ansicht, Zeugnis-Assistent, digitale Tafel, Ankreuztests mit der Kamera und Zustimmung der Eltern mit Unterschrift. **Schulplan Kids** beantwortet Fragen der Lehrkraft und bekommt Lernkarten mit Quiz und Abzeichen. Beim Löschen eines Kindes oder einer Klasse verschwindet jetzt auch alles, was daran hängt.
 
 **Neu in 4.5:** Die **Schul-Mail** – ein eigenes Postfach in Schulplan: E-Mails an einzelne Kolleg:innen, das ganze Kollegium, Klassen, einzelne Kinder, ihre Eltern und an jede andere E-Mail-Adresse. Ganz **ohne Server**: Im Kollegium Ende-zu-Ende verschlüsselt über den Team-Abgleich, Kinder und Eltern über Schulplan Kids. Posteingang, Gesendet, Entwürfe, Archiv, Suche, Antworten, Allen antworten und Weiterleiten. Nachrichten und Entschuldigungen von Kindern und Eltern landen direkt im Posteingang. In **Schulplan Kids** gibt es dafür das neue **Postfach** – Kinder und **Eltern** schreiben mit Betreff, die Nachricht wird ein verschlüsselter Link (per E-Mail, WhatsApp & Co.). Außerdem: **Anmelden und Registrieren getrennt** – nach dem Abmelden meldest du dich einfach wieder an; **Abmelden** steht unten in den Einstellungen.
@@ -135,13 +137,15 @@ Zustimmungen werden nur auf dem Gerät gespeichert (Fassung und Zeitpunkt).
 
 ## Schulplan Max
 
+- **Als Abo in Schulplan und in der Pro-App** (69,99 € pro Monat oder 699,99 € für 12 Monate, 7 Tage kostenlos testen): Beide Apps bringen die Max-Ansicht mit (`max.html`, gebaut von `tools/bundle.js --abo`). Umgeschaltet wird in `js/maxabo.js`; Daten, Konto und Lizenz bleiben dieselben. Startet die Max-Ansicht nicht, zeigt Schulplan von selbst die normale Ansicht. Preise und Laufzeiten stehen in `MAX_SHOP` in `js/legal.js`.
 - **Eigene App** (Kennung `app.schulorga.lehrer.max`, Android, Windows und Web-App unter `docs/max/`) mit allem aus Schulplan und Schulplan Pro und dazu **24 Funktionen**:
   - *Neues Aussehen:* Startseite aus Kacheln, ein Feld für Suche und Befehle, Liste und Details nebeneinander, Stunden-Cockpit, Beamer-Ansicht
   - *Zeit sparen:* Handy und PC auf gleichem Stand, Automatik, Serienbriefe, Vertretungs-Vorschlag, Fotos und Dateien zu jeder Stunde
   - *Noten und Zeugnis:* Zeugnis-Assistent, „Was wäre, wenn …“, Noten-Warnung, Schülerakte, Ankreuztests mit der Kamera
   - *Unterricht:* Jahresplaner, Sitzplan und Gruppen mit Regeln, digitale Tafel, Ausflugs-Planer
   - *Eltern und Kinder:* Zustimmung mit Unterschrift, Sprechtag, Umfragen, Monatsbericht, Lernkarten und Quiz (Gegenstück in Schulplan Kids)
-- **Freischalten:** einmal mit Lizenzschlüssel und Zugangspasswort, danach öffnet sich die App direkt. In der App stehen nur Prüfwerte (PBKDF2), nie Schlüssel oder Passwort; nach fünf Fehlversuchen gibt es eine Pause. Eigene Schlüssel mit Ablaufdatum: `node tools/lizenz.js max --privat <geheime-Datei> --name "Name" --bis 2027-12-31 --passwort "…"`.
+- **Freischalten:** einmal mit Lizenzschlüssel und Zugangspasswort, danach öffnet sich die App direkt. In der App stehen nur Prüfwerte (PBKDF2), nie Schlüssel oder Passwort; nach fünf Fehlversuchen gibt es eine Pause. Eigene Schlüssel mit Ablaufdatum: `node tools/lizenz.js max --privat <geheime-Datei> --name "Name" --bis 2027-12-31 --passwort "…"`. Ein Max-Schlüssel schaltet auch Schulplan und die Pro-App frei.
+- **Tests:** `node tools/test/abo.js` prüft das Abo im Browser (vorher die Web-Apps bauen). Die Rechtstexte der Website schreibt `node tools/build-legal.js` aus `js/legal.js`.
 - **Ohne Server:** Der Abgleich zwischen Handy und PC läuft über eine Ende-zu-Ende verschlüsselte Datei in der eigenen Cloud. Antworten der Eltern kommen als verschlüsselte Nachricht aus Schulplan Kids zurück.
 - **Code:** `app/src/max/assets/www` liegt über der normalen Oberfläche (`js/max/*.js`, `css/max.css`). Android: `./gradlew assembleMaxRelease`, Web: `node tools/build-webapp.js --max`, Windows: `cd desktop && npm run dist-max`. Alle Skripte werden dabei zu einer Datei zusammengefasst (`tools/bundle.js`).
 

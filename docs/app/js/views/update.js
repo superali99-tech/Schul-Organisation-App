@@ -5,6 +5,17 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '5.1.0', items: [
+    'Neu: Schulplan Max als Abo, in Schulplan und in der Schulplan Pro-App. Alles sieht komplett anders aus, dazu kommen 24 Funktionen, und deine Daten bleiben dieselben',
+    '7 Tage kostenlos testen unter „Einstellungen → Schulplan Max“, ohne Zahlungsdaten. Der Test endet von selbst',
+    'Zwischen der Max-Ansicht und der normalen Ansicht wechselst du jederzeit',
+    'Der Vergleich zeigt jetzt Schulplan, Pro und Max nebeneinander',
+    'Ein Max-Schlüssel schaltet auch Schulplan und die Pro-App frei',
+    'Schulplan Pro: Die Vorlagen-Bibliothek zeigt wieder alle Vorlagen',
+    'Kündigen und Widerrufen: Du wählst den Vertrag jetzt aus einer Liste',
+    'Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB für Schulplan Pro und Schulplan Max',
+    'Schulplan Kids: Die Seite „Noten“ zeigt wieder alle Noten',
+  ] },
   { v: '5.0.0', items: [
     'Schulplan Max: Neues Aussehen: Startseite aus Kacheln, ein Feld für Suche und Befehle, Liste und Details nebeneinander, Stunden-Cockpit und Beamer-Ansicht',
     'Schulplan Max: Zeit sparen: Handy und PC auf gleichem Stand, Automatik, Serienbriefe, Vertretungs-Vorschlag, Fotos und Dateien zu jeder Stunde',

@@ -285,7 +285,7 @@ function navBadges() {
   // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
   if (typeof Account !== 'undefined') Account.ensure(run); else run();
   window.SP_UP = 1;
-  if (mxShell() && MaxAbo.avail()) setTimeout(() => MaxAbo.tries(0), 2500); // Start der Max-Ansicht hat geklappt
+  if (mxShell() && MaxAbo.avail()) setTimeout(() => MaxAbo.tries(0), 1500); // Start der Max-Ansicht hat geklappt
 }());
 // Schon geöffnete Web-App: Ein Link mit Code (#SPE1…, #SPM1…, #SPK1…) ändert nur den „#“-Teil der Adresse
 window.addEventListener('hashchange', () => {

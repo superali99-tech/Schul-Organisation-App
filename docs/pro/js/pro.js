@@ -221,7 +221,7 @@ App.def('/pro', () => {
     <li><b>Abonnieren:</b> ${esc(proPriceText())}. Du bekommst eine Rechnung per E-Mail und zahlst per Überweisung.</li>
     <li><b>Freischalten:</b> Nach Zahlungseingang kommt dein Pro-Schlüssel per E-Mail – einfügen, fertig.</li>
     <li><b>Kündigen:</b> Jederzeit zum Ende des bezahlten Monats – über „Verträge hier kündigen", ohne Frist.</li></ol>
-    <div class="card"><p class="small text2" style="margin:0">Wichtig: Pro ergänzt nur neue Funktionen – alles aus der Vollversion bleibt dir mit deinem Lizenzschlüssel erhalten. Ein Pro-Schlüssel gilt zugleich als Lizenzschlüssel für Schulplan. Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro</a> mit Widerrufsbelehrung und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>.</p></div>
+    <div class="card"><p class="small text2" style="margin:0">Wichtig: Pro ergänzt nur neue Funktionen – alles aus der Vollversion bleibt dir mit deinem Lizenzschlüssel erhalten. Ein Pro-Schlüssel gilt zugleich als Lizenzschlüssel für Schulplan. Es gelten die <a class="lk" data-legal="agbpro">AGB für Schulplan Pro und Schulplan Max</a> mit Widerrufsbelehrung und die <a class="lk" data-legal="privacy">Datenschutzerklärung</a>.</p></div>
     <button class="btn btn-ghost btn-block danger mt" data-nav="/pro/kuendigen">${icon('calendar-x')}Verträge hier kündigen</button>
     <button class="btn btn-ghost btn-block" data-nav="/pro/widerrufen">${icon('undo-2')}Vertrag hier widerrufen</button>`;
   return { title: PRO_SHOP.name, tab: 'more', icon: 'gem', html: h };
@@ -249,20 +249,20 @@ A['pro-buy'] = () => {
       { k: 'email', label: 'E-Mail (für Rechnung und Schlüssel)', type: 'email', req: true },
       { k: 'address', label: 'Anschrift für die Rechnung', type: 'textarea', rows: 2, req: true, ph: 'Straße, PLZ, Ort' },
       { k: 'now', label: 'Sofort starten (Widerrufsrecht erlischt)', type: 'switch', hint: 'Ich stimme ausdrücklich zu, dass ihr vor Ablauf der Widerrufsfrist mit der Vertragserfüllung beginnt. Mir ist bekannt, dass ich durch diese Zustimmung mit Beginn der Vertragserfüllung mein Widerrufsrecht verliere. Ohne Zustimmung kommt der Pro-Schlüssel nach Ablauf der 14-tägigen Widerrufsfrist.' },
-      { k: 'agb', label: 'Ich akzeptiere die AGB für Schulplan Pro', type: 'switch' },
+      { k: 'agb', label: 'Ich akzeptiere die AGB für Schulplan Pro und Schulplan Max', type: 'switch' },
       { type: 'html', html: `<p class="small text2" style="margin:2px 0 6px"><a class="lk" data-legal="agbpro">AGB mit Widerrufsbelehrung und Muster-Widerrufsformular</a> · <a class="lk" data-legal="privacy">Datenschutzerklärung</a></p>` },
       { type: 'html', html: `<div class="pro-sum"><b>Deine Bestellung</b><dl class="kv"><dt>Leistung</dt><dd>${PRO_SHOP.name}: Schulplan KI ohne API, Vorlagen-Bibliothek, Methoden-Koffer, Mein Schuljahr, 12 Pro-Werkzeuge (u. a. Förderpläne, Bewertungsbögen, Konferenz-Liste, verschlüsselte Sicherung), Premium-Farbwelten</dd><dt>Preis</dt><dd><b>${esc(proPriceText())}</b> (Gesamtpreis). ${vatText(PRO_SHOP.price)}</dd><dt>Laufzeit</dt><dd>1 Monat, verlängert sich jeweils um 1 Monat</dd><dt>Kündigung</dt><dd>Jederzeit zum Ende des bezahlten Monats, ohne Frist</dd><dt>Zahlung</dt><dd>Rechnung per E-Mail, Überweisung innerhalb von ${PRO_SHOP.payDays} Tagen, monatlich im Voraus</dd></dl></div>` },
     ],
     values: { name: [st.title === 'Frau' || st.title === 'Herr' ? '' : st.title, st.teacher].filter(Boolean).join(' ') },
     submit: 'Zahlungspflichtig abonnieren',
     onSave: (v) => {
-      if (!v.agb) { UI.toast('Bitte die AGB für Schulplan Pro akzeptieren', { type: 'err' }); return false; }
+      if (!v.agb) { UI.toast('Bitte die AGB für Schulplan Pro und Schulplan Max akzeptieren', { type: 'err' }); return false; }
       const lines = [
         `Hiermit abonniere ich ${PRO_SHOP.name} zum Preis von ${proPriceText()} (Gesamtpreis).`, '',
         `Name: ${v.name}`, `E-Mail: ${v.email}`, `Rechnungsanschrift: ${String(v.address).replace(/\n+/g, ', ')}`, '',
         'Laufzeit: 1 Monat, verlängert sich jeweils um 1 Monat; jederzeit zum Ende des bezahlten Monats kündbar.',
         v.now ? 'Ich stimme ausdrücklich zu, dass ihr vor Ablauf der Widerrufsfrist mit der Vertragserfüllung beginnt. Mir ist bekannt, dass ich durch diese Zustimmung mit Beginn der Vertragserfüllung mein Widerrufsrecht verliere.' : 'Die Freischaltung soll erst nach Ablauf der 14-tägigen Widerrufsfrist beginnen.',
-        `Ich akzeptiere die AGB für Schulplan Pro (Fassung vom ${LEGAL_STAND}) und habe die Widerrufsbelehrung erhalten.`, '',
+        `Ich akzeptiere die AGB für Schulplan Pro und Schulplan Max (Fassung vom ${LEGAL_STAND}) und habe die Widerrufsbelehrung erhalten.`, '',
         `Gesendet aus Schulplan am ${new Date().toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })}.`,
       ];
       const subject = `Abo ${PRO_SHOP.name} – ${v.name}`;
