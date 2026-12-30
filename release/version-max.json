@@ -1,27 +1,21 @@
 {
-  "versionCode": 41,
-  "versionName": "5.0.0",
-  "date": "2026-12-25",
+  "versionCode": 42,
+  "versionName": "5.1.0",
+  "date": "2026-12-30",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Max.apk",
   "notes": [
-    "Schulplan Max ist da: alles aus Schulplan und Schulplan Pro, dazu 24 neue Funktionen in einem ganz neuen Aussehen",
-    "Neues Aussehen: Startseite aus Kacheln, ein Feld für Suche und Befehle, Liste und Details nebeneinander, Stunden-Cockpit und Beamer-Ansicht",
-    "Zeit sparen: Handy und PC auf gleichem Stand, Automatik, Serienbriefe, Vertretungs-Vorschlag, Fotos und Dateien zu jeder Stunde",
-    "Noten und Zeugnis: Zeugnis-Assistent, „Was wäre, wenn …“, Noten-Warnung, Schülerakte und Ankreuztests mit der Kamera",
-    "Unterricht: Jahresplaner, Sitzplan und Gruppen mit Regeln, digitale Tafel und Ausflugs-Planer",
-    "Eltern und Kinder: Zustimmung mit Unterschrift, Sprechtag, Umfragen, Monatsbericht, Lernkarten und Quiz"
+    "Die Vorlagen-Bibliothek zeigt wieder alle Vorlagen",
+    "Schulplan Max gibt es jetzt auch als Abo direkt in Schulplan und in der Pro-App. Dein Max-Schlüssel gilt dort genauso",
+    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
   ],
   "desktop": {
-    "version": "5.0.0",
-    "date": "2026-12-25",
+    "version": "5.1.0",
+    "date": "2026-12-30",
     "url": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Max-Setup.exe",
     "notes": [
-      "Schulplan Max ist da: alles aus Schulplan und Schulplan Pro, dazu 24 neue Funktionen in einem ganz neuen Aussehen",
-      "Neues Aussehen: Startseite aus Kacheln, ein Feld für Suche und Befehle, Liste und Details nebeneinander, Stunden-Cockpit und Beamer-Ansicht",
-      "Zeit sparen: Handy und PC auf gleichem Stand, Automatik, Serienbriefe, Vertretungs-Vorschlag, Fotos und Dateien zu jeder Stunde",
-      "Noten und Zeugnis: Zeugnis-Assistent, „Was wäre, wenn …“, Noten-Warnung, Schülerakte und Ankreuztests mit der Kamera",
-      "Unterricht: Jahresplaner, Sitzplan und Gruppen mit Regeln, digitale Tafel und Ausflugs-Planer",
-      "Eltern und Kinder: Zustimmung mit Unterschrift, Sprechtag, Umfragen, Monatsbericht, Lernkarten und Quiz"
+      "Die Vorlagen-Bibliothek zeigt wieder alle Vorlagen",
+      "Schulplan Max gibt es jetzt auch als Abo direkt in Schulplan und in der Pro-App. Dein Max-Schlüssel gilt dort genauso",
+      "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
     ]
   }
 }

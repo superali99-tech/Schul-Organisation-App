@@ -1,12 +1,10 @@
 {
-  "versionCode": 41,
-  "versionName": "5.0.0",
-  "date": "2026-12-25",
+  "versionCode": 42,
+  "versionName": "5.1.0",
+  "date": "2026-12-30",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Demo.apk",
   "notes": [
-    "Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe und Förderpläne dazu. „Rückgängig“ holt alles zurück",
-    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
-    "Neu: die Schul-Mail – E-Mails an Klassen, Kinder, Eltern und andere Adressen, mit Schullizenz auch ans Kollegium",
-    "Anmelden und Registrieren getrennt, Abmelden unten in den Einstellungen"
+    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB",
+    "Kleine Verbesserungen"
   ]
 }

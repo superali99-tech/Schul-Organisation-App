@@ -1,14 +1,13 @@
 {
-  "versionCode": 41,
-  "versionName": "5.0.0",
-  "date": "2026-12-25",
+  "versionCode": 42,
+  "versionName": "5.1.0",
+  "date": "2026-12-30",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Pro.apk",
   "notes": [
-    "Kollegium: In deinem Profil kannst du deine Unterrichtszeiten zeigen. So ist klar, wer eine Vertretung übernehmen kann",
-    "Löschst du ein Kind oder eine Klasse, verschwinden auch alle Nachrichten, Briefe und Förderpläne dazu. „Rückgängig“ holt alles zurück",
-    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
-    "Neu als eigene App: Schulplan Max mit 24 zusätzlichen Funktionen. Mehr dazu auf der Website",
-    "Neu: die Schul-Mail – E-Mails an Kolleg:innen, das ganze Kollegium, Klassen, Kinder, Eltern und andere Adressen. Ohne Server, im Kollegium Ende-zu-Ende verschlüsselt",
-    "Nachrichten von Kindern und Eltern landen direkt in der Schul-Mail"
+    "Neu: Schulplan Max als Abo, auch in der Pro-App. Alles sieht komplett anders aus, dazu kommen 24 Funktionen, und deine Daten bleiben dieselben",
+    "7 Tage kostenlos testen unter „Einstellungen → Schulplan Max“, ohne Zahlungsdaten. Der Test endet von selbst",
+    "Die Vorlagen-Bibliothek zeigt wieder alle Vorlagen",
+    "Ein Max-Schlüssel schaltet jetzt auch die Pro-App frei",
+    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
   ]
 }

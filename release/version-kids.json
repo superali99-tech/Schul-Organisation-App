@@ -1,12 +1,10 @@
 {
-  "versionCode": 41,
-  "versionName": "5.0.0",
-  "date": "2026-12-25",
+  "versionCode": 42,
+  "versionName": "5.1.0",
+  "date": "2026-12-30",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Neu: Fragen deiner Lehrkraft beantworten – zustimmen (auf Wunsch mit Unterschrift), einen Termin für den Sprechtag aussuchen oder bei einer Umfrage mitmachen",
-    "Neu: Lernkarten von deiner Lehrkraft üben, mit Karten, Quiz und Paaren. Fürs Üben gibt es Abzeichen",
-    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung",
-    "Neu: das Postfach – Nachrichten deiner Lehrkräfte, Gesendet und „Neue Nachricht“ an einem Ort, mit Antworten-Knopf"
+    "Die Seite „Noten“ zeigt wieder alle Noten",
+    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung"
   ]
 }
