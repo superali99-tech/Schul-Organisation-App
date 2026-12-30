@@ -1,5 +1,5 @@
-/* Schulplan Web-App – Offline-Speicher. Automatisch erzeugt (tools/build-webapp.js), Version 5.0.0 */
-const CACHE = 'schulplan-max-5.0.0';
+/* Schulplan Web-App – Offline-Speicher. Automatisch erzeugt (tools/build-webapp.js), Version 5.1.0 */
+const CACHE = 'schulplan-max-5.1.0';
 const FILES = ["./","beamer.html","css/all.css","css/app.css","css/max.css","fonts/OFL-Figtree.txt","fonts/figtree-ext.woff2","fonts/figtree.woff2","fonts/inter.woff2","icon.png","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","js/all.js","js/core.js","js/edition-flag.js","js/icons.js","js/kids-ask.js","js/max/beamer-screen.js","js/max/board-paint.js","js/max/max.js","js/widget.js","manifest.webmanifest","media/vertretung.jpg","media/vertretung.mp4","media/vertretung.webm","vendor/anthropic-sdk.js","vendor/jsQR.js","widget.html"];
 self.addEventListener('install', (e) => {
   // Frisch vom Server holen (nicht aus dem Browser-Zwischenspeicher), damit ein Update wirklich die neuen Dateien bekommt

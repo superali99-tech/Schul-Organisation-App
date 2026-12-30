@@ -253,12 +253,9 @@ Alle Team-Daten sind Ende-zu-Ende verschlüsselt (AES-256-GCM). Den Schlüssel h
 
 1. In `app/build.gradle` `versionCode` um 1 erhöhen und `versionName` anpassen.
 2. In `app/src/main/assets/www/js/views/update.js` einen Eintrag oben in `CHANGELOG` ergänzen (wird nach dem Update als „Neu in …“ angezeigt).
-3. `./gradlew assembleRelease` und die APK nach `release/Schulplan.apk` kopieren.
-4. In `release/version.json` `versionCode`, `versionName`, `date` und `notes` anpassen (ebenso `version-demo.json`, `version-kids.json`, `version-pro.json` und `version-max.json`).
-5. Windows: In `desktop/package.json` `version` anpassen, `cd desktop && npm install && npm run dist`, dann `desktop/dist/Schulplan-Setup.exe` nach `release/` kopieren und in `release/version.json` den Block `desktop` anpassen.
-   Mac: `npm run dist-mac`, die beiden ZIPs aus `desktop/dist/` als `Schulplan-Mac-AppleSilicon.zip` / `Schulplan-Mac-Intel.zip` nach `release/` kopieren und den Block `mac` anpassen.
-   Linux: `npm run dist-linux`, `Schulplan-Linux.deb` und `Schulplan-Linux.AppImage` aus `desktop/dist/` nach `release/` kopieren und den Block `linux` anpassen.
-   Schulplan Max: `npm run dist-max`, `desktop/dist-max/Schulplan-Max-Setup.exe` nach `release/` kopieren und in `release/version-max.json` den Block `desktop` anpassen.
+3. `./gradlew assembleRelease` bauen und alle Web-Apps neu schreiben (`node tools/build-webapp.js`, dazu mit `--pro`, `--max`, `--kids` und `--demo`).
+4. In `desktop/package.json` `version` und in `ios/project.yml` die Version anpassen, dann `cd desktop && npm ci && npm run dist && npm run dist-max && npm run dist-mac && npm run dist-linux`.
+5. Neuerungen in `tools/release-notes.json` schreiben und `node tools/release.js` starten. Das kopiert alle Pakete nach `release/` und trägt Version, Datum, Größen, Prüfsummen und Neuerungen in `release/version*.json` und auf der Website ein. Danach testen: `node tools/test/rundgang.js`, `abo.js`, `mehr.js` und `web.js`.
 6. Committen und pushen – alle installierten Apps sehen die neue Version beim nächsten Öffnen bzw. per Benachrichtigung (Prüfung etwa zweimal täglich).
 
 Die App lädt `https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/version.json`. Das Repository muss dafür öffentlich sein (oder in der App unter *App-Updates → Update-Quelle* eine andere Adresse eingetragen werden). Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist.

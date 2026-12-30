@@ -13,7 +13,7 @@ function serve(patch = {}) {
     r.writeHead(200, { 'Content-Type': TYPE[path.extname(f).slice(1)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     r.end(patch[p] ? patch[p](fs.readFileSync(f, 'utf8')) : fs.readFileSync(f));
   });
-  return new Promise((ok) => { s.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}`, close: () => s.close(), patch })); });
+  return new Promise((ok) => { s.listen(0, () => ok({ url: `http://127.0.0.1:${s.address().port}`, close: () => s.close(), patch })); });
 }
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const SMALL = { viewport: { width: 340, height: 700 }, hasTouch: true, isMobile: true };
