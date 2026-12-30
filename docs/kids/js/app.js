@@ -147,7 +147,7 @@ if (!Native.has && 'serviceWorker' in navigator && (location.protocol === 'https
       const w = reg.installing;
       if (!w) return;
       w.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) {
+        if (w.state === 'installed' && navigator.serviceWorker.controller && Update.state !== 'applying') {
           UI.toast('Neue Version geladen – sie gilt ab dem nächsten Öffnen', { ms: 5000 });
         }
       });

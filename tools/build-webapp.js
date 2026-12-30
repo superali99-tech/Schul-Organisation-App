@@ -55,13 +55,22 @@ const files = [];
   }
 })(dst);
 const list = ['./', ...files.filter((f) => f !== 'sw.js')];
+const sizes = list.map((f) => fs.statSync(path.join(dst, f === './' ? 'index.html' : f)).size);
 
 const sw = `/* Schulplan Web-App – Offline-Speicher. Automatisch erzeugt (tools/build-webapp.js), Version ${version} */
 const CACHE = 'schulplan-${DEMO ? ED + '-' : ''}${version}';
 const FILES = ${JSON.stringify(list, null, 0)};
+const SIZES = ${JSON.stringify(sizes)};
 self.addEventListener('install', (e) => {
+  // Der Update-Balken der App zeigt, wie viel schon geladen ist
+  const total = SIZES.reduce((a, b) => a + b, 0);
+  let done = 0;
+  const say = () => self.clients.matchAll({ includeUncontrolled: true, type: 'window' }).then((l) => l.forEach((w) => w.postMessage({ schulplan: 'laden', scope: self.registration.scope, pct: (done * 100) / total, done, total }))).catch(() => {});
   // Frisch vom Server holen (nicht aus dem Browser-Zwischenspeicher), damit ein Update wirklich die neuen Dateien bekommt
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f, i) => {
+    const req = new Request(f, { cache: 'reload' });
+    return fetch(req).then((r) => { if (!r.ok) throw new Error(f + ': ' + r.status); return c.put(req, r); }).then(() => { done += SIZES[i]; say(); });
+  }))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && ${DEMO ? `k.startsWith('schulplan-${ED}-')` : "k.startsWith('schulplan-') && !k.startsWith('schulplan-demo-') && !k.startsWith('schulplan-kids-') && !k.startsWith('schulplan-pro-') && !k.startsWith('schulplan-max-')"}).map((k) => caches.delete(k)))).then(() => self.clients.claim()));

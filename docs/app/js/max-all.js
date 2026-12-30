@@ -24340,6 +24340,11 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '5.1.1', items: [
+    'Neuer Update-Balken: Er läuft flüssig von 0 auf 100 %, mit geladener Menge und Restzeit',
+    'Web-App: Der Balken zeigt den echten Stand. Fehlt das Internet, sagt die App das, statt einfach neu zu starten',
+    'Schulplan Kids: Neuer Update-Balken, der flüssig von 0 auf 100 % läuft',
+  ] },
   { v: '5.1.0', items: [
     'Neu: Schulplan Max als Abo, in Schulplan und in der Schulplan Pro-App. Alles sieht komplett anders aus, dazu kommen 24 Funktionen, und deine Daten bleiben dieselben',
     '7 Tage kostenlos testen unter „Einstellungen → Schulplan Max“, ohne Zahlungsdaten. Der Test endet von selbst',
@@ -24653,10 +24658,110 @@ function updMark(s, q) {
   return String(s).split(re).map((p, i) => (i % 2 ? `<mark>${esc(p)}</mark>` : esc(p))).join('');
 }
 
+/**
+ * Update-Balken: Die Füllung läuft weich von 0 auf 100 %, mit bewegter Wellenkante. Die Zahl wechselt genau an der Welle die Farbe.
+ * Gezeigt wird immer der echte Stand – die Bewegung glättet nur die Sprünge zwischen zwei Meldungen.
+ */
+const UpdBar = {
+  val: 0, vel: 0, goal: 0, // gezeigter Stand, Tempo (% pro Sekunde), echter Stand
+  bytes: 0, total: 0, rate: 0, t0: 0, tb: 0, b0: 0, eta: 0, // für „36 von 77 MB · noch 12 Sek.“
+  el: null, w: 0, ph: 0, raf: 0, last: 0, txtAt: 0, n: 0, waits: [],
+  calm: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches,
+  reset() { Object.assign(UpdBar, { val: 0, vel: 0, goal: 0, bytes: 0, total: 0, rate: 0, t0: Date.now(), tb: Date.now(), b0: 0, eta: 0, txtAt: 0, waits: [] }); },
+  /** Neuer Stand: Prozent, dazu (falls bekannt) geladene und gesamte Bytes. total = 0: Größe unbekannt */
+  set(pct, bytes, total) {
+    const now = Date.now();
+    if (bytes >= 0 && total !== undefined) {
+      const dt = (now - UpdBar.tb) / 1000;
+      if (dt > .25) { const r = (bytes - UpdBar.b0) / dt; UpdBar.rate = UpdBar.rate ? UpdBar.rate * .8 + r * .2 : r; UpdBar.b0 = bytes; UpdBar.tb = now; }
+      UpdBar.bytes = bytes; UpdBar.total = total;
+    }
+    UpdBar.goal = Math.max(UpdBar.goal, Math.min(100, Number(pct) || 0));
+    UpdBar.run();
+  },
+  /** Bis 100 % laufen lassen; danach (spätestens nach 1,6 Sekunden) geht es weiter */
+  full() {
+    UpdBar.goal = 100; if (UpdBar.total) UpdBar.bytes = UpdBar.total;
+    if (UpdBar.val >= 100) return Promise.resolve();
+    return new Promise((ok) => { UpdBar.waits.push(ok); setTimeout(ok, 1600); UpdBar.run(); });
+  },
+  html(done) {
+    const id = 'ub' + (++UpdBar.n), n = Math.floor(UpdBar.val);
+    return `<div class="ub${done ? ' done' : ''}" role="progressbar" aria-label="Update" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${n}"><svg aria-hidden="true" focusable="false"><rect class="ub-t" width="100%" height="100%"/><clipPath id="${id}"><path/></clipPath><path class="ub-b"/><text class="ub-n" x="50%" y="50%"></text><path class="ub-f"/><g class="ub-d" clip-path="url(#${id})">${'<circle/>'.repeat(UpdBar.calm ? 0 : 6)}</g><text class="ub-n on" x="50%" y="50%" clip-path="url(#${id})"></text></svg>${done ? `<span class="ub-ok">${icon('check')}</span>` : ''}</div>
+      ${done ? '' : '<div class="ub-row"><span class="ub-l"></span><span class="ub-r"></span></div>'}`;
+  },
+  mb(b) { return fmtNumShort(b / 1e6, b < 1e7 ? 1 : 0); },
+  /** Geladene Menge: wechselt immer zusammen mit der Prozentzahl, damit beides zusammenpasst */
+  size() {
+    const b = UpdBar, l = b.el && b.el.parentNode && b.el.parentNode.querySelector('.ub-l');
+    if (l) l.textContent = b.total ? `${b.mb(b.total * b.val / 100)} von ${b.mb(b.total)} MB` : b.bytes ? `${b.mb(b.bytes)} MB geladen` : '';
+  },
+  text() {
+    const b = UpdBar, r = b.el && b.el.parentNode && b.el.parentNode.querySelector('.ub-r');
+    b.size();
+    if (!r) return;
+    let s = b.total && b.rate > 0 ? (b.total - b.bytes) / b.rate : 0;
+    if (b.eta && s > b.eta && s - b.eta < Math.max(4, b.eta * .25)) s = b.eta; // kleine Schwankungen nicht hochzählen
+    b.eta = s;
+    r.textContent = b.goal >= 100 || Date.now() - b.t0 < 1500 || s < 2 ? '' : s > 5400 ? '' : s > 90 ? `noch ${Math.round(s / 60)} Min.` : `noch ${s > 20 ? Math.ceil(s / 5) * 5 : Math.ceil(s)} Sek.`;
+  },
+  mount() {
+    const el = $('.ub'); UpdBar.el = el;
+    if (!el) return;
+    UpdBar.w = el.clientWidth; UpdBar.draw(); UpdBar.text(); UpdBar.run();
+  },
+  run() { if (!UpdBar.raf) { UpdBar.last = 0; UpdBar.raf = requestAnimationFrame(UpdBar.tick); } },
+  tick(t) {
+    const b = UpdBar, dt = Math.min(.05, b.last ? (t - b.last) / 1000 : .016);
+    b.last = t; b.raf = 0;
+    const free = b.total === 0 && b.bytes > 0 && b.goal < 100; // Größe unbekannt: ruhig hin und her
+    if (free) { b.ph += dt * 3; b.val = 0; b.vel = 0; }
+    else {
+      // gedämpfte Feder: beschleunigt und bremst weich, schießt nie über den echten Stand hinaus
+      const k = b.goal >= 100 ? 10 : 8;
+      b.vel = Math.max(0, Math.min(170, b.vel + ((b.goal - b.val) * k * k - 2 * k * b.vel) * dt));
+      b.val += b.vel * dt;
+      if (b.val >= b.goal - .02) { b.val = b.goal; b.vel = 0; }
+      b.ph += dt * (2.6 + b.vel * .03);
+    }
+    if (b.val >= 100) b.waits.splice(0).forEach((f) => f());
+    if (!b.el || !b.el.isConnected) { b.el = $('.ub'); b.w = b.el ? b.el.clientWidth : 0; b.txtAt = 0; }
+    if (b.el) {
+      if (t - b.txtAt > 400) { b.w = b.el.clientWidth; b.text(); b.txtAt = t; }
+      b.draw(free);
+    }
+    if (Update.running() && !(b.val >= 100 && b.goal >= 100)) b.run(); else if (b.el) b.text();
+  },
+  /** Fläche von links bis zur Wellenkante */
+  wave(x, amp, ph, w, h) {
+    let d = `M0 0`;
+    for (let y = 0; y <= h; y += 4) d += `L${(x + amp * Math.sin((y / h) * 5.4 + ph) + amp * .45 * Math.sin((y / h) * 10.5 - ph * 1.35)).toFixed(1)} ${y}`;
+    return d + `L0 ${h}Z`;
+  },
+  draw(free) {
+    const b = UpdBar, el = b.el, w = b.w, h = 84;
+    if (!el || !w) return;
+    const x = free ? w * (.42 + .16 * Math.sin(b.ph * .5)) : w * b.val / 100;
+    const end = Math.max(0, Math.min(1, x / 26, (w - x) / 26)), amp = b.calm ? 0 : (4.5 + Math.min(4.5, b.vel * .12)) * end;
+    const f = b.wave(x, amp, b.ph, w, h), p = el.querySelectorAll('path'), n = free ? '…' : `${Math.floor(b.val + 1e-6)} %`;
+    p[0].setAttribute('d', f); p[2].setAttribute('d', f);
+    // Der Hintergrund beginnt erst kurz vor der Kante: So bleibt am runden Rand kein dunkler Saum
+    el.querySelector('.ub-t').setAttribute('x', (x >= w ? w : x > 60 ? x - 24 : 0).toFixed(1));
+    p[1].setAttribute('d', b.wave(x + (b.calm ? 0 : 9 * end), amp * 1.25, b.ph * .8 + 2.1, w, h));
+    const nr = el.querySelectorAll('text');
+    if (nr[0].textContent !== n) { nr.forEach((e) => { e.textContent = n; }); b.size(); }
+    if (!free) el.setAttribute('aria-valuenow', Math.floor(b.val));
+    // Bläschen steigen in der Füllung nach vorn und werden an der Kante kleiner
+    el.querySelectorAll('circle').forEach((c, i) => {
+      const s = (b.ph * (.045 + i * .011) + i * .37) % 1, cx = x * s, near = Math.min(1, (x - cx) / 40, cx / 40);
+      c.setAttribute('cx', cx.toFixed(1)); c.setAttribute('cy', (h * (.18 + ((i * 47) % 66) / 100) + 4 * Math.sin(b.ph * .7 + i)).toFixed(1)); c.setAttribute('r', Math.max(0, (3 + (i % 3) * 2.2) * near * end).toFixed(1));
+    });
+  },
+};
+
 const Update = {
   info: null,
   state: 'idle', // idle | checking | downloading | installing | permission | error | mac-ready (Mac) | applying (Web-App)
-  pct: 0,
   error: '',
   checkErr: '', // Grund, falls die letzte Prüfung nicht geklappt hat
   lastCheck: 0,
@@ -24770,35 +24875,56 @@ const Update = {
     const k = Update.kind();
     if (k === 'ios') { updOpen(Update.siteUrl()); return; }
     if (k === 'web') { Update.webApply(); return; }
-    Update.state = 'downloading'; Update.pct = 0; Update.error = '';
-    Update.redraw();
+    Update.state = 'downloading'; Update.error = ''; UpdBar.reset();
+    Update.redraw(true);
     Native.call('startUpdate', Update.info.apk);
   },
   /** Web-App: neue Dateien in den Offline-Speicher holen und neu starten */
   async webApply() {
-    Update.state = 'applying'; Update.redraw();
+    if (Update.state === 'applying') return;
+    if (navigator.onLine === false) { App.onUpdateState('error', updErrText('offline')); return; }
+    Update.state = 'applying'; Update.error = ''; UpdBar.reset(); Update.redraw(true);
+    let bad = false;
     try { sessionStorage.setItem('schulplan-upd-apply', (Update.info && Update.info.versionName) || ''); } catch (e) { /* egal */ }
     try {
       const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : null;
       if (reg) {
-        await reg.update().catch(() => {});
-        const w = reg.installing || reg.waiting;
+        // Auch merken, wenn der neue Offline-Speicher sofort wieder abbricht (dann ist reg.installing schon leer)
+        let found = null;
+        const note = () => { found = reg.installing || found; };
+        reg.addEventListener('updatefound', note);
+        await reg.update().catch(() => { bad = true; });
+        await new Promise((ok) => setTimeout(ok, 60));
+        reg.removeEventListener('updatefound', note);
+        const w = found || reg.installing || reg.waiting;
         if (w) {
+          // Der Offline-Speicher meldet, wie viel schon geladen ist. Abbruch erst, wenn 20 Sekunden lang nichts mehr kommt
           await new Promise((ok) => {
-            const t = setTimeout(ok, 20000);
-            const done = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); ok(); } };
+            let t = setTimeout(ok, 20000);
+            const msg = (e) => { const m = e.data; if (m && m.schulplan === 'laden' && m.scope === reg.scope) { clearTimeout(t); t = setTimeout(ok, 20000); UpdBar.set(m.pct, m.done, m.total); } };
+            const done = () => { if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); navigator.serviceWorker.removeEventListener('message', msg); bad = w.state === 'redundant'; ok(); } };
+            navigator.serviceWorker.addEventListener('message', msg);
             w.addEventListener('statechange', done); done();
           });
         }
       }
     } catch (e) { /* trotzdem neu laden */ }
+    if (bad) {
+      try { sessionStorage.removeItem('schulplan-upd-apply'); } catch (e) { /* egal */ }
+      App.onUpdateState('error', 'Die neue Version konnte nicht vollständig geladen werden. Prüfe das Internet und versuche es noch einmal.');
+      return;
+    }
+    await UpdBar.full();
     location.reload();
   },
-  redraw() {
-    const top = $('#upd-top');
-    if (top) { top.innerHTML = Update.topHTML(); return; }
-    const box = $('#upd-box');
-    if (box) box.innerHTML = Update.boxHTML();
+  /** Läuft gerade ein Update (auch: geladen und wartet auf die Installation)? */
+  running() { return ['downloading', 'applying', 'installing', 'permission', 'mac-ready'].includes(Update.state); },
+  redraw(show) {
+    const top = $('#upd-top'), box = $('#upd-box');
+    if (top) { top.innerHTML = Update.topHTML(); if (show) $('#view').scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (box) box.innerHTML = Update.boxHTML();
+    UpdBar.mount();
+    if (show && !top && UpdBar.el) UpdBar.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
   },
   notesHTML(info) {
     const notes = (info && info.notes) || [];
@@ -24806,27 +24932,21 @@ const Update = {
   },
   boxHTML() {
     const i = Update.info;
-    if (Update.state === 'downloading') {
-      return `<div class="upd-progress"><div class="progress" style="height:10px"><i style="width:${Update.pct}%"></i></div><p class="center muted small upd-pct">Wird heruntergeladen … ${Update.pct} %</p></div>`;
-    }
-    if (Update.state === 'applying') {
-      return `<div class="upd-progress"><div class="upd-indet static"><i></i></div><p class="center muted small">Neue Version wird geladen – ${esc(updApp())} startet gleich neu …</p></div>`;
-    }
+    const run = (title, text, done, more = '') => `<div class="upd-run"><h2>${title}</h2>${UpdBar.html(done)}${text ? `<p>${text}</p>` : ''}${more}</div>`;
+    if (Update.state === 'downloading') return run(`Version ${esc((i && i.versionName) || '')} wird geladen`, '');
+    if (Update.state === 'applying') return run(`Version ${esc((i && i.versionName) || '')} wird geladen`, `${esc(updApp())} startet danach von selbst neu.`);
     if (Update.state === 'mac-ready') {
-      return `<div class="banner ok">${icon('download')}<div><b>Heruntergeladen!</b><br>Die neue Version liegt in deinem Download-Ordner. Doppelklick zum Entpacken, dann „Schulplan" in den Ordner <b>Programme</b> ziehen und ersetzen. Deine Daten bleiben erhalten.</div></div>`;
+      return run('Fertig geladen', 'Die neue Version liegt in deinem Download-Ordner. Doppelklick zum Entpacken, dann „Schulplan“ in den Ordner <b>Programme</b> ziehen und ersetzen.', true);
     }
     if (Update.state === 'installing' && window.SCHULPLAN_DESKTOP) {
-      return `<div class="banner ok">${icon('refresh-cw')}<div><b>Wird installiert …</b><br>Schulplan schließt sich kurz und startet dann in der neuen Version. Deine Daten bleiben erhalten. Du kannst das Fenster ruhig schließen – das Update läuft weiter.</div></div>
-        <div class="late-hint"><p class="muted small center">Dauert es ungewöhnlich lange? Versuche es noch einmal – oder lade die neue Version von der Website und installiere sie einfach drüber.</p>
-        <button class="btn btn-block" data-act="upd-start">${icon('refresh-cw')}Erneut versuchen</button></div>`;
+      return run('Wird installiert …', 'Schulplan schließt sich kurz und startet dann in der neuen Version. Du kannst das Fenster ruhig schließen, das Update läuft weiter.', true, `<div class="late-hint"><p class="muted small center">Dauert es ungewöhnlich lange? Versuche es noch einmal – oder lade die neue Version von der Website und installiere sie einfach drüber.</p>
+        <button class="btn btn-block" data-act="upd-start">${icon('refresh-cw')}Erneut versuchen</button></div>`);
     }
     if (Update.state === 'installing') {
-      return `<div class="banner ok">${icon('download')}<div><b>Fast geschafft!</b><br>Bestätige im nächsten Fenster mit <b>„Aktualisieren"</b>. Deine Daten bleiben erhalten.</div></div>
-        <button class="btn btn-block" data-act="upd-install">${icon('refresh-cw')}Installation erneut öffnen</button>`;
+      return run('Fertig geladen', 'Bestätige im nächsten Fenster mit <b>„Aktualisieren“</b>.', true, `<button class="btn btn-block" data-act="upd-install">${icon('refresh-cw')}Installation erneut öffnen</button>`);
     }
     if (Update.state === 'permission') {
-      return `<div class="banner warn">${icon('shield')}<div><b>Einmalig erlauben:</b> Aktiviere „Apps aus dieser Quelle zulassen" für Schulplan und komm dann zurück.</div></div>
-        <button class="btn btn-primary btn-block btn-lg" data-act="upd-install">${icon('download')}Jetzt installieren</button>`;
+      return run('Fertig geladen', '<b>Einmalig erlauben:</b> Aktiviere „Apps aus dieser Quelle zulassen“ für Schulplan und komm dann zurück.', true, `<button class="btn btn-primary btn-block btn-lg" data-act="upd-install">${icon('download')}Jetzt installieren</button>`);
     }
     if (Update.state === 'error') {
       return `<div class="banner err">${icon('triangle-alert')}<div>${esc(Update.error || 'Fehler beim Update')}</div></div>
@@ -24855,7 +24975,9 @@ const Update = {
       l && st !== 'checking' ? `<span>${icon('clock')}Geprüft ${esc(updAgo(l.at))}</span>` : '',
       (S.settings.updateUrl || '').trim() ? `<span class="warn">${icon('link')}Eigene Quelle</span>` : '',
     ].join('');
-    let h = `<div class="upd-status ${cls}${fresh}" role="status" aria-live="polite">
+    // Während des Updates steht oben nur der Balken, darunter die Neuerungen
+    const running = i && Update.running();
+    let h = running ? `<div class="card upd-now">${Update.boxHTML()}</div>` : `<div class="upd-status ${cls}${fresh}" role="status" aria-live="polite">
       <div class="upd-orb"><span>${icon(ic)}</span></div>
       <div class="upd-app">${esc(app)}</div>
       <h2>${esc(title)}</h2>
@@ -24864,7 +24986,7 @@ const Update = {
       ${st === 'checking' ? '<div class="upd-indet"><i></i></div>' : ''}
     </div>`;
     if (i) {
-      h += `<div class="card upd-new"><div class="card-h"><h3>${icon('sparkles')}Das ist neu in ${esc(i.versionName || '')}</h3></div>${Update.notesHTML(i)}<div id="upd-box">${Update.boxHTML()}</div>
+      h += `<div class="card upd-new"><div class="card-h"><h3>${icon('sparkles')}Das ist neu in ${esc(i.versionName || '')}</h3></div>${Update.notesHTML(i)}${running ? '' : `<div id="upd-box">${Update.boxHTML()}</div>`}
         <p class="muted small center upd-safe">${icon('shield-check')}Deine Daten bleiben beim Aktualisieren erhalten.</p></div>`;
     } else if (st === 'checking') {
       h += `<button class="btn btn-block btn-lg" disabled>${icon('refresh-cw', 'spin')}Suche …</button>`;
@@ -24937,12 +25059,19 @@ const Update = {
         <div class="f-section">${icon('star')}Das ist neu</div>${Update.notesHTML(i)}
         <div id="upd-box" class="mt">${Update.boxHTML()}</div>
         <p class="muted small center">Deine Daten bleiben beim Aktualisieren erhalten.</p>`,
+      onMount: () => UpdBar.mount(),
     });
   },
 };
 App.onUpdateInfo = (id, ok, txt) => { const f = Update.waits[id]; if (f) { delete Update.waits[id]; f(ok, txt); } };
-App.onUpdateProgress = (pct) => { Update.pct = pct; const bar = $('#upd-box .progress i'); if (bar) { bar.style.width = pct + '%'; const t = $('#upd-box .upd-pct'); if (t) t.textContent = `Wird heruntergeladen … ${pct} %`; } };
-App.onUpdateState = (state, msg) => { Update.state = state; Update.error = msg; Update.redraw(); };
+App.onUpdateProgress = (pct, bytes, total) => UpdBar.set(pct, bytes, total);
+App.onUpdateState = (state, msg) => {
+  const was = Update.state;
+  Update.state = state; Update.error = msg;
+  // Erst den Balken bis 100 % laufen lassen, dann den nächsten Schritt zeigen
+  if (was === 'downloading' && Update.running()) UpdBar.full().then(() => { if (Update.state === state) Update.redraw(); });
+  else Update.redraw();
+};
 A['upd-start'] = () => Update.start();
 A['upd-install'] = () => { if (!Native.call('installDownloaded')) Update.start(); };
 A['upd-check'] = () => Update.check(false);
@@ -24974,7 +25103,7 @@ App.def('/update', () => {
   const foot = k === 'web' ? 'Die Web-App lädt neue Versionen beim Öffnen von selbst. Für die Suche wird nur eine kleine Versionsdatei von GitHub geladen – ohne persönliche Daten.'
     : 'Für die Suche wird nur eine kleine Versionsdatei von GitHub geladen – ohne persönliche Daten. Deine Einträge bleiben bei jedem Update erhalten.';
   const h = `<div id="upd-top">${Update.topHTML()}</div>${Update.settingsHTML()}${Update.logSectionHTML()}<p class="muted small center upd-foot">${esc(foot)}</p>`;
-  return { title: 'App-Updates', tab: 'more', html: h };
+  return { title: 'App-Updates', tab: 'more', html: h, mount: () => UpdBar.mount() };
 });
 
 // Web-App: nach „Jetzt aktualisieren" kurz bestätigen, ob die neue Version angekommen ist
@@ -31188,7 +31317,7 @@ if (!Native.has && 'serviceWorker' in navigator && (location.protocol === 'https
       const w = reg.installing;
       if (!w) return;
       w.addEventListener('statechange', () => {
-        if (w.state === 'installed' && navigator.serviceWorker.controller) {
+        if (w.state === 'installed' && navigator.serviceWorker.controller && Update.state !== 'applying') {
           UI.toast('Neue Version geladen – sie gilt ab dem nächsten Öffnen', { ms: 5000 });
         }
       });

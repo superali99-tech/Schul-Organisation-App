@@ -31,7 +31,7 @@ final class Updater {
     private static final String CHANNEL = "updates";
 
     interface Progress {
-        void on(int percent);
+        void on(double percent, long done, long total);
     }
 
     private Updater() {
@@ -119,16 +119,15 @@ final class Updater {
             try (InputStream in = con.getInputStream(); FileOutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[65536];
                 long done = 0;
-                int n, lastPct = -1;
+                int n;
+                long last = 0;
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
                     done += n;
-                    if (total > 0) {
-                        int pct = (int) (done * 100 / total);
-                        if (pct != lastPct) {
-                            lastPct = pct;
-                            p.on(pct);
-                        }
+                    long now = System.currentTimeMillis();
+                    if (now - last > 80 || done == total) {
+                        last = now;
+                        p.on(total > 0 ? Math.min(100, done * 100.0 / total) : 0, done, Math.max(0, total));
                     }
                 }
             }

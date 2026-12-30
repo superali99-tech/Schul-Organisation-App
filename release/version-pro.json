@@ -1,13 +1,10 @@
 {
-  "versionCode": 42,
-  "versionName": "5.1.0",
+  "versionCode": 43,
+  "versionName": "5.1.1",
   "date": "2026-12-30",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Pro.apk",
   "notes": [
-    "Neu: Schulplan Max als Abo, auch in der Pro-App. Alles sieht komplett anders aus, dazu kommen 24 Funktionen, und deine Daten bleiben dieselben",
-    "7 Tage kostenlos testen unter „Einstellungen → Schulplan Max“, ohne Zahlungsdaten. Der Test endet von selbst",
-    "Die Vorlagen-Bibliothek zeigt wieder alle Vorlagen",
-    "Ein Max-Schlüssel schaltet jetzt auch die Pro-App frei",
-    "Neue Fassung der Nutzungsbedingungen, der Datenschutzerklärung und der AGB"
+    "Neuer Update-Balken: Er läuft flüssig von 0 auf 100 %, mit geladener Menge und Restzeit. Du siehst ihn ab dem nächsten Update",
+    "Seit 5.1: Schulplan Max als Abo, 7 Tage kostenlos testen unter „Einstellungen → Schulplan Max“"
   ]
 }

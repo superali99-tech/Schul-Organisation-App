@@ -78,13 +78,13 @@ async function httpGet(url, onProgress) {
     const total = Number(res.headers.get('content-length') || 0);
     const reader = res.body.getReader();
     const chunks = [];
-    let done = 0, last = -1;
+    let done = 0, last = 0;
     for (;;) {
       const { done: end, value } = await reader.read();
       if (end) break;
       chunks.push(Buffer.from(value));
       done += value.length;
-      if (onProgress && total) { const pct = Math.floor((done * 100) / total); if (pct !== last) { last = pct; onProgress(pct); } }
+      if (onProgress && (Date.now() - last > 80 || done === total)) { last = Date.now(); onProgress(total ? Math.min(100, (done * 100) / total) : 0, done, total); }
     }
     return Buffer.concat(chunks);
   })();
@@ -313,7 +313,7 @@ function spawnChecked(file, args) {
 
 // Windows: stiller Installer (/S), der Schulplan danach selbst wieder startet (--force-run)
 async function windowsUpdate(url) {
-  const buf = await httpGet(url, (pct) => call('onUpdateProgress', pct));
+  const buf = await httpGet(url, (...p) => call('onUpdateProgress', ...p));
   // Lokaler (nicht servergespeicherter) Ordner, wie bei anderen Desktop-Apps üblich
   const dir = path.join(process.env.LOCALAPPDATA || os.tmpdir(), MAX ? 'schulplan-max-updater' : 'schulplan-updater');
   fs.mkdirSync(dir, { recursive: true });
@@ -339,7 +339,7 @@ async function windowsUpdate(url) {
 
 // Mac: neue Version in den Download-Ordner laden und im Finder zeigen
 async function macUpdate(url) {
-  const buf = await httpGet(url, (pct) => call('onUpdateProgress', pct));
+  const buf = await httpGet(url, (...p) => call('onUpdateProgress', ...p));
   const file = saveToDownloads(buf, path.basename(new URL(url).pathname));
   shell.showItemInFolder(file);
   call('onUpdateState', 'mac-ready', '');
@@ -348,7 +348,7 @@ async function macUpdate(url) {
 // Linux – AppImage: die Datei direkt ersetzen (ohne Passwort) und neu starten.
 // .deb: Paket mit pkexec installieren (das System fragt nach dem Passwort) und neu starten.
 async function linuxUpdate(url) {
-  const buf = await httpGet(url, (pct) => call('onUpdateProgress', pct));
+  const buf = await httpGet(url, (...p) => call('onUpdateProgress', ...p));
   if (APPIMAGE) {
     try {
       const tmp = APPIMAGE + '.update';

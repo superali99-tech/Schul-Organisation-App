@@ -3,12 +3,12 @@
   'use strict';
   var BASE = 'https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/';
   var DL = {
-    android: { url: BASE + 'Schulplan.apk', label: 'Für Android herunterladen', sub: 'Version 5.1.0 · 3,4 MB' },
-    windows: { url: BASE + 'Schulplan-Setup.exe', label: 'Für Windows herunterladen', sub: 'Version 5.1.0 · 77 MB' },
-    macArm: { url: BASE + 'Schulplan-Mac-AppleSilicon.zip', label: 'Für Mac herunterladen', sub: 'Apple Silicon · Version 5.1.0 · 98 MB' },
-    macIntel: { url: BASE + 'Schulplan-Mac-Intel.zip', label: 'Für Mac herunterladen', sub: 'Intel · Version 5.1.0 · 103 MB' },
-    linux: { url: BASE + 'Schulplan-Linux.deb', label: 'Für Linux herunterladen', sub: '.deb für Ubuntu, Mint, Debian · Version 5.1.0 · 71 MB' },
-    linuxAppImage: { url: BASE + 'Schulplan-Linux.AppImage', label: 'Für Linux herunterladen', sub: 'AppImage · Version 5.1.0 · 79 MB' },
+    android: { url: BASE + 'Schulplan.apk', label: 'Für Android herunterladen', sub: 'Version 5.1.1 · 3,4 MB' },
+    windows: { url: BASE + 'Schulplan-Setup.exe', label: 'Für Windows herunterladen', sub: 'Version 5.1.1 · 77 MB' },
+    macArm: { url: BASE + 'Schulplan-Mac-AppleSilicon.zip', label: 'Für Mac herunterladen', sub: 'Apple Silicon · Version 5.1.1 · 98 MB' },
+    macIntel: { url: BASE + 'Schulplan-Mac-Intel.zip', label: 'Für Mac herunterladen', sub: 'Intel · Version 5.1.1 · 103 MB' },
+    linux: { url: BASE + 'Schulplan-Linux.deb', label: 'Für Linux herunterladen', sub: '.deb für Ubuntu, Mint, Debian · Version 5.1.1 · 71 MB' },
+    linuxAppImage: { url: BASE + 'Schulplan-Linux.AppImage', label: 'Für Linux herunterladen', sub: 'AppImage · Version 5.1.1 · 79 MB' },
     web: { url: 'app/', label: 'Web-App öffnen', sub: 'Läuft im Browser, auch offline' },
     ios: { url: 'app/', label: 'Für iPhone öffnen', sub: 'In Safari → Teilen → Zum Home-Bildschirm' }
   };

@@ -1,10 +1,9 @@
 {
-  "versionCode": 42,
-  "versionName": "5.1.0",
+  "versionCode": 43,
+  "versionName": "5.1.1",
   "date": "2026-12-30",
   "apk": "https://raw.githubusercontent.com/superali99-tech/Schul-Organisation-App/HEAD/release/Schulplan-Kids.apk",
   "notes": [
-    "Die Seite „Noten“ zeigt wieder alle Noten",
-    "Neue Fassung der Nutzungsbedingungen und der Datenschutzerklärung"
+    "Neuer Update-Balken: Er läuft flüssig von 0 auf 100 %, mit geladener Menge und Restzeit. Du siehst ihn ab dem nächsten Update"
   ]
 }

@@ -616,8 +616,23 @@ h1, h2, h3, h4 { letter-spacing: -.02em }
 .upd-notes { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 8px }
 .upd-notes li { display: flex; gap: 10px; align-items: flex-start; font-size: .94rem; color: var(--text2) }
 .upd-notes li .i { width: 18px; height: 18px; color: var(--accent); margin-top: 1px }
-.upd-progress { padding: 6px 0 }
-.upd-progress .progress > i { background: var(--grad); transition: width .2s }
+.upd-run { --ub-t: var(--accent-soft); --ub-n: var(--accent); --ub-f: var(--accent); --ub-on: var(--on-accent, #fff); text-align: center; padding: 6px 0 2px }
+.upd-run h2 { margin: 0 0 16px; font-size: 1.3rem; line-height: 1.25 }
+.upd-run p { margin: 14px auto 0; max-width: 34em; color: var(--text2); font-size: .95rem }
+.upd-run > .btn { margin-top: 16px }
+.ub { position: relative; height: 84px; border-radius: 26px; overflow: hidden }
+.ub-t { fill: var(--ub-t) }
+.ub > svg { position: absolute; left: 0; top: 0; width: 100%; height: 84px; display: block }
+.ub-f { fill: var(--ub-f) }
+.ub-b { fill: var(--ub-f); opacity: .3 }
+.ub-d circle { fill: var(--ub-on); opacity: .16 }
+.ub-n { fill: var(--ub-n); font-size: 40px; font-weight: 800; letter-spacing: -.03em; text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums }
+.ub-n.on { fill: var(--ub-on) }
+.ub.done .ub-n { opacity: 0 }
+.ub-ok { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ub-on) }
+.ub-ok .i { width: 46px; height: 46px; stroke-width: 3; animation: ubOk .45s cubic-bezier(.2, 1.5, .4, 1) both }
+@keyframes ubOk { from { transform: scale(.3); opacity: 0 } to { transform: none; opacity: 1 } }
+.ub-row { display: flex; justify-content: space-between; gap: 12px; min-height: 1.4em; margin: 12px 4px 0; font-size: .92rem; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; white-space: nowrap }
 .upd-status { position: relative; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 26px 18px 18px; margin-bottom: 14px; overflow: hidden }
 .upd-orb { position: relative; width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent) }
 .upd-orb > span { display: grid; place-items: center }
@@ -638,7 +653,6 @@ h1, h2, h3, h4 { letter-spacing: -.02em }
 .upd-meta span .i { width: 14px; height: 14px }
 .upd-meta span.warn { color: var(--warn) }
 .upd-indet { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accent-soft); overflow: hidden }
-.upd-indet.static { position: relative; height: 8px; border-radius: 10px; margin: 4px 0 8px }
 .upd-indet i { display: block; width: 40%; height: 100%; background: var(--accent); border-radius: 10px; animation: updIndet 1.15s ease-in-out infinite }
 @keyframes updIndet { from { transform: translateX(-100%) } to { transform: translateX(260%) } }
 @keyframes updPulse { 0% { box-shadow: 0 0 0 0 var(--accent-line) } 70% { box-shadow: 0 0 0 16px rgba(79, 70, 229, 0) } 100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0) } }
@@ -672,7 +686,7 @@ h1, h2, h3, h4 { letter-spacing: -.02em }
 .upd-none b { color: var(--text) }
 .upd-foot { margin: 16px 8px 4px }
 @media (max-width: 359px) { .upd-ver .upd-n { display: none } }
-@media (prefers-reduced-motion: reduce) { .upd-orb, .upd-orb .i, .upd-orb::after, .upd-indet i, .btn .i.spin { animation: none !important } }
+@media (prefers-reduced-motion: reduce) { .ub-ok .i, .upd-orb, .upd-orb .i, .upd-orb::after, .upd-indet i, .btn .i.spin { animation: none !important } }
 @media (min-width: 900px) {
   #app { max-width: none; padding-left: 104px }
   #bottomnav { top: 14px; bottom: 14px; left: 14px; right: auto; width: 78px; height: auto; max-width: none; margin: 0; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 14px 0; border-radius: 26px }
@@ -717,8 +731,8 @@ h1, h2, h3, h4 { letter-spacing: -.02em }
 .sheet-b { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)) }
 .accept-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; color: var(--text2); font-size: .92rem }
 .inv-err { background: rgba(220, 38, 38, .08); border-radius: 14px; padding: 10px 12px }
-.late-hint { margin-top: 10px; animation: lateHint .3s 40s both }
-@keyframes lateHint { from { opacity: 0; visibility: hidden } to { opacity: 1; visibility: visible } }
+.late-hint { overflow: hidden; animation: lateHint .3s 40s both }
+@keyframes lateHint { from { opacity: 0; max-height: 0; visibility: hidden } to { opacity: 1; max-height: 240px; visibility: visible } }
 :root { --lead: #d97706; --lead-strong: #b45309; --lead-grad: #f59e0b; --lead-soft: rgba(245, 158, 11, .15); --royal: #312e81; --shadow: 0 0 #0000; --shadow-hover: 0 0 #0000 }
 [data-theme="dark"] { --bg: #090b12; --card: #12151f; --card2: #1a1e2b; --line: #232838; --bar: #090b12; --shadow: 0 0 #0000; --shadow-hover: 0 0 #0000; --lead-soft: rgba(245, 158, 11, .16) }
 #topbar { background: color-mix(in srgb, var(--bg) 78%, transparent) }

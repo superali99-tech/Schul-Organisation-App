@@ -883,7 +883,7 @@ public class MainActivity extends Activity {
             new Thread(() -> {
                 try {
                     Updater.download(getApplicationContext(), apkUrl,
-                            pct -> js("window.App && App.onUpdateProgress && App.onUpdateProgress(" + pct + ")"));
+                            (pct, done, total) -> js("window.App && App.onUpdateProgress && App.onUpdateProgress(" + pct + "," + done + "," + total + ")"));
                     runOnUiThread(() -> {
                         boolean started = Updater.install(MainActivity.this);
                         js("window.App && App.onUpdateState && App.onUpdateState('" + (started ? "installing" : "permission") + "', '')");
