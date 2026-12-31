@@ -5,6 +5,14 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '5.1.2', items: [
+    'Schnell zweimal auf „Speichern“ getippt: Der Eintrag wird nur noch einmal angelegt',
+    'Sind die Daten einmal beschädigt, zum Beispiel weil der Akku beim Speichern leer war, lädt die App die letzte automatische Sicherung, statt leer zu starten',
+    'Web-App in zwei Fenstern: Einträge aus dem einen gehen im anderen nicht mehr verloren',
+    'Bleibt die App über Nacht offen, gilt um Mitternacht überall der neue Tag',
+    'Am PC: Erinnerungen kommen auch nach dem Ruhezustand pünktlich, und das Fenster öffnet sich immer auf einem vorhandenen Bildschirm',
+    'Schulplan Kids: Kleine Fehler behoben, die App läuft stabiler',
+  ] },
   { v: '5.1.1', items: [
     'Neuer Update-Balken: Er läuft flüssig von 0 auf 100 %, mit geladener Menge und Restzeit',
     'Web-App: Der Balken zeigt den echten Stand. Fehlt das Internet, sagt die App das, statt einfach neu zu starten',

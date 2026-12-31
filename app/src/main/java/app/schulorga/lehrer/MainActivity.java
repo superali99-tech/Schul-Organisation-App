@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
     static volatile boolean visible;
 
     private WebView web;
+    private static long lastGone = -60000;
     private FrameLayout root;
     private SplitColorDrawable barBackground;
     private ValueCallback<Uri[]> fileCallback;
@@ -262,6 +263,10 @@ public class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     @Override
     public void onBackPressed() {
+        if (web == null) {
+            finish();
+            return;
+        }
         web.evaluateJavascript("(window.App && App.handleBack) ? App.handleBack() : false", value -> {
             if (!"true".equals(value)) {
                 finish();
@@ -278,8 +283,11 @@ public class MainActivity extends Activity {
     }
 
     private void js(String code) {
-        if (web != null) {
-            web.post(() -> web.evaluateJavascript(code, null));
+        final WebView w = web;
+        if (w != null) {
+            w.post(() -> {
+                if (w == web) w.evaluateJavascript(code, null);
+            });
         }
     }
 
@@ -493,6 +501,22 @@ public class MainActivity extends Activity {
             return true;
         }
 
+        @android.annotation.TargetApi(26)
+        @Override
+        public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+            // Android hat die Oberfläche beendet (meist zu wenig Speicher): neu aufbauen, statt dass die ganze App abstürzt
+            if (view != web) return true;
+            root.removeView(web);
+            web.destroy();
+            web = null;
+            pageReady = false;
+            long now = android.os.SystemClock.elapsedRealtime();
+            boolean again = now - lastGone < 10000;
+            lastGone = now;
+            if (again) finish(); else recreate();
+            return true;
+        }
+
         @Override
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
             pageReady = false; // Wechsel zwischen normaler Ansicht und Max-Ansicht: Eingehendes wartet auf die neue Seite
@@ -501,7 +525,7 @@ public class MainActivity extends Activity {
         @Override
         public void onPageFinished(WebView view, String url) {
             pageReady = true;
-            web.postDelayed(MainActivity.this::markReady, 900); // Sicherheitsnetz
+            view.postDelayed(MainActivity.this::markReady, 900); // Sicherheitsnetz
             if (pendingIncoming != null) {
                 String t = pendingIncoming;
                 pendingIncoming = null;
@@ -585,6 +609,10 @@ public class MainActivity extends Activity {
 
     private File dataFile() {
         return new File(getFilesDir(), DATA_FILE);
+    }
+
+    private File damagedFile() {
+        return new File(getFilesDir(), DATA_FILE + ".defekt");
     }
 
     private File backupDir() {
@@ -690,9 +718,26 @@ public class MainActivity extends Activity {
         public String loadData() {
             try {
                 File f = dataFile();
-                return f.exists() ? readFile(f) : "";
+                if (!f.exists()) return "";
+                String t = readFile(f);
+                return t.isEmpty() ? "{" : t;
             } catch (Exception e) {
-                return "";
+                // „{“ heißt: Die Datei ist da, aber nicht lesbar. Die Oberfläche lädt dann die letzte Sicherung, statt leer zu starten.
+                return "{";
+            }
+        }
+
+        /** Beschädigte Daten aufheben, bevor wieder gespeichert wird. */
+        @JavascriptInterface
+        public boolean keepDamaged() {
+            File f = damagedFile();
+            try (FileInputStream in = new FileInputStream(dataFile()); FileOutputStream out = new FileOutputStream(f)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                return true;
+            } catch (Exception e) {
+                return false;
             }
         }
 
@@ -744,6 +789,7 @@ public class MainActivity extends Activity {
             try {
                 File[] all = backupDir().listFiles();
                 if (all != null) for (File f : all) f.delete();
+                damagedFile().delete();
             } catch (Exception ignored) {
             }
         }

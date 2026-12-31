@@ -185,6 +185,10 @@ const UI = {
         if (onClose) onClose(val);
       },
     };
+    // Doppelt getippt: Ein Fenster, das gerade zugeht, nimmt nichts mehr an. Und der zweite Tipp trifft nicht
+    // aus Versehen einen Knopf in dem Fenster, das eben erst aufgegangen ist
+    const born = Date.now();
+    wrap.addEventListener('click', (e) => { if (m.closed || (e.detail > 1 && Date.now() - born < 350)) { e.stopPropagation(); e.preventDefault(); } }, true);
     wrap.querySelector('.modal-bg').addEventListener('click', () => m.close());
     const x = wrap.querySelector('.sheet-x');
     if (x) x.addEventListener('click', () => m.close());
@@ -310,7 +314,10 @@ const UI = {
       onMount: (el, modal) => {
         const form = el.querySelector('form');
         el.querySelector('[data-f="cancel"]').addEventListener('click', () => modal.close());
-        const doSave = async () => {
+        // Schnell zweimal auf „Speichern“ oder „Löschen“: Es zählt nur einmal
+        let busy = false;
+        const once = async (fn) => { if (busy || modal.closed) return; busy = true; try { await fn(); } finally { busy = false; } };
+        const doSave = () => once(async () => {
           const vals = UI.collect(form, fields);
           for (const f of fields) {
             if (f && f.req) {
@@ -325,13 +332,13 @@ const UI = {
           }
           const r = await onSave(vals, modal);
           if (r !== false) modal.close();
-        };
+        });
         el.querySelector('[data-f="save"]').addEventListener('click', doSave);
         form.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); doSave(); }
         });
         const del = el.querySelector('[data-f="del"]');
-        if (del) del.addEventListener('click', async () => { const r = await onDelete(modal); if (r !== false) modal.close(); });
+        if (del) del.addEventListener('click', () => once(async () => { const r = await onDelete(modal); if (r !== false) modal.close(); }));
         // Multi-Auswahl: alle / keine
         el.querySelectorAll('[data-multi]').forEach((b) => b.addEventListener('click', () => {
           const box = b.closest('.field').querySelectorAll('input[type=checkbox]');
@@ -741,7 +748,13 @@ document.addEventListener('click', (e) => {
   // Innerstes Element gewinnt
   if (act && (!nav || nav.contains(act))) {
     const fn = A[act.dataset.act];
-    if (fn) { e.preventDefault(); fn(act, e); }
+    if (fn) {
+      e.preventDefault();
+      // Läuft die Aktion noch (Verschlüsseln, Senden …), startet ein zweiter schneller Tipp sie nicht noch einmal
+      if (act._busy && Date.now() - act._busy < 1200) return;
+      const r = fn(act, e);
+      if (r && typeof r.then === 'function') { act._busy = Date.now(); const off = () => { act._busy = 0; }; r.then(off, off); }
+    }
     return;
   }
   if (nav) {

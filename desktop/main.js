@@ -29,23 +29,36 @@ let win = null;
 let tray = null;
 let quitting = false;
 let blocker = null;
-let reminderTimers = [];
+let reminders = [];
+const shownNotes = new Set();
 let pendingIncoming = '';
 let widget = null;
 
 // ------------------------------------------------------------------ Einstellungen der Desktop-Hülle
 function conf() { try { return JSON.parse(fs.readFileSync(CONF(), 'utf8')); } catch (e) { return {}; } }
-function setConf(patch) { const c = { ...conf(), ...patch }; fs.mkdirSync(DATA(), { recursive: true }); fs.writeFileSync(CONF(), JSON.stringify(c)); return c; }
+function setConf(patch) { const c = { ...conf(), ...patch }; writeAtomic(CONF(), JSON.stringify(c)); return c; }
 
-function writeAtomic(file, content) {
+// Erst daneben schreiben, dann austauschen: Bei Stromausfall bleibt der alte Stand ganz. safe: wirklich auf der Platte, bevor getauscht wird
+function writeAtomic(file, content, safe) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = file + '.tmp';
-  fs.writeFileSync(tmp, content, 'utf8');
-  fs.renameSync(tmp, file);
+  const tmp = file + '.tmp', fd = fs.openSync(tmp, 'w');
+  try { fs.writeFileSync(fd, content, 'utf8'); if (safe) fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  for (let i = 0; ; i++) {
+    try { fs.renameSync(tmp, file); return; } catch (e) {
+      // Windows: Virenscanner oder Sicherungsprogramm hält die Datei kurz fest
+      if (i > 5 || !/EPERM|EBUSY|EACCES/.test(e.code)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 30);
+    }
+  }
+}
+// Gespeicherte Fensterlage nur nutzen, wenn dort noch ein Bildschirm ist (zweiter Monitor abgezogen)
+function onScreen(b) {
+  if (!b || b.x == null || b.y == null) return false;
+  return require('electron').screen.getAllDisplays().some(({ workArea: a }) => b.x < a.x + a.width - 80 && b.x + (b.width || 300) > a.x + 80 && b.y > a.y - 20 && b.y < a.y + a.height - 60);
 }
 function dailyBackup(content) {
   try {
-    const day = new Date().toISOString().slice(0, 10);
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     writeAtomic(path.join(BACKUPS(), `auto-${day}.json`), content);
     const all = fs.readdirSync(BACKUPS()).filter((n) => n.startsWith('auto-') && n.endsWith('.json')).sort();
     all.slice(0, Math.max(0, all.length - 14)).forEach((n) => fs.unlinkSync(path.join(BACKUPS(), n)));
@@ -93,20 +106,26 @@ async function httpGet(url, onProgress) {
 
 // ------------------------------------------------------------------ Erinnerungen (solange Schulplan läuft, auch im Infobereich)
 function scheduleReminders(list) {
-  reminderTimers.forEach(clearTimeout);
-  reminderTimers = [];
+  fireReminders();
   const now = Date.now();
-  for (const r of list) {
-    const delay = r.time - now;
-    if (delay <= 0 || delay > 2000000000) continue;
-    reminderTimers.push(setTimeout(() => {
-      if (!Notification.isSupported()) return;
-      const n = new Notification({ title: r.title || NAME, body: r.text || '', icon: path.join(__dirname, 'build', 'icon.png') });
-      n.on('click', () => { showWindow(); if (r.route) call('navigate', r.route); });
-      n.show();
-    }, delay));
-  }
+  reminders = (Array.isArray(list) ? list : []).filter((r) => r && r.time > now);
 }
+// Alle paar Sekunden nach der Uhr schauen statt lange Wartezeiten zu stellen: Die gehen nach dem Ruhezustand des PCs falsch
+function fireReminders() {
+  const now = Date.now(), due = reminders.filter((r) => r.time <= now);
+  if (!due.length) return;
+  reminders = reminders.filter((r) => r.time > now);
+  if (!Notification.isSupported()) return;
+  due.filter((r) => now - r.time < 15 * 60000).forEach((r) => {
+    const n = new Notification({ title: r.title || NAME, body: r.text || '', icon: path.join(__dirname, 'build', 'icon.png') });
+    const off = () => shownNotes.delete(n);
+    shownNotes.add(n); // festhalten, sonst geht der Klick darauf verloren
+    n.on('click', () => { off(); showWindow(); if (r.route) call('navigate', r.route); });
+    n.on('close', off);
+    n.show();
+  });
+}
+setInterval(fireReminders, 5000);
 
 // ------------------------------------------------------------------ Fenster
 function showWindow() {
@@ -120,9 +139,9 @@ function createWindow() {
   const c = conf();
   const dark = c.dark != null ? c.dark : nativeTheme.shouldUseDarkColors;
   const bg = c.bg || (dark ? '#0f1115' : '#f4f5f7');
-  const b = c.bounds || {};
+  const b = c.bounds || {}, seen = onScreen(b);
   win = new BrowserWindow({
-    width: b.width || 1240, height: b.height || 820, x: b.x, y: b.y,
+    width: b.width || 1240, height: b.height || 820, x: seen ? b.x : undefined, y: seen ? b.y : undefined,
     minWidth: 380, minHeight: 560,
     backgroundColor: bg,
     show: false,
@@ -135,7 +154,19 @@ function createWindow() {
   win.loadURL('app://schulplan/www/index.html');
   win.once('ready-to-show', () => win.show());
 
-  const saveBounds = () => { if (!win.isDestroyed() && !win.isMinimized()) setConf({ bounds: win.isMaximized() ? c.bounds : win.getBounds(), maximized: win.isMaximized() }); };
+  // Stürzt die Oberfläche ab (zu wenig Speicher, Grafiktreiber), wird sie neu geladen statt weiß zu bleiben
+  let crashes = [];
+  win.webContents.on('render-process-gone', (e, d) => {
+    if (quitting || d.reason === 'clean-exit') return;
+    crashes = [...crashes.filter((t) => Date.now() - t < 60000), Date.now()];
+    if (crashes.length < 4) setTimeout(() => { if (win && !win.isDestroyed()) win.loadURL('app://schulplan/www/index.html'); }, 400);
+  });
+
+  let boundsTimer = null;
+  const saveBounds = () => {
+    clearTimeout(boundsTimer);
+    boundsTimer = setTimeout(() => { if (win && !win.isDestroyed() && !win.isMinimized()) { const max = win.isMaximized(); setConf(max ? { maximized: true } : { bounds: win.getBounds(), maximized: false }); } }, 400);
+  };
   win.on('resize', saveBounds);
   win.on('move', saveBounds);
   win.on('close', (e) => {
@@ -226,7 +257,7 @@ function createWidget() {
   const area = screen.getPrimaryDisplay().workArea;
   widget = new BrowserWindow({
     width: b.width || 320, height: b.height || 470,
-    x: b.x != null ? b.x : area.x + area.width - 340, y: b.y != null ? b.y : area.y + 20,
+    x: onScreen(b) ? b.x : area.x + area.width - 340, y: onScreen(b) ? b.y : area.y + 20,
     minWidth: 260, minHeight: 220, frame: false, transparent: true, resizable: true, skipTaskbar: true,
     alwaysOnTop: !!c.widgetPinned, minimizable: false, maximizable: false, fullscreenable: false, hasShadow: false,
     show: false, title: `${NAME} Widget`, backgroundColor: '#00000000',
@@ -421,8 +452,10 @@ process.on('unhandledRejection', onUnexpected);
 
 // ------------------------------------------------------------------ Brücke (gleiche Funktionen wie in der Android-App)
 const sync = {
-  loadData: () => { try { return fs.readFileSync(FILE(), 'utf8'); } catch (e) { return ''; } },
-  saveData: (json) => { try { writeAtomic(FILE(), json); dailyBackup(json); setTimeout(refreshWidget, 50); return true; } catch (e) { return false; } },
+  // „{“ heißt: Die Datei ist da, aber nicht lesbar. Die Oberfläche lädt dann die letzte Sicherung, statt leer zu starten.
+  loadData: () => { try { return fs.readFileSync(FILE(), 'utf8') || '{'; } catch (e) { return e.code === 'ENOENT' ? '' : '{'; } },
+  keepDamaged: () => { try { fs.copyFileSync(FILE(), FILE() + '.defekt'); return true; } catch (e) { return false; } },
+  saveData: (json) => { try { writeAtomic(FILE(), json, true); dailyBackup(json); setTimeout(refreshWidget, 50); return true; } catch (e) { return false; } },
   widgetEnabled: () => !!conf().widget,
   listBackups: () => {
     try {
@@ -434,7 +467,7 @@ const sync = {
   },
   readBackup: (name) => { try { if (/[\\/]|\.\./.test(name)) return ''; return fs.readFileSync(path.join(BACKUPS(), name), 'utf8'); } catch (e) { return ''; } },
   // „Konto löschen“: automatische Sicherungen auf diesem Gerät mitlöschen
-  clearBackups: () => { try { for (const n of fs.readdirSync(BACKUPS())) fs.unlinkSync(path.join(BACKUPS(), n)); return true; } catch (e) { return false; } },
+  clearBackups: () => { try { for (const n of fs.readdirSync(BACKUPS())) fs.unlinkSync(path.join(BACKUPS(), n)); fs.rmSync(FILE() + '.defekt', { force: true }); return true; } catch (e) { return false; } },
   isSystemDark: () => nativeTheme.shouldUseDarkColors,
   notificationsAllowed: () => true,
   appVersion: () => app.getVersion(),

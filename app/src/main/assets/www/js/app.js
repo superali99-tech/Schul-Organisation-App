@@ -248,6 +248,24 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) App.onPause(); else App.onResume();
 });
 window.addEventListener('beforeunload', () => Store.save.flush());
+// Nichts offen und niemand schreibt gerade: Die Seite darf neu gezeichnet werden (Seiten, auf denen etwas läuft, nicht)
+const dayPage = () => App.path === '/today' || App.path.startsWith('/timetable');
+const idle = () => !UI.stack.length && (dayPage() || !(App.view && App.view.unmount)) && !(typeof Studio !== 'undefined' && Studio.isOpen()) && !(document.activeElement && document.activeElement.matches('input,textarea,select'));
+// Web-App in zwei Fenstern: Was im anderen gespeichert wird, gilt sofort auch hier. Sonst überschreiben sie sich gegenseitig.
+window.addEventListener('storage', (e) => {
+  if (Native.has || e.key !== Store.key || !S || window.SP_GO) return;
+  const d = Store._parse(e.newValue);
+  if (!d) return;
+  Store.patch(S, Store.migrate(d));
+  if (idle() && !(typeof Auth !== 'undefined' && Auth.active)) { applyTheme(); App.refresh(); }
+});
+// Nach beschädigten Daten: sagen, welcher Stand jetzt geladen ist
+function tellRescue() {
+  const r = Store.rescued; if (!r) return;
+  Store.rescued = null;
+  UI.confirm(r.from ? `Beim letzten Speichern ist etwas schiefgegangen (zum Beispiel Akku leer). Schulplan hat deshalb die automatische Sicherung vom <b>${esc(fmtD(r.from))}</b> geladen.`
+    : 'Die gespeicherten Daten waren beschädigt und ließen sich nicht lesen. Wenn du eine Sicherungsdatei hast, kannst du sie unter Einstellungen → Datensicherung laden.', { title: r.from ? 'Sicherung geladen' : 'Daten beschädigt', ok: 'Verstanden', cancel: 'Schließen' });
+}
 if (window.matchMedia) {
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme()); } catch (e) { /* alt */ }
 }
@@ -281,6 +299,7 @@ function navBadges() {
   Store.load();
   if (MaxAbo.check()) return; // Max-Abo: gehört die andere Ansicht geöffnet?
   applyTheme();
+  if (Store.rescued) setTimeout(tellRescue, 900);
   const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else if (!MaxAbo.check()) bootMain(); };
   // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
   if (typeof Account !== 'undefined') Account.ensure(run); else run();
@@ -306,7 +325,8 @@ function bootMain() {
   // Startseite bestimmen
   let start = S.settings.startTab || '/today';
   const launch = Native.has ? Native.call('getLaunchRoute') : '';
-  const hash = decodeURIComponent((location.hash || '').slice(1));
+  let hash = (location.hash || '').slice(1);
+  try { hash = decodeURIComponent(hash); } catch (e) { hash = ''; } // kaputter Link: normal starten
   if (launch) { App.stack = [start, launch]; }
   else if (!Native.has && hash && hash !== '/' && App.match(hash)) { App.stack = hash === start ? [start] : [start, hash]; }
   else App.stack = [start];
@@ -327,7 +347,12 @@ function bootMain() {
   else if (!S.settings.onboarded) setTimeout(showOnboarding, 300);
   setTimeout(() => { if (App.onTeamResume) App.onTeamResume(); }, 2500);
   // Minütlich die Startseite aktualisieren (aktuelle Stunde)
-  setInterval(() => { if ((App.path === '/today' || App.path.startsWith('/timetable')) && !UI.stack.length && !document.hidden && !document.activeElement.matches('input,textarea,select')) App.refresh(); }, 60000);
+  // Bleibt die App über Nacht offen, gilt um Mitternacht überall der neue Tag (auch für Erinnerungen und Widgets)
+  let day = today(), shown = day;
+  setInterval(() => {
+    if (day !== today()) { day = today(); syncReminders(); syncWidgets(); }
+    if ((dayPage() || shown !== day) && !document.hidden && idle()) { shown = day; App.refresh(); }
+  }, 60000);
   // Erinnerungen, Widgets und App-Symbol nach dem ersten Bild – die Startseite erscheint so schneller
   setTimeout(() => { syncReminders(); syncWidgets(); updateAppBadge(); }, 250);
   // Chat-Schlüssel einmalig erzeugen (wird mit dem Profil im Kollegium geteilt)

@@ -256,7 +256,7 @@ function editGroup(c) {
 
 // ------------------------------------------------------------------ Chat-Verlauf
 App.def('/chat/:id', (p) => {
-  if (!Team.on()) return { title: 'Chat', html: '' };
+  if (!Team.on()) return { title: 'Chat', html: UI.empty('message-circle', 'Der Chat gehört zum Kollegium. Richte es zuerst ein.', '<button class="btn btn-primary" data-nav="/team">Kollegium öffnen</button>') };
   const t = S.team;
   const c = chatById(p.id);
   if (!c || (c.id !== 'all' && !(c.members || []).includes(t.me))) return { title: 'Chat', html: UI.empty('message-circle', 'Diesen Chat gibt es nicht mehr.') };

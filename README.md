@@ -14,7 +14,7 @@ Eine Android-App, die den Schulalltag für Lehrerinnen und Lehrer organisiert. S
 
 🌐 **Website:** https://superali99-tech.github.io/Schul-Organisation-App/ – Downloads, ausführliche Anleitung, Datenschutzerklärung, Nutzungsrichtlinien und Lizenz (Quelle im Ordner `docs/`).
 
-**Neu in 5.1.1:** Neuer Update-Balken, der flüssig von 0 auf 100 % läuft, mit geladener Menge und Restzeit.
+**Neu in 5.1.2:** Fehlerbehebungen und Stabilität fürs neue Jahr. Beschädigte Daten werden aus der automatischen Sicherung geladen, und doppeltes Tippen legt nichts mehr mehrfach an.
 
 **Neu in 5.1:** **Schulplan Max gibt es jetzt als Abo** in Schulplan und in der Schulplan Pro-App (69,99 € pro Monat oder 699,99 € für 12 Monate, 7 Tage kostenlos testen). Schulplan sieht dann komplett anders aus und bekommt alle 24 Max-Funktionen, mit denselben Daten. Behoben: Die Vorlagen-Bibliothek in Schulplan Pro und die Notenseite in Schulplan Kids zeigen wieder alles an.
 

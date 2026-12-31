@@ -178,6 +178,7 @@ const Account = {
     if (keepLicense) Object.keys(lic).forEach((k) => { if (lic[k]) S.settings[k] = lic[k]; });
     Store.save.flush();
     Native.call('clearBackups');
+    ['-defekt', '-rest'].forEach((k) => { try { localStorage.removeItem(Store.key + k); } catch (e) { /* egal */ } });
     Account.quiet();
     return done;
   },

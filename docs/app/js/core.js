@@ -289,20 +289,49 @@ function defaultData() {
 const Store = {
   key: typeof EDITION !== 'undefined' && EDITION !== 'full' ? 'schulorga-data-' + EDITION : 'schulorga-data',
   _listeners: [],
+  rescued: null, // { from: '2026-12-31' } = automatische Sicherung geladen, { from: '' } = nichts zu retten
+  _get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  _parse(t) { try { const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } },
   load() {
-    let raw = null;
-    if (Native.has) raw = Native.call('loadData');
-    if (!raw) { try { raw = localStorage.getItem(this.key); } catch (e) { raw = null; } }
-    let data = null;
-    if (raw) { try { data = JSON.parse(raw); } catch (e) { console.error('Daten defekt', e); } }
+    let raw = Native.has ? Native.call('loadData') : null;
+    // Ging das Speichern in die Datei zuletzt schief, liegt der neuere Stand hier (siehe _write)
+    let data = Native.has ? this._parse(this._get(this.key + '-rest')) : null;
+    if (!data) {
+      if (!raw) raw = this._get(this.key);
+      if (raw) { data = this._parse(raw); if (!data) data = this.rescue(raw); }
+    }
     S = this.migrate(data || defaultData());
     return S;
   },
+  // Beschädigte Daten (z. B. Strom weg mitten im Speichern): die Reste aufheben und die neueste brauchbare Sicherung laden,
+  // statt leer zu starten und beim nächsten Speichern alles zu überschreiben
+  rescue(raw) {
+    this.rescued = { from: '' };
+    if (Native.has) Native.call('keepDamaged'); else { try { localStorage.setItem(this.key + '-defekt', raw); } catch (e) { /* kein Platz */ } }
+    let list = [];
+    if (Native.has) { try { list = JSON.parse(Native.call('listBackups') || '[]') || []; } catch (e) { list = []; } }
+    for (const b of list.sort((x, y) => (x.name < y.name ? 1 : -1))) {
+      const d = this._parse(Native.call('readBackup', b.name));
+      if (d && d.settings) { this.rescued.from = String(b.name).replace(/^auto-|\.json$/g, ''); return d; }
+    }
+    return null;
+  },
   migrate(d) {
     const def = defaultData();
-    for (const k of Object.keys(def)) if (d[k] === undefined) d[k] = def[k];
+    const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    // Fehlt etwas oder ist es kaputt (alte oder fremde Sicherung), gilt der Anfangswert – eine Lücke darf keine Seite lahmlegen
+    const fix = (to, from) => Object.keys(from).forEach((k) => {
+      if (to[k] === undefined || (Array.isArray(from[k]) && !Array.isArray(to[k])) || (obj(from[k]) && !obj(to[k]))) to[k] = from[k];
+    });
+    fix(d, def);
+    Object.keys(def).forEach((k) => { if (Array.isArray(def[k]) && d[k].some((x) => !obj(x))) d[k] = d[k].filter(obj); });
+    d.classes.forEach((c) => { if (!Array.isArray(c.subjects)) c.subjects = []; });
+    Object.entries({ classes: 'name', subjects: 'name', categories: 'name', assessments: 'title', homework: 'title', tasks: 'title', events: 'title' }).forEach(([k, f]) => d[k].forEach((x) => { if (typeof x[f] !== 'string') x[f] = x[f] == null ? 'Ohne Namen' : String(x[f]); }));
+    d.events.concat(d.lessons, d.changes, d.attendance).forEach((x) => { if (typeof x.date !== 'string') x.date = ''; });
+    d.assessments.forEach((a) => { if (!obj(a.grades)) a.grades = {}; });
     const oldVersion = d.version || 1;
     d.settings = { ...def.settings, ...d.settings, remind: { ...def.settings.remind, ...(d.settings || {}).remind } };
+    fix(d.settings, def.settings);
     if (oldVersion < 2 && !d.settings.school) d.settings.school = DEFAULT_SCHOOL;
     if (oldVersion < 3) { d.settings.remind.on = true; d.settings.remind.lessons = true; }
     if (d.team) {
@@ -318,9 +347,16 @@ const Store = {
     if (!S) return; // noch nichts geladen (die Seite wechselt gerade in die andere Ansicht)
     const json = this.serialize();
     let ok = false;
+    let full = false;
     if (Native.has) ok = !!Native.call('saveData', json);
-    if (!ok) { try { localStorage.setItem(this.key, json); ok = true; } catch (e) { console.error(e); } }
-    if (!ok && typeof UI !== 'undefined') UI.toast('Speichern fehlgeschlagen!', { type: 'err' });
+    try {
+      // „-rest“: Die Datei ließ sich nicht schreiben. Der Stand wartet hier, bis es wieder klappt.
+      if (!ok) { localStorage.setItem(this.key + (Native.has ? '-rest' : ''), json); ok = true; } else localStorage.removeItem(this.key + '-rest');
+    } catch (e) { if (!ok) console.warn(e); full = /quota/i.test(e.name); }
+    if (!ok && typeof UI !== 'undefined' && Date.now() - (this._told || 0) > 15000) {
+      this._told = Date.now();
+      UI.toast(full ? 'Nicht gespeichert: Der Speicher ist voll. Bitte Fotos oder alte Einträge löschen.' : 'Speichern fehlgeschlagen!', { type: 'err', ms: 8000 });
+    }
     this._listeners.forEach((f) => f());
   },
   save: null,
@@ -342,6 +378,22 @@ const Store = {
     this.save.flush();
   },
   onSave(fn) { this._listeners.push(fn); },
+  // Neuen Stand in die vorhandenen Daten übernehmen. Einträge mit gleicher id bleiben dasselbe Objekt,
+  // damit offene Fenster und Seiten weiter auf den richtigen Eintrag zeigen
+  patch(cur, neu) {
+    if (Array.isArray(neu)) {
+      const old = new Map(cur.filter((x) => x && x.id).map((x) => [x.id, x]));
+      const l = neu.map((n) => { const o = n && n.id ? old.get(n.id) : null; if (!o) return n; old.delete(n.id); return this.patch(o, n); });
+      cur.length = 0; l.forEach((x) => cur.push(x));
+      return cur;
+    }
+    Object.keys(cur).forEach((k) => { if (!(k in neu)) delete cur[k]; });
+    Object.keys(neu).forEach((k) => {
+      const a = cur[k], b = neu[k], both = a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b);
+      cur[k] = both ? this.patch(a, b) : b;
+    });
+    return cur;
+  },
 };
 Store.save = debounce(() => Store._write(), 250);
 const save = () => Store.save();

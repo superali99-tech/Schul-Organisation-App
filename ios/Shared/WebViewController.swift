@@ -33,7 +33,17 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        start()
+    }
+
+    private func start() {
         webView.load(URLRequest(url: URL(string: "\(LocalSchemeHandler.scheme)://schulplan/index.html")!))
+    }
+
+    /// iOS beendet die Oberfläche im Hintergrund, wenn der Speicher knapp wird. Ohne Neustart bliebe der Bildschirm weiß.
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        loaded = false
+        start()
     }
 
     /// Text (Datei-Inhalt oder Link) an die App geben – wie „Teilen mit“ unter Android.

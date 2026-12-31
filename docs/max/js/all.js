@@ -3530,20 +3530,49 @@ function defaultData() {
 const Store = {
   key: typeof EDITION !== 'undefined' && EDITION !== 'full' ? 'schulorga-data-' + EDITION : 'schulorga-data',
   _listeners: [],
+  rescued: null, // { from: '2026-12-31' } = automatische Sicherung geladen, { from: '' } = nichts zu retten
+  _get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  _parse(t) { try { const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; } },
   load() {
-    let raw = null;
-    if (Native.has) raw = Native.call('loadData');
-    if (!raw) { try { raw = localStorage.getItem(this.key); } catch (e) { raw = null; } }
-    let data = null;
-    if (raw) { try { data = JSON.parse(raw); } catch (e) { console.error('Daten defekt', e); } }
+    let raw = Native.has ? Native.call('loadData') : null;
+    // Ging das Speichern in die Datei zuletzt schief, liegt der neuere Stand hier (siehe _write)
+    let data = Native.has ? this._parse(this._get(this.key + '-rest')) : null;
+    if (!data) {
+      if (!raw) raw = this._get(this.key);
+      if (raw) { data = this._parse(raw); if (!data) data = this.rescue(raw); }
+    }
     S = this.migrate(data || defaultData());
     return S;
   },
+  // Beschädigte Daten (z. B. Strom weg mitten im Speichern): die Reste aufheben und die neueste brauchbare Sicherung laden,
+  // statt leer zu starten und beim nächsten Speichern alles zu überschreiben
+  rescue(raw) {
+    this.rescued = { from: '' };
+    if (Native.has) Native.call('keepDamaged'); else { try { localStorage.setItem(this.key + '-defekt', raw); } catch (e) { /* kein Platz */ } }
+    let list = [];
+    if (Native.has) { try { list = JSON.parse(Native.call('listBackups') || '[]') || []; } catch (e) { list = []; } }
+    for (const b of list.sort((x, y) => (x.name < y.name ? 1 : -1))) {
+      const d = this._parse(Native.call('readBackup', b.name));
+      if (d && d.settings) { this.rescued.from = String(b.name).replace(/^auto-|\.json$/g, ''); return d; }
+    }
+    return null;
+  },
   migrate(d) {
     const def = defaultData();
-    for (const k of Object.keys(def)) if (d[k] === undefined) d[k] = def[k];
+    const obj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+    // Fehlt etwas oder ist es kaputt (alte oder fremde Sicherung), gilt der Anfangswert – eine Lücke darf keine Seite lahmlegen
+    const fix = (to, from) => Object.keys(from).forEach((k) => {
+      if (to[k] === undefined || (Array.isArray(from[k]) && !Array.isArray(to[k])) || (obj(from[k]) && !obj(to[k]))) to[k] = from[k];
+    });
+    fix(d, def);
+    Object.keys(def).forEach((k) => { if (Array.isArray(def[k]) && d[k].some((x) => !obj(x))) d[k] = d[k].filter(obj); });
+    d.classes.forEach((c) => { if (!Array.isArray(c.subjects)) c.subjects = []; });
+    Object.entries({ classes: 'name', subjects: 'name', categories: 'name', assessments: 'title', homework: 'title', tasks: 'title', events: 'title' }).forEach(([k, f]) => d[k].forEach((x) => { if (typeof x[f] !== 'string') x[f] = x[f] == null ? 'Ohne Namen' : String(x[f]); }));
+    d.events.concat(d.lessons, d.changes, d.attendance).forEach((x) => { if (typeof x.date !== 'string') x.date = ''; });
+    d.assessments.forEach((a) => { if (!obj(a.grades)) a.grades = {}; });
     const oldVersion = d.version || 1;
     d.settings = { ...def.settings, ...d.settings, remind: { ...def.settings.remind, ...(d.settings || {}).remind } };
+    fix(d.settings, def.settings);
     if (oldVersion < 2 && !d.settings.school) d.settings.school = DEFAULT_SCHOOL;
     if (oldVersion < 3) { d.settings.remind.on = true; d.settings.remind.lessons = true; }
     if (d.team) {
@@ -3559,9 +3588,16 @@ const Store = {
     if (!S) return; // noch nichts geladen (die Seite wechselt gerade in die andere Ansicht)
     const json = this.serialize();
     let ok = false;
+    let full = false;
     if (Native.has) ok = !!Native.call('saveData', json);
-    if (!ok) { try { localStorage.setItem(this.key, json); ok = true; } catch (e) { console.error(e); } }
-    if (!ok && typeof UI !== 'undefined') UI.toast('Speichern fehlgeschlagen!', { type: 'err' });
+    try {
+      // „-rest“: Die Datei ließ sich nicht schreiben. Der Stand wartet hier, bis es wieder klappt.
+      if (!ok) { localStorage.setItem(this.key + (Native.has ? '-rest' : ''), json); ok = true; } else localStorage.removeItem(this.key + '-rest');
+    } catch (e) { if (!ok) console.warn(e); full = /quota/i.test(e.name); }
+    if (!ok && typeof UI !== 'undefined' && Date.now() - (this._told || 0) > 15000) {
+      this._told = Date.now();
+      UI.toast(full ? 'Nicht gespeichert: Der Speicher ist voll. Bitte Fotos oder alte Einträge löschen.' : 'Speichern fehlgeschlagen!', { type: 'err', ms: 8000 });
+    }
     this._listeners.forEach((f) => f());
   },
   save: null,
@@ -3583,6 +3619,22 @@ const Store = {
     this.save.flush();
   },
   onSave(fn) { this._listeners.push(fn); },
+  // Neuen Stand in die vorhandenen Daten übernehmen. Einträge mit gleicher id bleiben dasselbe Objekt,
+  // damit offene Fenster und Seiten weiter auf den richtigen Eintrag zeigen
+  patch(cur, neu) {
+    if (Array.isArray(neu)) {
+      const old = new Map(cur.filter((x) => x && x.id).map((x) => [x.id, x]));
+      const l = neu.map((n) => { const o = n && n.id ? old.get(n.id) : null; if (!o) return n; old.delete(n.id); return this.patch(o, n); });
+      cur.length = 0; l.forEach((x) => cur.push(x));
+      return cur;
+    }
+    Object.keys(cur).forEach((k) => { if (!(k in neu)) delete cur[k]; });
+    Object.keys(neu).forEach((k) => {
+      const a = cur[k], b = neu[k], both = a && b && typeof a === 'object' && typeof b === 'object' && Array.isArray(a) === Array.isArray(b);
+      cur[k] = both ? this.patch(a, b) : b;
+    });
+    return cur;
+  },
 };
 Store.save = debounce(() => Store._write(), 250);
 const save = () => Store.save();
@@ -4172,6 +4224,10 @@ const UI = {
         if (onClose) onClose(val);
       },
     };
+    // Doppelt getippt: Ein Fenster, das gerade zugeht, nimmt nichts mehr an. Und der zweite Tipp trifft nicht
+    // aus Versehen einen Knopf in dem Fenster, das eben erst aufgegangen ist
+    const born = Date.now();
+    wrap.addEventListener('click', (e) => { if (m.closed || (e.detail > 1 && Date.now() - born < 350)) { e.stopPropagation(); e.preventDefault(); } }, true);
     wrap.querySelector('.modal-bg').addEventListener('click', () => m.close());
     const x = wrap.querySelector('.sheet-x');
     if (x) x.addEventListener('click', () => m.close());
@@ -4297,7 +4353,10 @@ const UI = {
       onMount: (el, modal) => {
         const form = el.querySelector('form');
         el.querySelector('[data-f="cancel"]').addEventListener('click', () => modal.close());
-        const doSave = async () => {
+        // Schnell zweimal auf „Speichern“ oder „Löschen“: Es zählt nur einmal
+        let busy = false;
+        const once = async (fn) => { if (busy || modal.closed) return; busy = true; try { await fn(); } finally { busy = false; } };
+        const doSave = () => once(async () => {
           const vals = UI.collect(form, fields);
           for (const f of fields) {
             if (f && f.req) {
@@ -4312,13 +4371,13 @@ const UI = {
           }
           const r = await onSave(vals, modal);
           if (r !== false) modal.close();
-        };
+        });
         el.querySelector('[data-f="save"]').addEventListener('click', doSave);
         form.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox') { e.preventDefault(); doSave(); }
         });
         const del = el.querySelector('[data-f="del"]');
-        if (del) del.addEventListener('click', async () => { const r = await onDelete(modal); if (r !== false) modal.close(); });
+        if (del) del.addEventListener('click', () => once(async () => { const r = await onDelete(modal); if (r !== false) modal.close(); }));
         // Multi-Auswahl: alle / keine
         el.querySelectorAll('[data-multi]').forEach((b) => b.addEventListener('click', () => {
           const box = b.closest('.field').querySelectorAll('input[type=checkbox]');
@@ -4728,7 +4787,13 @@ document.addEventListener('click', (e) => {
   // Innerstes Element gewinnt
   if (act && (!nav || nav.contains(act))) {
     const fn = A[act.dataset.act];
-    if (fn) { e.preventDefault(); fn(act, e); }
+    if (fn) {
+      e.preventDefault();
+      // Läuft die Aktion noch (Verschlüsseln, Senden …), startet ein zweiter schneller Tipp sie nicht noch einmal
+      if (act._busy && Date.now() - act._busy < 1200) return;
+      const r = fn(act, e);
+      if (r && typeof r.then === 'function') { act._busy = Date.now(); const off = () => { act._busy = 0; }; r.then(off, off); }
+    }
     return;
   }
   if (nav) {
@@ -12065,7 +12130,7 @@ function editGroup(c) {
 
 // ------------------------------------------------------------------ Chat-Verlauf
 App.def('/chat/:id', (p) => {
-  if (!Team.on()) return { title: 'Chat', html: '' };
+  if (!Team.on()) return { title: 'Chat', html: UI.empty('message-circle', 'Der Chat gehört zum Kollegium. Richte es zuerst ein.', '<button class="btn btn-primary" data-nav="/team">Kollegium öffnen</button>') };
   const t = S.team;
   const c = chatById(p.id);
   if (!c || (c.id !== 'all' && !(c.members || []).includes(t.me))) return { title: 'Chat', html: UI.empty('message-circle', 'Diesen Chat gibt es nicht mehr.') };
@@ -24340,6 +24405,14 @@ const UPDATE_URLS = [`https://raw.githubusercontent.com/superali99-tech/Schul-Or
 
 /** Neuerungen je Version (neueste zuerst) */
 const CHANGELOG = [
+  { v: '5.1.2', items: [
+    'Schnell zweimal auf „Speichern“ getippt: Der Eintrag wird nur noch einmal angelegt',
+    'Sind die Daten einmal beschädigt, zum Beispiel weil der Akku beim Speichern leer war, lädt die App die letzte automatische Sicherung, statt leer zu starten',
+    'Web-App in zwei Fenstern: Einträge aus dem einen gehen im anderen nicht mehr verloren',
+    'Bleibt die App über Nacht offen, gilt um Mitternacht überall der neue Tag',
+    'Am PC: Erinnerungen kommen auch nach dem Ruhezustand pünktlich, und das Fenster öffnet sich immer auf einem vorhandenen Bildschirm',
+    'Schulplan Kids: Kleine Fehler behoben, die App läuft stabiler',
+  ] },
   { v: '5.1.1', items: [
     'Neuer Update-Balken: Er läuft flüssig von 0 auf 100 %, mit geladener Menge und Restzeit',
     'Web-App: Der Balken zeigt den echten Stand. Fehlt das Internet, sagt die App das, statt einfach neu zu starten',
@@ -25557,6 +25630,7 @@ const Account = {
     if (keepLicense) Object.keys(lic).forEach((k) => { if (lic[k]) S.settings[k] = lic[k]; });
     Store.save.flush();
     Native.call('clearBackups');
+    ['-defekt', '-rest'].forEach((k) => { try { localStorage.removeItem(Store.key + k); } catch (e) { /* egal */ } });
     Account.quiet();
     return done;
   },
@@ -31418,6 +31492,24 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) App.onPause(); else App.onResume();
 });
 window.addEventListener('beforeunload', () => Store.save.flush());
+// Nichts offen und niemand schreibt gerade: Die Seite darf neu gezeichnet werden (Seiten, auf denen etwas läuft, nicht)
+const dayPage = () => App.path === '/today' || App.path.startsWith('/timetable');
+const idle = () => !UI.stack.length && (dayPage() || !(App.view && App.view.unmount)) && !(typeof Studio !== 'undefined' && Studio.isOpen()) && !(document.activeElement && document.activeElement.matches('input,textarea,select'));
+// Web-App in zwei Fenstern: Was im anderen gespeichert wird, gilt sofort auch hier. Sonst überschreiben sie sich gegenseitig.
+window.addEventListener('storage', (e) => {
+  if (Native.has || e.key !== Store.key || !S || window.SP_GO) return;
+  const d = Store._parse(e.newValue);
+  if (!d) return;
+  Store.patch(S, Store.migrate(d));
+  if (idle() && !(typeof Auth !== 'undefined' && Auth.active)) { applyTheme(); App.refresh(); }
+});
+// Nach beschädigten Daten: sagen, welcher Stand jetzt geladen ist
+function tellRescue() {
+  const r = Store.rescued; if (!r) return;
+  Store.rescued = null;
+  UI.confirm(r.from ? `Beim letzten Speichern ist etwas schiefgegangen (zum Beispiel Akku leer). Schulplan hat deshalb die automatische Sicherung vom <b>${esc(fmtD(r.from))}</b> geladen.`
+    : 'Die gespeicherten Daten waren beschädigt und ließen sich nicht lesen. Wenn du eine Sicherungsdatei hast, kannst du sie unter Einstellungen → Datensicherung laden.', { title: r.from ? 'Sicherung geladen' : 'Daten beschädigt', ok: 'Verstanden', cancel: 'Schließen' });
+}
 if (window.matchMedia) {
   try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme()); } catch (e) { /* alt */ }
 }
@@ -31451,6 +31543,7 @@ function navBadges() {
   Store.load();
   if (MaxAbo.check()) return; // Max-Abo: gehört die andere Ansicht geöffnet?
   applyTheme();
+  if (Store.rescued) setTimeout(tellRescue, 900);
   const run = () => { if (typeof Kids !== 'undefined' && Kids.on()) Kids.boot(); else if (!MaxAbo.check()) bootMain(); };
   // Erst anmelden (E-Mail/Telefon + Code, in Schulplan Pro zuerst die Lizenz), dann startet die App
   if (typeof Account !== 'undefined') Account.ensure(run); else run();
@@ -31476,7 +31569,8 @@ function bootMain() {
   // Startseite bestimmen
   let start = S.settings.startTab || '/today';
   const launch = Native.has ? Native.call('getLaunchRoute') : '';
-  const hash = decodeURIComponent((location.hash || '').slice(1));
+  let hash = (location.hash || '').slice(1);
+  try { hash = decodeURIComponent(hash); } catch (e) { hash = ''; } // kaputter Link: normal starten
   if (launch) { App.stack = [start, launch]; }
   else if (!Native.has && hash && hash !== '/' && App.match(hash)) { App.stack = hash === start ? [start] : [start, hash]; }
   else App.stack = [start];
@@ -31497,7 +31591,12 @@ function bootMain() {
   else if (!S.settings.onboarded) setTimeout(showOnboarding, 300);
   setTimeout(() => { if (App.onTeamResume) App.onTeamResume(); }, 2500);
   // Minütlich die Startseite aktualisieren (aktuelle Stunde)
-  setInterval(() => { if ((App.path === '/today' || App.path.startsWith('/timetable')) && !UI.stack.length && !document.hidden && !document.activeElement.matches('input,textarea,select')) App.refresh(); }, 60000);
+  // Bleibt die App über Nacht offen, gilt um Mitternacht überall der neue Tag (auch für Erinnerungen und Widgets)
+  let day = today(), shown = day;
+  setInterval(() => {
+    if (day !== today()) { day = today(); syncReminders(); syncWidgets(); }
+    if ((dayPage() || shown !== day) && !document.hidden && idle()) { shown = day; App.refresh(); }
+  }, 60000);
   // Erinnerungen, Widgets und App-Symbol nach dem ersten Bild – die Startseite erscheint so schneller
   setTimeout(() => { syncReminders(); syncWidgets(); updateAppBadge(); }, 250);
   // Chat-Schlüssel einmalig erzeugen (wird mit dem Profil im Kollegium geteilt)

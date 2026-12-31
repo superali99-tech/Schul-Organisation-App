@@ -1,7 +1,7 @@
-/* Schulplan Web-App – Offline-Speicher. Automatisch erzeugt (tools/build-webapp.js), Version 5.1.1 */
-const CACHE = 'schulplan-max-5.1.1';
+/* Schulplan Web-App – Offline-Speicher. Automatisch erzeugt (tools/build-webapp.js), Version 5.1.2 */
+const CACHE = 'schulplan-max-5.1.2';
 const FILES = ["./","beamer.html","css/all.css","css/app.css","css/max.css","fonts/OFL-Figtree.txt","fonts/figtree-ext.woff2","fonts/figtree.woff2","fonts/inter.woff2","icon.png","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","js/all.js","js/core.js","js/edition-flag.js","js/icons.js","js/kids-ask.js","js/max/beamer-screen.js","js/max/board-paint.js","js/max/max.js","js/widget.js","manifest.webmanifest","media/vertretung.jpg","media/vertretung.mp4","media/vertretung.webm","vendor/anthropic-sdk.js","vendor/jsQR.js","widget.html"];
-const SIZES = [2782,2844,405448,212248,159571,4498,10280,20156,48444,5990,3403,5990,20137,11596,2782,2637613,35467,61,41107,15532,2559,10724,9925,5819,787,35637,898751,689752,1189215,256885,4243];
+const SIZES = [2782,2844,405448,212248,159571,4498,10280,20156,48444,5990,3403,5990,20137,11596,2782,2644952,39089,61,41107,15532,2559,10724,9925,5819,787,35637,898751,689752,1189215,256885,4243];
 self.addEventListener('install', (e) => {
   // Der Update-Balken der App zeigt, wie viel schon geladen ist
   const total = SIZES.reduce((a, b) => a + b, 0);
